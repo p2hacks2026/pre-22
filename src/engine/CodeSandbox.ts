@@ -1,0 +1,132 @@
+/**
+ * プレイヤーがPC上で編集したJavaScriptコードを安全に実行するためのサンドボックス。
+ * - window / document などの危険なグローバルへのアクセスを遮断
+ * - 読み取り専用オブジェクト（player, world など）への直接代入を検出し、演算子書き換えを促す
+ * - console.log の出力と構文・実行時エラーをターミナル表示用に整形して返す
+ */
+
+export interface SandboxRunOptions {
+  code: string;
+  /** 読み取り専用コンテキスト（Object.freeze される） */
+  readonlyContext: Record<string, Record<string, unknown>>;
+  /** 書き換え・出力用コンテキスト（スクリプトの結果を受け取る） */
+  mutableContext: Record<string, Record<string, unknown>>;
+  /** boot() などのカスタムAPI */
+  apis?: Record<string, (...args: unknown[]) => void>;
+}
+
+export interface SandboxRunOutput {
+  ok: boolean;
+  logs: string[];
+  error?: string;
+}
+
+const FORBIDDEN_IDENTIFIERS = [
+  'window',
+  'document',
+  'globalThis',
+  'self',
+  'fetch',
+  'XMLHttpRequest',
+  'localStorage',
+  'sessionStorage',
+  'Function',
+  'eval',
+  'importScripts',
+];
+
+function deepFreeze<T extends Record<string, unknown>>(obj: T): T {
+  Object.freeze(obj);
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    if (val && typeof val === 'object' && !Object.isFrozen(val)) {
+      deepFreeze(val as Record<string, unknown>);
+    }
+  }
+  return obj;
+}
+
+export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
+  const logs: string[] = [];
+
+  if (!options.code.trim()) {
+    return {
+      ok: false,
+      logs,
+      error: 'コードが空です。処理内容を記述してください。',
+    };
+  }
+
+  for (const forbidden of FORBIDDEN_IDENTIFIERS) {
+    const pattern = new RegExp(`\\b${forbidden}\\b`);
+    if (pattern.test(options.code)) {
+      return {
+        ok: false,
+        logs,
+        error: `セキュリティ制約: "${forbidden}" はこの端末からは参照できません。`,
+      };
+    }
+  }
+
+  const sandboxConsole = {
+    log: (...args: unknown[]) => {
+      logs.push(
+        args
+          .map((arg) =>
+            typeof arg === 'object' && arg !== null
+              ? JSON.stringify(arg)
+              : String(arg)
+          )
+          .join(' ')
+      );
+    },
+    warn: (...args: unknown[]) => {
+      logs.push('[WARN] ' + args.map(String).join(' '));
+    },
+    error: (...args: unknown[]) => {
+      logs.push('[ERR] ' + args.map(String).join(' '));
+    },
+  };
+
+  const frozenEntries = Object.entries(options.readonlyContext).map(
+    ([key, val]) => [key, deepFreeze(structuredClone(val))] as const
+  );
+
+  const paramNames: string[] = [
+    'console',
+    ...frozenEntries.map(([k]) => k),
+    ...Object.keys(options.mutableContext),
+    ...Object.keys(options.apis ?? {}),
+  ];
+
+  const paramValues: unknown[] = [
+    sandboxConsole,
+    ...frozenEntries.map(([, v]) => v),
+    ...Object.values(options.mutableContext),
+    ...Object.values(options.apis ?? {}),
+  ];
+
+  try {
+    const fn = new Function(
+      ...paramNames,
+      `"use strict";\n${options.code}`
+    );
+    fn(...paramValues);
+    return { ok: true, logs };
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('read only property')) {
+      return {
+        ok: false,
+        logs,
+        error:
+          '読み取り専用のステータス値は直接書き換えられません。条件式や「!」「!=」「==」などの演算子を書き換えてください。',
+      };
+    }
+    const message = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      logs,
+      error: `実行エラー: ${message}`,
+    };
+  }
+}

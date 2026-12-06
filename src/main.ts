@@ -1,0 +1,257 @@
+import { createInitialGameState } from './data/storyState';
+import { GameEngine } from './engine/GameEngine';
+import { Renderer } from './engine/Renderer';
+import { SoundManager } from './engine/SoundManager';
+import './styles.css';
+import type { GameState, MapDefinition, ScreenMode } from './types/game';
+import { DialogueBox } from './ui/DialogueBox';
+import { EndingScreen } from './ui/EndingScreen';
+import { IntroScreen } from './ui/IntroScreen';
+import { InventoryModal } from './ui/InventoryModal';
+import { PCEditorModal } from './ui/PCEditorModal';
+import { TitleScreen } from './ui/TitleScreen';
+
+class AppController {
+  private state: GameState = createInitialGameState();
+  private screenMode: ScreenMode = 'title';
+  private sound = new SoundManager();
+
+  private appEl: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private hudEl: HTMLElement;
+  private areaNameEl: HTMLElement;
+  private areaSubEl: HTMLElement;
+  private pcHintPillEl: HTMLElement;
+  private toastContainerEl: HTMLElement;
+
+  private renderer: Renderer;
+  private engine: GameEngine;
+
+  private titleScreen: TitleScreen;
+  private introScreen: IntroScreen;
+  private dialogueBox: DialogueBox;
+  private pcModal: PCEditorModal;
+  private inventoryModal: InventoryModal;
+  private endingScreen: EndingScreen;
+
+  constructor() {
+    this.appEl = document.getElementById('app')!;
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'game-canvas';
+
+    this.hudEl = document.createElement('div');
+    this.hudEl.className = 'game-hud hidden';
+    this.hudEl.innerHTML = `
+      <div class="hud-top-left">
+        <div class="hud-area-name"></div>
+        <div class="hud-area-sub"></div>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-key-pill"><kbd>WASD</kbd> 移動</div>
+        <div class="hud-key-pill"><kbd>Enter</kbd> 調べる</div>
+        <div class="hud-key-pill"><kbd>E</kbd> 所持品</div>
+        <div class="hud-key-pill pc-pill locked"><kbd>Space</kbd> PC未所持</div>
+        <button type="button" class="hud-mute-btn" title="効果音 ON/OFF">🔊</button>
+      </div>
+    `;
+    this.areaNameEl = this.hudEl.querySelector('.hud-area-name')!;
+    this.areaSubEl = this.hudEl.querySelector('.hud-area-sub')!;
+    this.pcHintPillEl = this.hudEl.querySelector('.pc-pill')!;
+
+    const muteBtn = this.hudEl.querySelector('.hud-mute-btn')!;
+    muteBtn.addEventListener('click', () => {
+      this.sound.muted = !this.sound.muted;
+      muteBtn.textContent = this.sound.muted ? '🔇' : '🔊';
+    });
+
+    this.toastContainerEl = document.createElement('div');
+    this.toastContainerEl.className = 'toast-container';
+
+    this.renderer = new Renderer(this.canvas);
+
+    this.dialogueBox = new DialogueBox(this.state, this.sound, {
+      onClose: () => {
+        this.refreshHud();
+      },
+      onTriggerEnding: (endingId) => {
+        this.showEnding(endingId);
+      },
+    });
+
+    this.pcModal = new PCEditorModal(this.state, this.sound, {
+      onClose: () => {
+        this.refreshHud();
+      },
+      onWorldChanged: (notices) => {
+        for (const msg of notices) {
+          this.showToast(msg);
+        }
+        this.refreshHud();
+      },
+    });
+
+    this.inventoryModal = new InventoryModal(this.state, () => {
+      this.refreshHud();
+    });
+
+    this.engine = new GameEngine(this.state, this.renderer, this.sound, {
+      onOpenDialogue: (result) => this.dialogueBox.show(result),
+      onTogglePC: () => this.pcModal.open(),
+      onToggleInventory: () => this.inventoryModal.open(),
+      onMapChanged: (map) => this.updateAreaHud(map),
+      onToast: (msg) => this.showToast(msg),
+      isOverlayActive: () =>
+        this.screenMode !== 'playing' ||
+        this.dialogueBox.openState ||
+        this.pcModal.openState ||
+        this.inventoryModal.openState,
+    });
+
+    this.titleScreen = new TitleScreen(() => this.startIntro());
+    this.introScreen = new IntroScreen(this.state, this.sound, () =>
+      this.enterRpgWorld()
+    );
+    this.endingScreen = new EndingScreen(() => this.restartToTitle());
+
+    this.appEl.append(
+      this.canvas,
+      this.hudEl,
+      this.toastContainerEl,
+      this.dialogueBox.root,
+      this.pcModal.root,
+      this.inventoryModal.root,
+      this.titleScreen.root,
+      this.introScreen.root,
+      this.endingScreen.root
+    );
+
+    window.addEventListener('keydown', this.handleGlobalKeyDown, {
+      capture: true,
+    });
+    this.engine.start();
+  }
+
+  private handleGlobalKeyDown = (e: KeyboardEvent): void => {
+    const isEnter = e.code === 'Enter' || e.code === 'NumpadEnter';
+
+    if (this.screenMode === 'title') {
+      if (isEnter && !e.repeat) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.startIntro();
+      }
+      return;
+    }
+
+    if (this.screenMode !== 'playing') return;
+
+    if (this.dialogueBox.openState) {
+      this.dialogueBox.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
+
+    if (this.pcModal.openState) {
+      const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+      const inEditor = activeTag === 'TEXTAREA' || activeTag === 'INPUT';
+      if (
+        (e.code === 'Escape' || (e.code === 'Space' && !inEditor)) &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.sound.play('open_pc');
+        this.pcModal.close();
+      }
+      return;
+    }
+
+    if (this.inventoryModal.openState) {
+      if ((e.code === 'Escape' || e.code === 'KeyE') && !e.repeat) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.sound.play('talk');
+        this.inventoryModal.close();
+      }
+    }
+  };
+
+  private startIntro(): void {
+    this.sound.play('open_pc');
+    this.titleScreen.hide();
+    this.screenMode = 'intro';
+    this.introScreen.show();
+  }
+
+  private enterRpgWorld(): void {
+    this.screenMode = 'playing';
+    this.hudEl.classList.remove('hidden');
+    this.engine.resetPositionToStart();
+    this.refreshHud();
+
+    this.dialogueBox.show({
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '健一',
+          text: '「うっ……目が眩む光の後、気づいたらベッドの上にいた……。」',
+        },
+        {
+          speaker: '健一',
+          text: '「ここは……俺がリリース前にテストしていたゲームの世界！？ まずは机の上を調べてみよう。」',
+        },
+        {
+          speaker: '操作ガイド',
+          text: '[WASD] で移動、[Enter] で調べる・話す、[E] でインベントリが開けます。',
+        },
+      ],
+    });
+  }
+
+  private showEnding(endingId: string): void {
+    this.state.activeEndingId = endingId;
+    this.screenMode = 'ending';
+    this.hudEl.classList.add('hidden');
+    this.endingScreen.show(endingId, this.state);
+  }
+
+  private restartToTitle(): void {
+    const fresh = createInitialGameState();
+    Object.assign(this.state, fresh);
+    this.pcModal.resetAllBuffers();
+    this.endingScreen.hide();
+    this.hudEl.classList.add('hidden');
+    this.screenMode = 'title';
+    this.engine.resetPositionToStart();
+    this.titleScreen.show();
+  }
+
+  private updateAreaHud(map: MapDefinition): void {
+    this.areaNameEl.textContent = map.name;
+    this.areaSubEl.textContent = map.subtitle;
+  }
+
+  private refreshHud(): void {
+    if (this.state.hasPC) {
+      this.pcHintPillEl.classList.remove('locked');
+      this.pcHintPillEl.innerHTML = '<kbd>Space</kbd> PCを開く';
+    } else {
+      this.pcHintPillEl.classList.add('locked');
+      this.pcHintPillEl.innerHTML = '<kbd>Space</kbd> PC未所持';
+    }
+  }
+
+  private showToast(message: string): void {
+    const toast = document.createElement('div');
+    toast.className = 'toast-item';
+    toast.textContent = message;
+    this.toastContainerEl.appendChild(toast);
+    window.setTimeout(() => {
+      toast.classList.add('fade-out');
+      window.setTimeout(() => toast.remove(), 350);
+    }, 3200);
+  }
+}
+
+new AppController();

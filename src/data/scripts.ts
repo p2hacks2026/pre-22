@@ -1,0 +1,366 @@
+import { runCodeInSandbox } from '../engine/CodeSandbox';
+import type { EditableScriptDefinition, GameState } from '../types/game';
+
+/**
+ * ゲーム内でプレイヤーが書き換えることができる全プログラム定義。
+ * - isTutorial: true のスクリプトだけエディタ上に「目印（ハイライト・ヒント）」を表示します。
+ * - isTutorial: false の本編スクリプトは目印なしで、プレイヤー自身がコードを読んで判断します。
+ */
+export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
+  {
+    id: 'intro_boot',
+    fileName: 'boot_sequence.js',
+    title: 'リリース前 最終動作確認',
+    description: '現実世界の作業用IDEで開かれている起動スクリプト。',
+    isTutorial: true,
+    tutorialHighlightLines: [6, 8],
+    tutorialHint:
+      'チュートリアル目印：6行目の false を true（または !false）にするか、8行目の「==」を「!=」に書き換えて実行しよう！',
+    unlockedWhen: () => false, // イントロ専用画面で直接使用
+    initialCode: [
+      '// [PRE-RELEASE CHECK] boot_sequence.js',
+      '// リリース前 最終動作確認スクリプト',
+      'const developer = { name: "健一", age: 30 };',
+      '',
+      '// ★ 目印: 世界に入る条件を成立させて実行しよう',
+      'const enterWorld = false;',
+      '',
+      'if (enterWorld == true) {',
+      '  enterGameWorld(developer);',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let booted = false;
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          enterGameWorld: (dev: unknown) => {
+            booted = true;
+            const name =
+              dev && typeof dev === 'object' && 'name' in dev
+                ? String((dev as { name: unknown }).name)
+                : state.playerStats.name;
+            state.playerStats.name = name;
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      if (booted) {
+        state.intro.enterWorld = true;
+        return {
+          success: true,
+          logs: [
+            ...result.logs,
+            '[SYSTEM] enterGameWorld() 実行検知。仮想世界へ接続します...',
+          ],
+          worldChangeNotices: ['世界起動シーケンスが有効化された！'],
+        };
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          '[SYSTEM] 動作確認完了。enterGameWorld() はまだ呼ばれていません。',
+        ],
+        worldChangeNotices: [],
+      };
+    },
+  },
+
+  {
+    id: 'room_door',
+    fileName: 'room_door.js',
+    title: '自室ドア制御',
+    description: 'チュートリアル：自室の出入口ロックを制御するプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [5],
+    tutorialHint:
+      'チュートリアル目印：5行目の「==」を「!=」に書き換えて「ビルド＆適用」を押してみよう！',
+    unlockedWhen: (state) => state.hasPC,
+    initialCode: [
+      '// [TUTORIAL] room_door.js - 自室のドア制御',
+      '// ★ 目印: 下の「==」を「!=」に書き換えて実行してみよう！',
+      '',
+      '// 現在の状態: player.hasMasterKey は false',
+      'if (player.hasMasterKey == true) {',
+      '  door.roomLocked = false;',
+      '} else {',
+      '  door.roomLocked = true;',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const doorOut = { roomLocked: state.door.roomLocked };
+      const prevLocked = state.door.roomLocked;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          door: doorOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.door.roomLocked = Boolean(doorOut.roomLocked);
+      const notices: string[] = [];
+      if (prevLocked && !state.door.roomLocked) {
+        notices.push('カチッ……自室のドアのロックが解除された！');
+      } else if (!prevLocked && state.door.roomLocked) {
+        notices.push('自室のドアが再びロックされた。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[DOOR] door.roomLocked = ${state.door.roomLocked}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'town_gate',
+    fileName: 'town_gate.js',
+    title: '北門セキュリティ',
+    description: 'はじまりの広場・北門の通行許可ロジック。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
+    initialCode: [
+      '// town_gate.js - はじまりの広場・北門セキュリティ',
+      '// 門番NPCの通行許可ロジック',
+      '',
+      'function evaluateGate(player, gate) {',
+      '  if (player.rank == "S") {',
+      '    gate.northOpen = true;',
+      '  } else {',
+      '    gate.northOpen = false;',
+      '  }',
+      '}',
+      '',
+      'evaluateGate(player, gate);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const gateOut = { northOpen: state.gate.northOpen };
+      const prevOpen = state.gate.northOpen;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          gate: gateOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.gate.northOpen = Boolean(gateOut.northOpen);
+      const notices: string[] = [];
+      if (!prevOpen && state.gate.northOpen) {
+        notices.push('北門の認証ステータスが「通行許可」に書き換わった！');
+      } else if (prevOpen && !state.gate.northOpen) {
+        notices.push('北門の認証ステータスが「通行禁止」に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[GATE] gate.northOpen = ${state.gate.northOpen}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'town_villager',
+    fileName: 'town_villager.js',
+    title: '住人ステータス制御',
+    description: '広場にいる青年アレンの状態を管理しているスクリプト。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
+    initialCode: [
+      '// town_villager.js - 広場NPCステータス管理',
+      '// 住人アレンの状態制御ルーチン',
+      '',
+      'const blessing = world.blessingActive;',
+      'npc.allenCursed = !blessing;',
+      'npc.allenCanSpeak = !npc.allenCursed;',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const npcOut = {
+        allenCursed: state.npcState.allenCursed,
+        allenCanSpeak: state.npcState.allenCanSpeak,
+      };
+      const wasCursed = state.npcState.allenCursed;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          world: { ...state.worldFlags },
+        },
+        mutableContext: {
+          npc: npcOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.npcState.allenCursed = Boolean(npcOut.allenCursed);
+      state.npcState.allenCanSpeak = Boolean(npcOut.allenCanSpeak);
+
+      const notices: string[] = [];
+      if (wasCursed && !state.npcState.allenCursed) {
+        notices.push('広場の青年アレンを縛っていた呪いのフラグが解除された！');
+      } else if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
+        notices.push('アレンの呪いは解けたが、発話フラグが false のままだ。');
+      } else if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
+        notices.push('アレンは呪われたままだが、声だけは出るようになったようだ。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[NPC] npc.allenCursed = ${state.npcState.allenCursed}`,
+          `[NPC] npc.allenCanSpeak = ${state.npcState.allenCanSpeak}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'world_core',
+    fileName: 'world_core.js',
+    title: '世界コア最終プロトコル',
+    description: '世界の祠に存在する中枢制御プログラム。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) =>
+      state.hasPC &&
+      state.tutorialCompleted &&
+      (state.currentMapId === 'shrine' || state.gate.northOpen),
+    initialCode: [
+      '// world_core.js - 世界のコア最終プロトコル (仮本編)',
+      '// 変更を適用後、祠の中央端末を調べて確定してください。',
+      '',
+      '// 1. 緊急脱出プロトコル',
+      'if (world.escapeGateReady == true) {',
+      '  core.returnToReality = true;',
+      '} else {',
+      '  core.returnToReality = false;',
+      '}',
+      '',
+      '// 2. 世界修復パッチ',
+      'if (world.stabilityPatch != false) {',
+      '  core.worldSaved = true;',
+      '} else {',
+      '  core.worldSaved = false;',
+      '}',
+      '',
+      '// 3. 安全装置 (SYSTEM GUARD)',
+      'if (world.safetyLock == true) {',
+      '  core.collapseTriggered = false;',
+      '} else {',
+      '  core.collapseTriggered = true;',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const coreOut = {
+        returnToReality: state.core.returnToReality,
+        worldSaved: state.core.worldSaved,
+        collapseTriggered: state.core.collapseTriggered,
+      };
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          world: {
+            escapeGateReady: state.worldFlags.escapeGateReady,
+            stabilityPatch: state.worldFlags.stabilityPatch,
+            safetyLock: state.core.safetyLock,
+          },
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          core: coreOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.core.returnToReality = Boolean(coreOut.returnToReality);
+      state.core.worldSaved = Boolean(coreOut.worldSaved);
+      state.core.collapseTriggered = Boolean(coreOut.collapseTriggered);
+
+      const notices: string[] = [];
+      if (state.core.collapseTriggered) {
+        notices.push('⚠ 警告: 安全装置が解除された！祠のコアが危険な赤色に明滅している…');
+      } else if (state.core.returnToReality && state.core.worldSaved) {
+        notices.push('脱出ゲートと世界修復パッチの両方が有効になった！祠のコアを確認しよう。');
+      } else if (state.core.returnToReality) {
+        notices.push('現実世界への緊急脱出プロトコルが起動準備に入った！');
+      } else if (state.core.worldSaved) {
+        notices.push('世界修復パッチが有効化された！祠のコアが穏やかな光を放っている。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[CORE] returnToReality = ${state.core.returnToReality}`,
+          `[CORE] worldSaved = ${state.core.worldSaved}`,
+          `[CORE] collapseTriggered = ${state.core.collapseTriggered}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+];

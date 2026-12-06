@@ -1,0 +1,427 @@
+import { CHARACTER_PALETTES, TILE_COLORS } from '../data/sprites';
+import type {
+  Direction,
+  GameState,
+  MapDefinition,
+  PlayerPosition,
+  TileKind,
+} from '../types/game';
+
+export const TILE_SIZE = 48;
+
+export interface HighlightTarget {
+  tx: number;
+  ty: number;
+  label: string;
+}
+
+/**
+ * HTML5 Canvas を用いたフルスクリーンRPGレンダラー。
+ * タイル・オブジェクト・キャラクター・[Enter]プロンプトを描画します。
+ */
+export class Renderer {
+  private ctx: CanvasRenderingContext2D;
+
+  constructor(private canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('2D Canvas context could not be initialized.');
+    }
+    this.ctx = context;
+  }
+
+  public resize(width: number, height: number): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(width * dpr);
+    this.canvas.height = Math.floor(height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  public render(
+    map: MapDefinition,
+    playerPos: PlayerPosition,
+    state: GameState,
+    timeMs: number,
+    isMoving: boolean,
+    target: HighlightTarget | null
+  ): void {
+    const ctx = this.ctx;
+    const viewW = this.canvas.clientWidth;
+    const viewH = this.canvas.clientHeight;
+
+    ctx.fillStyle = TILE_COLORS.void;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // プレイヤー中心のカメラオフセット
+    const mapPixelW = (map.layout[0]?.length ?? 1) * TILE_SIZE;
+    const mapPixelH = map.layout.length * TILE_SIZE;
+
+    let camX = playerPos.x + TILE_SIZE / 2 - viewW / 2;
+    let camY = playerPos.y + TILE_SIZE / 2 - viewH / 2;
+
+    if (mapPixelW <= viewW) {
+      camX = -(viewW - mapPixelW) / 2;
+    } else {
+      camX = Math.max(-48, Math.min(camX, mapPixelW - viewW + 48));
+    }
+
+    if (mapPixelH <= viewH) {
+      camY = -(viewH - mapPixelH) / 2;
+    } else {
+      camY = Math.max(-48, Math.min(camY, mapPixelH - viewH + 48));
+    }
+
+    ctx.save();
+    ctx.translate(-Math.round(camX), -Math.round(camY));
+
+    // 1. タイルマップ描画
+    for (let ty = 0; ty < map.layout.length; ty++) {
+      const row = map.layout[ty];
+      for (let tx = 0; tx < row.length; tx++) {
+        const ch = row[tx];
+        const entry = map.legend[ch];
+        if (!entry) continue;
+        this.drawTile(entry.kind, tx, ty, state, timeMs);
+      }
+    }
+
+    // 2. NPC描画
+    for (const npc of map.npcs) {
+      if (npc.visibleWhen && !npc.visibleWhen(state)) continue;
+      const px = npc.tx * TILE_SIZE;
+      const py = npc.ty * TILE_SIZE;
+      this.drawCharacter(px, py, npc.dir, npc.spriteId, false, timeMs);
+
+      // アレンの呪いオーラ演出
+      if (npc.id === 'npc_allen' && state.npcState.allenCursed) {
+        const pulse = 0.4 + 0.3 * Math.sin(timeMs / 240);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${pulse})`;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      }
+    }
+
+    // 3. プレイヤー描画
+    this.drawCharacter(
+      playerPos.x,
+      playerPos.y,
+      playerPos.dir,
+      'player',
+      isMoving,
+      timeMs
+    );
+
+    // 4. 調べられるオブジェクトのハイライト & [Enter] インジケーター
+    if (target) {
+      const tx = target.tx * TILE_SIZE;
+      const ty = target.ty * TILE_SIZE;
+      const pulse = 0.55 + 0.35 * Math.sin(timeMs / 180);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tx + 2, ty + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+
+      const badgeText = `[Enter] ${target.label}`;
+      ctx.font = '600 12px "JetBrains Mono", "Noto Sans JP", sans-serif';
+      const textWidth = ctx.measureText(badgeText).width;
+      const boxW = textWidth + 16;
+      const boxH = 22;
+      const bx = tx + TILE_SIZE / 2 - boxW / 2;
+      const by = ty - 26 + Math.sin(timeMs / 250) * 2;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, tx + TILE_SIZE / 2, by + boxH / 2);
+    }
+
+    ctx.restore();
+
+    // 5. 崩壊フラグが立っている時の危険ビネット演出
+    if (map.id === 'shrine' && state.core.collapseTriggered) {
+      const alarm = 0.12 + 0.08 * Math.sin(timeMs / 140);
+      ctx.fillStyle = `rgba(239, 68, 68, ${alarm})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+  }
+
+  private drawTile(
+    kind: TileKind,
+    tx: number,
+    ty: number,
+    state: GameState,
+    timeMs: number
+  ): void {
+    const ctx = this.ctx;
+    const x = tx * TILE_SIZE;
+    const y = ty * TILE_SIZE;
+    const checker = (tx + ty) % 2 === 0;
+
+    switch (kind) {
+      case 'floor_wood': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.floor_wood_a
+          : TILE_COLORS.floor_wood_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(x, y + TILE_SIZE - 2, TILE_SIZE, 2);
+        break;
+      }
+      case 'floor_rug': {
+        ctx.fillStyle = TILE_COLORS.floor_rug;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = TILE_COLORS.floor_rug_border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+        break;
+      }
+      case 'wall_room': {
+        ctx.fillStyle = TILE_COLORS.wall_room_top;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
+        ctx.fillStyle = TILE_COLORS.wall_room_front;
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, TILE_SIZE * 0.35);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, 2);
+        break;
+      }
+      case 'door_room': {
+        const unlocked =
+          state.currentMapId === 'room' ? !state.door.roomLocked : true;
+        ctx.fillStyle = unlocked ? '#14532d' : '#451a03';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = unlocked ? '#22c55e' : '#92400e';
+        ctx.fillRect(x + 6, y + 4, TILE_SIZE - 12, TILE_SIZE - 4);
+        // ロック状態LED
+        ctx.fillStyle = unlocked ? '#4ade80' : '#ef4444';
+        ctx.fillRect(x + TILE_SIZE - 14, y + 20, 6, 6);
+        break;
+      }
+      case 'bed': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        ctx.fillStyle = ty === 1 ? '#e2e8f0' : '#3b82f6';
+        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+        break;
+      }
+      case 'bookshelf': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 3, y + 2, TILE_SIZE - 6, TILE_SIZE - 4);
+        const bookColors = ['#ef4444', '#38bdf8', '#facc15', '#4ade80'];
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = bookColors[(i + tx) % bookColors.length];
+          ctx.fillRect(x + 7 + i * 9, y + 8, 7, 13);
+          ctx.fillStyle = bookColors[(i + tx + 2) % bookColors.length];
+          ctx.fillRect(x + 7 + i * 9, y + 26, 7, 13);
+        }
+        break;
+      }
+      case 'desk': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#785233';
+        ctx.fillRect(x + 2, y + 6, TILE_SIZE - 4, TILE_SIZE - 10);
+        // 未取得時は机(tx === 9 or 10)の上にノートPCを光らせて表示
+        if (!state.hasPC && tx === 9) {
+          const glow = 0.7 + 0.3 * Math.sin(timeMs / 200);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x + 12, y + 12, 24, 18);
+          ctx.fillStyle = `rgba(56, 189, 248, ${glow})`;
+          ctx.fillRect(x + 14, y + 14, 20, 12);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(x + 10, y + 30, 28, 5);
+        }
+        break;
+      }
+      case 'grass': {
+        ctx.fillStyle = checker ? TILE_COLORS.grass_a : TILE_COLORS.grass_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'path': {
+        ctx.fillStyle = checker ? TILE_COLORS.path_a : TILE_COLORS.path_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'flower': {
+        ctx.fillStyle = TILE_COLORS.grass_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x + 10, y + 12, 6, 6);
+        ctx.fillStyle = '#f472b6';
+        ctx.fillRect(x + 28, y + 26, 6, 6);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x + 16, y + 32, 5, 5);
+        break;
+      }
+      case 'water': {
+        const wave = Math.sin(timeMs / 350 + tx + ty) > 0;
+        ctx.fillStyle = wave ? TILE_COLORS.water_a : TILE_COLORS.water_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(x + 8, y + 14, 16, 3);
+        ctx.fillRect(x + 20, y + 30, 14, 3);
+        break;
+      }
+      case 'tree': {
+        ctx.fillStyle = TILE_COLORS.grass_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 18, y + 28, 12, 16);
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 20, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.arc(x + 22, y + 16, 13, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'wall_stone': {
+        ctx.fillStyle = TILE_COLORS.wall_stone_top;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
+        ctx.fillStyle = TILE_COLORS.wall_stone_front;
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, TILE_SIZE * 0.35);
+        ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+        ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'gate_north': {
+        ctx.fillStyle = state.gate.northOpen ? '#064e3b' : '#1e293b';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        if (!state.gate.northOpen) {
+          ctx.fillStyle = '#94a3b8';
+          for (let i = 6; i < TILE_SIZE; i += 10) {
+            ctx.fillRect(x + i, y + 2, 4, TILE_SIZE - 4);
+          }
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(x + 18, y + 18, 12, 10);
+        } else {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        }
+        break;
+      }
+      case 'shrine_floor': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.shrine_floor_a
+          : TILE_COLORS.shrine_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'shrine_pillar': {
+        ctx.fillStyle = TILE_COLORS.shrine_floor_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + 10, y + 4, TILE_SIZE - 20, TILE_SIZE - 8);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 8, y + 4, TILE_SIZE - 16, 8);
+        ctx.fillRect(x + 8, y + TILE_SIZE - 12, TILE_SIZE - 16, 8);
+        break;
+      }
+      case 'core_pedestal': {
+        ctx.fillStyle = TILE_COLORS.shrine_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        let coreColor = '#38bdf8';
+        if (state.core.collapseTriggered) coreColor = '#ef4444';
+        else if (state.core.returnToReality && state.core.worldSaved)
+          coreColor = '#a855f7';
+        else if (state.core.worldSaved) coreColor = '#34d399';
+        else if (state.core.returnToReality) coreColor = '#fbbf24';
+
+        const glow = 0.65 + 0.35 * Math.sin(timeMs / 200);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+        ctx.fillStyle = coreColor;
+        ctx.globalAlpha = glow;
+        ctx.fillRect(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24);
+        ctx.globalAlpha = 1;
+        break;
+      }
+      default: {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+      }
+    }
+  }
+
+  private drawCharacter(
+    x: number,
+    y: number,
+    dir: Direction,
+    paletteId: string,
+    isMoving: boolean,
+    timeMs: number
+  ): void {
+    const ctx = this.ctx;
+    const p = CHARACTER_PALETTES[paletteId] ?? CHARACTER_PALETTES.player;
+    const bob = isMoving ? Math.round(Math.sin(timeMs / 75) * 2.5) : 0;
+
+    // 足元の影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 6, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const cx = x + 12;
+    const cy = y + 6 + bob;
+
+    // 脚
+    ctx.fillStyle = p.pants;
+    const stepOffset = isMoving ? Math.sin(timeMs / 80) * 3 : 0;
+    ctx.fillRect(cx + 4, cy + 28 + stepOffset * 0.4, 7, 10);
+    ctx.fillRect(cx + 13, cy + 28 - stepOffset * 0.4, 7, 10);
+
+    // 胴体（パーカー/服）
+    ctx.fillStyle = p.shirt;
+    ctx.fillRect(cx + 2, cy + 16, 20, 14);
+    ctx.fillStyle = p.accent;
+    ctx.fillRect(cx + 10, cy + 17, 4, 11);
+
+    // 頭部
+    ctx.fillStyle = p.skin;
+    ctx.fillRect(cx + 4, cy + 2, 16, 14);
+
+    // 髪
+    ctx.fillStyle = p.hair;
+    ctx.fillRect(cx + 3, cy, 18, 6);
+    if (dir === 'up') {
+      ctx.fillRect(cx + 3, cy + 4, 18, 11);
+    } else if (dir === 'left') {
+      ctx.fillRect(cx + 14, cy + 4, 7, 9);
+    } else if (dir === 'right') {
+      ctx.fillRect(cx + 3, cy + 4, 7, 9);
+    }
+
+    // 目・眼鏡（上向き以外）
+    if (dir !== 'up') {
+      ctx.fillStyle = '#0f172a';
+      if (dir === 'down') {
+        ctx.fillRect(cx + 7, cy + 8, 3, 3);
+        ctx.fillRect(cx + 14, cy + 8, 3, 3);
+        if (paletteId === 'player') {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx + 6, cy + 7, 5, 5);
+          ctx.strokeRect(cx + 13, cy + 7, 5, 5);
+        }
+      } else if (dir === 'left') {
+        ctx.fillRect(cx + 6, cy + 8, 3, 3);
+      } else {
+        ctx.fillRect(cx + 15, cy + 8, 3, 3);
+      }
+    }
+  }
+}

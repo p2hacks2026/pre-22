@@ -1,0 +1,126 @@
+import { ITEMS } from '../data/items';
+import type { GameState } from '../types/game';
+
+/**
+ * [E]キーで開閉するインベントリ & プレイヤーステータス画面。
+ * IDカードのランクやマスターキー状態など、コードを読むための手がかりもここで確認できます。
+ */
+export class InventoryModal {
+  public readonly root: HTMLElement;
+  private listEl: HTMLElement;
+  private detailEl: HTMLElement;
+  private statusEl: HTMLElement;
+  private selectedItemId: string | null = null;
+  private isOpen = false;
+
+  constructor(
+    private state: GameState,
+    private onClose: () => void
+  ) {
+    this.root = document.createElement('div');
+    this.root.className = 'modal-backdrop hidden';
+
+    const panel = document.createElement('div');
+    panel.className = 'inventory-window';
+
+    const header = document.createElement('div');
+    header.className = 'inventory-header';
+    header.innerHTML = `
+      <div>
+        <span class="inv-title">INVENTORY & STATUS</span>
+        <span class="inv-sub">所持品と現在のプレイヤー変数</span>
+      </div>
+      <button type="button" class="pc-close-btn">閉じる [E / Esc]</button>
+    `;
+
+    this.statusEl = document.createElement('div');
+    this.statusEl.className = 'inventory-status-bar';
+
+    const body = document.createElement('div');
+    body.className = 'inventory-body';
+
+    this.listEl = document.createElement('div');
+    this.listEl.className = 'inventory-list';
+
+    this.detailEl = document.createElement('div');
+    this.detailEl.className = 'inventory-detail';
+
+    body.append(this.listEl, this.detailEl);
+    panel.append(header, this.statusEl, body);
+    this.root.appendChild(panel);
+
+    header
+      .querySelector('.pc-close-btn')
+      ?.addEventListener('click', () => this.close());
+    this.root.addEventListener('click', (e) => {
+      if (e.target === this.root) this.close();
+    });
+  }
+
+  public get openState(): boolean {
+    return this.isOpen;
+  }
+
+  public open(): void {
+    this.isOpen = true;
+    this.root.classList.remove('hidden');
+    this.render();
+  }
+
+  public close(): void {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.root.classList.add('hidden');
+    this.onClose();
+  }
+
+  private render(): void {
+    this.statusEl.innerHTML = `
+      <span>player.name: <b>"${this.state.playerStats.name}"</b></span>
+      <span>player.age: <b>${this.state.playerStats.age}</b></span>
+      <span>player.rank: <b>"${this.state.playerStats.rank}"</b></span>
+      <span>player.hasMasterKey: <b>${this.state.playerStats.hasMasterKey}</b></span>
+    `;
+
+    this.listEl.innerHTML = '';
+    const invIds = this.state.inventory;
+
+    if (
+      !this.selectedItemId ||
+      !invIds.includes(this.selectedItemId)
+    ) {
+      this.selectedItemId = invIds[0] ?? null;
+    }
+
+    for (const id of invIds) {
+      const item = ITEMS[id];
+      if (!item) continue;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `inv-item-btn ${
+        id === this.selectedItemId ? 'active' : ''
+      }`;
+      btn.innerHTML = `<span class="inv-icon">${item.icon}</span><span>${item.name}</span>`;
+      btn.addEventListener('click', () => {
+        this.selectedItemId = id;
+        this.render();
+      });
+      this.listEl.appendChild(btn);
+    }
+
+    const activeItem = this.selectedItemId
+      ? ITEMS[this.selectedItemId]
+      : undefined;
+
+    if (activeItem) {
+      this.detailEl.innerHTML = `
+        <div class="inv-detail-icon">${activeItem.icon}</div>
+        <h3 class="inv-detail-name">${activeItem.name}</h3>
+        <p class="inv-detail-desc">${activeItem.description}</p>
+      `;
+    } else {
+      this.detailEl.innerHTML = `<p class="inv-detail-desc">アイテムを所持していません。</p>`;
+    }
+  }
+}

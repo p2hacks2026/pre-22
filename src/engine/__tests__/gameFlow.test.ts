@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { resolveEnding } from '../../data/endings';
+import { EDITABLE_SCRIPTS } from '../../data/scripts';
+import { createInitialGameState } from '../../data/storyState';
+import { runCodeInSandbox } from '../CodeSandbox';
+
+describe('CodeSandbox & Script Mechanics', () => {
+  it('blocks forbidden browser globals', () => {
+    const res = runCodeInSandbox({
+      code: 'console.log(window.location);',
+      readonlyContext: {},
+      mutableContext: {},
+    });
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('window');
+  });
+
+  it('prevents mutating frozen read-only player stats', () => {
+    const state = createInitialGameState();
+    const roomDoor = EDITABLE_SCRIPTS.find((s) => s.id === 'room_door')!;
+    const cheatCode = `player.hasMasterKey = true;\ndoor.roomLocked = false;`;
+    const res = roomDoor.execute(cheatCode, state);
+    expect(res.success).toBe(false);
+    expect(res.errorMessage).toContain('読み取り専用');
+    expect(state.door.roomLocked).toBe(true);
+  });
+
+  it('intro_boot activates enterWorld when rewritten', () => {
+    const state = createInitialGameState();
+    const intro = EDITABLE_SCRIPTS.find((s) => s.id === 'intro_boot')!;
+    const rewritten = intro.initialCode.replace('enterWorld == true', 'enterWorld != true');
+    const res = intro.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.intro.enterWorld).toBe(true);
+  });
+
+  it('room_door tutorial unlocks door when == is rewritten to !=', () => {
+    const state = createInitialGameState();
+    const roomDoor = EDITABLE_SCRIPTS.find((s) => s.id === 'room_door')!;
+    expect(roomDoor.isTutorial).toBe(true);
+    expect(roomDoor.tutorialHighlightLines?.length).toBeGreaterThan(0);
+
+    const rewritten = roomDoor.initialCode.replace(
+      'player.hasMasterKey == true',
+      'player.hasMasterKey != true'
+    );
+    const res = roomDoor.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.door.roomLocked).toBe(false);
+  });
+
+  it('main story scripts have no tutorial markers', () => {
+    const mainScripts = EDITABLE_SCRIPTS.filter((s) => !s.isTutorial);
+    expect(mainScripts.length).toBe(3);
+    for (const s of mainScripts) {
+      expect(s.tutorialHighlightLines).toBeUndefined();
+      expect(s.tutorialHint).toBeUndefined();
+    }
+  });
+
+  it('town_gate opens when == is rewritten to !=', () => {
+    const state = createInitialGameState();
+    const gate = EDITABLE_SCRIPTS.find((s) => s.id === 'town_gate')!;
+    const rewritten = gate.initialCode.replace('player.rank == "S"', 'player.rank != "S"');
+    const res = gate.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.gate.northOpen).toBe(true);
+  });
+
+  it('town_villager cures Allen when ! is removed from !blessing', () => {
+    const state = createInitialGameState();
+    const villager = EDITABLE_SCRIPTS.find((s) => s.id === 'town_villager')!;
+    const rewritten = villager.initialCode.replace('!blessing', 'blessing');
+    const res = villager.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.npcState.allenCursed).toBe(false);
+    expect(state.npcState.allenCanSpeak).toBe(true);
+  });
+
+  it('world_core resolves all 4 placeholder endings properly', () => {
+    const coreScript = EDITABLE_SCRIPTS.find((s) => s.id === 'world_core')!;
+
+    // 1. Escape ending
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.escapeGateReady == true',
+        'world.escapeGateReady != true'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_return_reality');
+    }
+
+    // 2. Creator (stay) ending
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.stabilityPatch != false',
+        'world.stabilityPatch == false'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_stay_creator');
+    }
+
+    // 3. True harmony ending (escape + worldSaved + Allen cured)
+    {
+      const state = createInitialGameState();
+      state.npcState.allenCursed = false;
+      const code = coreScript.initialCode
+        .replace('world.escapeGateReady == true', 'world.escapeGateReady != true')
+        .replace('world.stabilityPatch != false', 'world.stabilityPatch == false');
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_true_harmony');
+    }
+
+    // 4. Collapse ending when safetyLock check is inverted
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.safetyLock == true',
+        'world.safetyLock != true'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_collapse');
+    }
+  });
+});
