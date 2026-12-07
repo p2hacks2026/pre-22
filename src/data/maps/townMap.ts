@@ -68,7 +68,7 @@ export const TOWN_MAP: MapDefinition = {
             text: '透き通った泉の水面が揺れている。ここから先はチュートリアルの目印が一切ない本編エリアだ。',
           },
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（[Space]でPCを開けば、町のプログラムファイルが追加されているはずだ。）',
           },
         ],
@@ -83,7 +83,7 @@ export const TOWN_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（[E]キーでインベントリのIDカードやメモを見直すと、コードを読むヒントになるかもしれない。）',
           },
         ],

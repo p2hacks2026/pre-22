@@ -1,12 +1,12 @@
 import type { MapDefinition } from '../../types/game';
 
 /**
- * チュートリアルマップ：主人公（健一）のゲーム内の自室
+ * チュートリアルマップ：主人公（綾人）のゲーム内の自室
  * レイアウト文字列を編集するだけで部屋の構造を変更できます。
  */
 export const ROOM_MAP: MapDefinition = {
   id: 'room',
-  name: '健一の自室（ゲーム内）',
+  name: '綾人の自室（ゲーム内）',
   subtitle: 'TUTORIAL AREA',
   layout: [
     '############',
@@ -38,11 +38,11 @@ export const ROOM_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（さっきまで現実のオフィスにいたはずなのに、気がついたらこのベッドの上で目が覚めた……。）',
           },
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（この間取り……間違いなく俺が開発中だったRPGの初期マップだ。）',
           },
         ],
@@ -57,7 +57,7 @@ export const ROOM_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（まだ少し頭がぼんやりする。部屋の中を調べてみよう。）',
           },
         ],
@@ -72,7 +72,7 @@ export const ROOM_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（ドット絵で描かれた自分のベッドだ。寝心地は意外と悪くない。）',
           },
         ],
@@ -87,7 +87,7 @@ export const ROOM_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（早く外に出る方法を探さないと。）',
           },
         ],
@@ -117,7 +117,7 @@ export const ROOM_MAP: MapDefinition = {
         sfx: 'talk',
         lines: [
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（ゲームデザイン資料とプログラミングの参考書がぎっしり並んでいる。）',
           },
         ],
@@ -134,7 +134,7 @@ export const ROOM_MAP: MapDefinition = {
             sfx: 'pickup',
             lines: [
               {
-                speaker: '健一',
+                speaker: '綾人',
                 text: '「おっ、机の上に俺のノートPCがそのまま置いてあるぞ！」',
               },
               {
@@ -146,7 +146,7 @@ export const ROOM_MAP: MapDefinition = {
                 text: '[Space]キーでいつでもPCを開き、プログラムを読み書きできます。（[E]キーでインベントリ確認）',
               },
               {
-                speaker: '健一',
+                speaker: '綾人',
                 text: '（まずは[Space]でPCを開いて、部屋のドアのプログラムを確認してみよう！）',
               },
             ],
@@ -162,7 +162,7 @@ export const ROOM_MAP: MapDefinition = {
           sfx: 'talk',
           lines: [
             {
-              speaker: '健一',
+              speaker: '綾人',
               text: '（PCはもう回収した。[Space]キーでコードエディタを開ける。）',
             },
           ],
@@ -180,7 +180,7 @@ export const ROOM_MAP: MapDefinition = {
             sfx: 'pickup',
             lines: [
               {
-                speaker: '健一',
+                speaker: '綾人',
                 text: '「机の上に開発用ノートPCがある！画面がまだ生きているみたいだ。」',
               },
               {
@@ -200,7 +200,7 @@ export const ROOM_MAP: MapDefinition = {
           sfx: 'talk',
           lines: [
             {
-              speaker: '健一',
+              speaker: '綾人',
               text: '（[Space]キーでPCを開いて、`room_door.js` を書き換えてみよう。）',
             },
           ],

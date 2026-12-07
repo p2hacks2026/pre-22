@@ -194,11 +194,11 @@ class AppController {
       sfx: 'talk',
       lines: [
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '「うっ……目が眩む光の後、気づいたらベッドの上にいた……。」',
         },
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '「ここは……俺がリリース前にテストしていたゲームの世界！？ まずは机の上を調べてみよう。」',
         },
         {

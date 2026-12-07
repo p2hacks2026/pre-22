@@ -19,7 +19,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '🪪',
     category: 'key_item',
     description:
-      'テストプレイ用の仮アカウント情報。登録名: 健一 (30歳) / 権限ランク: "D" / マスターキー所持: false。',
+      'テストプレイ用の仮アカウント情報。登録名: 綾人 (30歳) / 権限ランク: "D" / マスターキー所持: false。',
   },
   world_memo: {
     id: 'world_memo',

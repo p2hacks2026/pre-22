@@ -20,7 +20,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     initialCode: [
       '// [PRE-RELEASE CHECK] boot_sequence.js',
       '// リリース前 最終動作確認スクリプト',
-      'const developer = { name: "健一", age: 30 };',
+      'const developer = { name: "綾人", age: 30 };',
       '',
       '// ★ 目印: 世界に入る条件を成立させて実行しよう',
       'const enterWorld = false;',
