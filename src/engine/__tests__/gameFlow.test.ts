@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { resolveEnding } from '../../data/endings';
+import { ENDINGS, resolveEnding } from '../../data/endings';
 import { EDITABLE_SCRIPTS } from '../../data/scripts';
 import { createInitialGameState } from '../../data/storyState';
+import {
+  ENDING_TRANSITION_CONFIGS,
+  getEndingTransitionConfig,
+} from '../../ui/EndingTransition';
 import { runCodeInSandbox } from '../CodeSandbox';
+import { SoundManager } from '../SoundManager';
 
 describe('CodeSandbox & Script Mechanics', () => {
   it('blocks forbidden browser globals', () => {
@@ -123,5 +128,29 @@ describe('CodeSandbox & Script Mechanics', () => {
       coreScript.execute(code, state);
       expect(resolveEnding(state)?.id).toBe('end_collapse');
     }
+  });
+
+  it('provides distinct transition configs and safe audio cues for every ending', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    const variants = new Set<string>();
+
+    for (const ending of ENDINGS) {
+      const config = ENDING_TRANSITION_CONFIGS[ending.id];
+      expect(config).toBeDefined();
+      expect(config.accentColor).toBe(ending.themeColor);
+      expect(config.statusLines.length).toBeGreaterThan(0);
+      expect(config.particleTokens.length).toBeGreaterThan(0);
+      expect(config.durationMs).toBeGreaterThan(1000);
+      expect(config.getCaption(state).length).toBeGreaterThan(0);
+
+      variants.add(config.variant);
+      expect(() => sound.playEnding(ending.id)).not.toThrow();
+    }
+
+    expect(variants.size).toBe(ENDINGS.length);
+    expect(getEndingTransitionConfig('unknown_ending').variant).toBe(
+      'return_reality'
+    );
   });
 });

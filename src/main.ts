@@ -6,6 +6,7 @@ import './styles.css';
 import type { GameState, MapDefinition, ScreenMode } from './types/game';
 import { DialogueBox } from './ui/DialogueBox';
 import { EndingScreen } from './ui/EndingScreen';
+import { EndingTransition } from './ui/EndingTransition';
 import { IntroScreen } from './ui/IntroScreen';
 import { InventoryModal } from './ui/InventoryModal';
 import { PCEditorModal } from './ui/PCEditorModal';
@@ -33,6 +34,7 @@ class AppController {
   private pcModal: PCEditorModal;
   private inventoryModal: InventoryModal;
   private endingScreen: EndingScreen;
+  private endingTransition: EndingTransition;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -113,6 +115,7 @@ class AppController {
       this.enterRpgWorld()
     );
     this.endingScreen = new EndingScreen(() => this.restartToTitle());
+    this.endingTransition = new EndingTransition();
 
     this.appEl.append(
       this.canvas,
@@ -123,7 +126,8 @@ class AppController {
       this.inventoryModal.root,
       this.titleScreen.root,
       this.introScreen.root,
-      this.endingScreen.root
+      this.endingScreen.root,
+      this.endingTransition.root
     );
 
     window.addEventListener('keydown', this.handleGlobalKeyDown, {
@@ -194,11 +198,11 @@ class AppController {
       sfx: 'talk',
       lines: [
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '「うっ……目が眩む光の後、気づいたらベッドの上にいた……。」',
         },
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '「ここは……俺がリリース前にテストしていたゲームの世界！？ まずは机の上を調べてみよう。」',
         },
         {
@@ -213,13 +217,17 @@ class AppController {
     this.state.activeEndingId = endingId;
     this.screenMode = 'ending';
     this.hudEl.classList.add('hidden');
-    this.endingScreen.show(endingId, this.state);
+    this.sound.playEnding(endingId);
+    this.endingTransition.play(endingId, this.state, () => {
+      this.endingScreen.show(endingId, this.state);
+    });
   }
 
   private restartToTitle(): void {
     const fresh = createInitialGameState();
     Object.assign(this.state, fresh);
     this.pcModal.resetAllBuffers();
+    this.endingTransition.cancel();
     this.endingScreen.hide();
     this.hudEl.classList.add('hidden');
     this.screenMode = 'title';

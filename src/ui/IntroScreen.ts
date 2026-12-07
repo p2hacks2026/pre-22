@@ -32,7 +32,7 @@ export class IntroScreen {
       <div class="intro-badge">PROLOGUE // 現実世界・AM 02:40</div>
       <h2>リリース前 最終動作確認</h2>
       <p>
-        30歳のプログラマー・健一は、個人制作RPGのリリース直前チェックを行っていた。<br />
+        30歳のプログラマー・綾人は、個人制作RPGのリリース直前チェックを行っていた。<br />
         動作確認のため、下の起動スクリプトを書き換えて実行してみよう。
       </p>
     `;
@@ -62,7 +62,7 @@ export class IntroScreen {
     this.warpOverlay.innerHTML = `
       <div class="warp-message">
         <div class="warp-glitch">FATAL EXCEPTION: REALITY_BOUNDARY_INVERTED</div>
-        <p>モニターの強烈な光が、健一の意識をゲームの世界へと引きずり込む……！</p>
+        <p>モニターの強烈な光が、綾人の意識をゲームの世界へと引きずり込む……！</p>
       </div>
     `;
 

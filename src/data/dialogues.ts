@@ -31,7 +31,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           text: '「止まれ！ここから先は『世界の祠』だ。ランクSの勇者しか通すわけにはいかん。」',
         },
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '（俺のテスト用IDはランク "D" ……。[Space]でPCを開いて、門の判定プログラムを読んでみるか。）',
         },
       ],
@@ -113,7 +113,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           text: '「…………（呪いのステータスに縛られて動けないようだ）」',
         },
         {
-          speaker: '健一',
+          speaker: '綾人',
           text: '（体が固まって話せないみたいだ。PCで住人のステータス管理コードを確認してみよう。）',
         },
       ],
@@ -132,7 +132,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             text: '【STATUS】returnToReality: false / worldSaved: false / collapseTriggered: false',
           },
           {
-            speaker: '健一',
+            speaker: '綾人',
             text: '（まだどの結末条件も満たしていないようだ。[Space]キーでPCを開き、`world_core.js` の条件を書き換えよう。）',
           },
         ],
@@ -168,7 +168,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
               sfx: 'talk',
               lines: [
                 {
-                  speaker: '健一',
+                  speaker: '綾人',
                   text: '（危ないところだった……。[Space]で `world_core.js` を確認しよう。）',
                 },
               ],
@@ -206,7 +206,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             sfx: 'talk',
             lines: [
               {
-                speaker: '健一',
+                speaker: '綾人',
                 text: '（別の演算パターンも試せそうだ。もう少し考えてみよう。）',
               },
             ],
