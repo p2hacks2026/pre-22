@@ -17,7 +17,7 @@ export function createInitialGameState(): GameState {
     },
 
     playerStats: {
-      name: '健一',
+      name: '綾人',
       age: 30,
       hasMasterKey: false,
       rank: 'D',
