@@ -1,0 +1,6533 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  data/
+    maps/
+      index.ts
+      roomMap.ts
+      shrineMap.ts
+      townMap.ts
+    dialogues.ts
+    endings.ts
+    items.ts
+    scripts.ts
+    sprites.ts
+    storyState.ts
+  engine/
+    __tests__/
+      gameFlow.test.ts
+    CodeSandbox.ts
+    GameEngine.ts
+    Renderer.ts
+    SoundManager.ts
+  types/
+    game.ts
+  ui/
+    CodeEditorWidget.ts
+    DialogueBox.ts
+    EndingScreen.ts
+    EndingTransition.ts
+    IntroScreen.ts
+    InventoryModal.ts
+    PCEditorModal.ts
+    TitleScreen.ts
+  main.ts
+  styles.css
+.gitignore
+GUIDE.md
+index.html
+package.json
+README.md
+tsconfig.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/data/maps/index.ts">
+import type { MapDefinition } from '../../types/game';
+import { ROOM_MAP } from './roomMap';
+import { SHRINE_MAP } from './shrineMap';
+import { TOWN_MAP } from './townMap';
+
+/**
+ * 全マップの登録テーブル。
+ * 新しいマップファイルを作ったらここに登録してください。
+ */
+export const MAPS: Record<string, MapDefinition> = {
+  room: ROOM_MAP,
+  town: TOWN_MAP,
+  shrine: SHRINE_MAP,
+};
+</file>
+
+<file path="src/data/maps/shrineMap.ts">
+import type { MapDefinition } from '../../types/game';
+import { DIALOGUES } from '../dialogues';
+
+/**
+ * 仮本編マップ2：世界の祠
+ * 3つの仮エンディングへ分岐する「世界のコア端末」が設置されています。
+ */
+export const SHRINE_MAP: MapDefinition = {
+  id: 'shrine',
+  name: '世界の祠（仮）',
+  subtitle: 'WORLD CORE // FINAL BRANCH',
+  layout: [
+    '##############',
+    '#............#',
+    '#..P......P..#',
+    '#.....CC.....#',
+    '#.....CC.....#',
+    '#............#',
+    '#..P......P..#',
+    '#............#',
+    '#.....pp.....#',
+    '#.....pp.....#',
+    '#.....pp.....#',
+    '######pp######',
+  ],
+  legend: {
+    '#': { kind: 'wall_stone', solid: true },
+    '.': { kind: 'shrine_floor', solid: false },
+    'p': { kind: 'path', solid: false },
+    'P': { kind: 'shrine_pillar', solid: true },
+    'C': { kind: 'core_pedestal', solid: true },
+  },
+  npcs: [],
+  interactables: [
+    {
+      id: 'shrine_core_1',
+      tx: 6,
+      ty: 3,
+      label: '世界のコア端末',
+      onInteract: (state) => DIALOGUES.shrine_core(state),
+    },
+    {
+      id: 'shrine_core_2',
+      tx: 7,
+      ty: 3,
+      label: '世界のコア端末',
+      onInteract: (state) => DIALOGUES.shrine_core(state),
+    },
+    {
+      id: 'shrine_core_3',
+      tx: 6,
+      ty: 4,
+      label: '世界のコア端末',
+      onInteract: (state) => DIALOGUES.shrine_core(state),
+    },
+    {
+      id: 'shrine_core_4',
+      tx: 7,
+      ty: 4,
+      label: '世界のコア端末',
+      onInteract: (state) => DIALOGUES.shrine_core(state),
+    },
+  ],
+  warps: [
+    {
+      id: 'shrine_exit_left',
+      tx: 6,
+      ty: 11,
+      targetMapId: 'town',
+      targetTx: 8,
+      targetTy: 1,
+      targetDir: 'down',
+      requireEnter: false,
+      canWarp: () => true,
+    },
+    {
+      id: 'shrine_exit_right',
+      tx: 7,
+      ty: 11,
+      targetMapId: 'town',
+      targetTx: 9,
+      targetTy: 1,
+      targetDir: 'down',
+      requireEnter: false,
+      canWarp: () => true,
+    },
+  ],
+};
+</file>
+
+<file path="src/data/sprites.ts">
+/**
+ * ドット絵スプライト・カラーパレット素材定義。
+ * 外部PNG画像に差し替える前の仮素材として、VSCode上で色やドット配列を直接編集できます。
+ */
+
+export interface CharacterPalette {
+  skin: string;
+  hair: string;
+  shirt: string;
+  pants: string;
+  accent: string;
+}
+
+export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
+  player: {
+    skin: '#f6cfa6',
+    hair: '#1e293b', // 30歳プログラマー：黒髪＋眼鏡/パーカー風
+    shirt: '#2563eb',
+    pants: '#334155',
+    accent: '#38bdf8',
+  },
+  guard: {
+    skin: '#f1c27d',
+    hair: '#94a3b8',
+    shirt: '#dc2626',
+    pants: '#475569',
+    accent: '#fbbf24',
+  },
+  villager: {
+    skin: '#f6cfa6',
+    hair: '#a16207',
+    shirt: '#16a34a',
+    pants: '#3f3f46',
+    accent: '#a7f3d0',
+  },
+};
+
+export const TILE_COLORS = {
+  void: '#090d16',
+  floor_wood_a: '#6b4c35',
+  floor_wood_b: '#5e412c',
+  floor_rug: '#8b2e3b',
+  floor_rug_border: '#c25967',
+  wall_room_top: '#262b44',
+  wall_room_front: '#3a4466',
+  grass_a: '#2d6a4f',
+  grass_b: '#357a5b',
+  path_a: '#c2a878',
+  path_b: '#b49866',
+  water_a: '#1d4ed8',
+  water_b: '#2563eb',
+  wall_stone_top: '#334155',
+  wall_stone_front: '#475569',
+  shrine_floor_a: '#1e293b',
+  shrine_floor_b: '#273549',
+};
+</file>
+
+<file path="src/engine/CodeSandbox.ts">
+/**
+ * プレイヤーがPC上で編集したJavaScriptコードを安全に実行するためのサンドボックス。
+ * - window / document などの危険なグローバルへのアクセスを遮断
+ * - 読み取り専用オブジェクト（player, world など）への直接代入を検出し、演算子書き換えを促す
+ * - console.log の出力と構文・実行時エラーをターミナル表示用に整形して返す
+ */
+
+export interface SandboxRunOptions {
+  code: string;
+  /** 読み取り専用コンテキスト（Object.freeze される） */
+  readonlyContext: Record<string, Record<string, unknown>>;
+  /** 書き換え・出力用コンテキスト（スクリプトの結果を受け取る） */
+  mutableContext: Record<string, Record<string, unknown>>;
+  /** boot() などのカスタムAPI */
+  apis?: Record<string, (...args: unknown[]) => void>;
+}
+
+export interface SandboxRunOutput {
+  ok: boolean;
+  logs: string[];
+  error?: string;
+}
+
+const FORBIDDEN_IDENTIFIERS = [
+  'window',
+  'document',
+  'globalThis',
+  'self',
+  'fetch',
+  'XMLHttpRequest',
+  'localStorage',
+  'sessionStorage',
+  'Function',
+  'eval',
+  'importScripts',
+];
+
+function deepFreeze<T extends Record<string, unknown>>(obj: T): T {
+  Object.freeze(obj);
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    if (val && typeof val === 'object' && !Object.isFrozen(val)) {
+      deepFreeze(val as Record<string, unknown>);
+    }
+  }
+  return obj;
+}
+
+export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
+  const logs: string[] = [];
+
+  if (!options.code.trim()) {
+    return {
+      ok: false,
+      logs,
+      error: 'コードが空です。処理内容を記述してください。',
+    };
+  }
+
+  for (const forbidden of FORBIDDEN_IDENTIFIERS) {
+    const pattern = new RegExp(`\\b${forbidden}\\b`);
+    if (pattern.test(options.code)) {
+      return {
+        ok: false,
+        logs,
+        error: `セキュリティ制約: "${forbidden}" はこの端末からは参照できません。`,
+      };
+    }
+  }
+
+  const sandboxConsole = {
+    log: (...args: unknown[]) => {
+      logs.push(
+        args
+          .map((arg) =>
+            typeof arg === 'object' && arg !== null
+              ? JSON.stringify(arg)
+              : String(arg)
+          )
+          .join(' ')
+      );
+    },
+    warn: (...args: unknown[]) => {
+      logs.push('[WARN] ' + args.map(String).join(' '));
+    },
+    error: (...args: unknown[]) => {
+      logs.push('[ERR] ' + args.map(String).join(' '));
+    },
+  };
+
+  const frozenEntries = Object.entries(options.readonlyContext).map(
+    ([key, val]) => [key, deepFreeze(structuredClone(val))] as const
+  );
+
+  const paramNames: string[] = [
+    'console',
+    ...frozenEntries.map(([k]) => k),
+    ...Object.keys(options.mutableContext),
+    ...Object.keys(options.apis ?? {}),
+  ];
+
+  const paramValues: unknown[] = [
+    sandboxConsole,
+    ...frozenEntries.map(([, v]) => v),
+    ...Object.values(options.mutableContext),
+    ...Object.values(options.apis ?? {}),
+  ];
+
+  try {
+    const fn = new Function(
+      ...paramNames,
+      `"use strict";\n${options.code}`
+    );
+    fn(...paramValues);
+    return { ok: true, logs };
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('read only property')) {
+      return {
+        ok: false,
+        logs,
+        error:
+          '読み取り専用のステータス値は直接書き換えられません。条件式や「!」「!=」「==」などの演算子を書き換えてください。',
+      };
+    }
+    const message = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      logs,
+      error: `実行エラー: ${message}`,
+    };
+  }
+}
+</file>
+
+<file path="src/engine/GameEngine.ts">
+import { DIALOGUES } from '../data/dialogues';
+import { MAPS } from '../data/maps';
+import type {
+  Direction,
+  GameState,
+  InteractionResult,
+  MapDefinition,
+  PlayerPosition,
+} from '../types/game';
+import { type HighlightTarget, Renderer, TILE_SIZE } from './Renderer';
+import { SoundManager } from './SoundManager';
+
+export interface EngineCallbacks {
+  onOpenDialogue: (result: InteractionResult) => void;
+  onTogglePC: () => void;
+  onToggleInventory: () => void;
+  onMapChanged: (map: MapDefinition) => void;
+  onToast: (message: string) => void;
+  isOverlayActive: () => boolean;
+}
+
+const MOVE_SPEED = 200; // px/sec
+const HITBOX_MARGIN = 10; // 48pxタイルに対して28x28の足元コリジョン
+
+/**
+ * RPGフィールドの移動・当たり判定・イベント発火を統括するゲームエンジン。
+ */
+export class GameEngine {
+  private keysDown = new Set<string>();
+  private rafId: number | null = null;
+  private lastTime = 0;
+  private warpCooldownMs = 0;
+  private stepSoundTimer = 0;
+
+  public playerPos: PlayerPosition = {
+    mapId: 'room',
+    x: 3 * TILE_SIZE,
+    y: 2 * TILE_SIZE,
+    dir: 'down',
+  };
+
+  constructor(
+    private state: GameState,
+    private renderer: Renderer,
+    private sound: SoundManager,
+    private callbacks: EngineCallbacks
+  ) {}
+
+  public resetPositionToStart(): void {
+    this.playerPos = {
+      mapId: 'room',
+      x: 3 * TILE_SIZE,
+      y: 2 * TILE_SIZE,
+      dir: 'down',
+    };
+    this.state.currentMapId = 'room';
+    this.callbacks.onMapChanged(this.getCurrentMap());
+  }
+
+  public getCurrentMap(): MapDefinition {
+    return MAPS[this.state.currentMapId] ?? MAPS.room;
+  }
+
+  public start(): void {
+    this.handleResize();
+    window.addEventListener('resize', this.handleResize);
+    window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('keyup', this.handleKeyUp);
+
+    this.callbacks.onMapChanged(this.getCurrentMap());
+    this.lastTime = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+      this.lastTime = now;
+      this.update(dt, now);
+      this.rafId = requestAnimationFrame(loop);
+    };
+    this.rafId = requestAnimationFrame(loop);
+  }
+
+  public stop(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keyup', this.handleKeyUp);
+    this.keysDown.clear();
+  }
+
+  public clearMovementKeys(): void {
+    this.keysDown.clear();
+  }
+
+  private handleResize = (): void => {
+    this.renderer.resize(window.innerWidth, window.innerHeight);
+  };
+
+  private handleKeyDown = (e: KeyboardEvent): void => {
+    const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+    if (activeTag === 'TEXTAREA' || activeTag === 'INPUT') {
+      return;
+    }
+
+    const code = e.code;
+
+    // オーバーレイ表示中でも Space / E のトグルをUI側と連携して処理しないよう isOverlayActive で分岐
+    if (this.callbacks.isOverlayActive()) {
+      return;
+    }
+
+    if (code === 'Space') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (!this.state.hasPC) {
+        this.sound.play('alert');
+        this.callbacks.onToast('まだノートPCを持っていない！机の上を探してみよう。');
+        return;
+      }
+      this.clearMovementKeys();
+      this.sound.play('open_pc');
+      this.callbacks.onTogglePC();
+      return;
+    }
+
+    if (code === 'KeyE') {
+      e.preventDefault();
+      if (e.repeat) return;
+      this.clearMovementKeys();
+      this.sound.play('talk');
+      this.callbacks.onToggleInventory();
+      return;
+    }
+
+    if (code === 'Enter' || code === 'NumpadEnter') {
+      e.preventDefault();
+      if (e.repeat) return;
+      this.clearMovementKeys();
+      this.triggerInteraction();
+      return;
+    }
+
+    if (
+      code === 'KeyW' ||
+      code === 'KeyA' ||
+      code === 'KeyS' ||
+      code === 'KeyD' ||
+      code === 'ArrowUp' ||
+      code === 'ArrowDown' ||
+      code === 'ArrowLeft' ||
+      code === 'ArrowRight'
+    ) {
+      e.preventDefault();
+      this.keysDown.add(code);
+    }
+  };
+
+  private handleKeyUp = (e: KeyboardEvent): void => {
+    this.keysDown.delete(e.code);
+  };
+
+  private update(dt: number, nowMs: number): void {
+    if (this.warpCooldownMs > 0) {
+      this.warpCooldownMs = Math.max(0, this.warpCooldownMs - dt * 1000);
+    }
+
+    let isMoving = false;
+    if (!this.callbacks.isOverlayActive()) {
+      isMoving = this.updateMovement(dt);
+    }
+
+    const map = this.getCurrentMap();
+    const target = this.findFacingTarget(map);
+    this.renderer.render(
+      map,
+      this.playerPos,
+      this.state,
+      nowMs,
+      isMoving,
+      target
+    );
+  }
+
+  private updateMovement(dt: number): boolean {
+    let dx = 0;
+    let dy = 0;
+
+    if (this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp')) dy -= 1;
+    if (this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown')) dy += 1;
+    if (this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft')) dx -= 1;
+    if (this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight')) dx += 1;
+
+    if (dx === 0 && dy === 0) return false;
+
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      this.playerPos.dir = dx < 0 ? 'left' : 'right';
+    } else {
+      this.playerPos.dir = dy < 0 ? 'up' : 'down';
+    }
+
+    // 斜め移動の正規化
+    const len = Math.hypot(dx, dy);
+    const vx = (dx / len) * MOVE_SPEED * dt;
+    const vy = (dy / len) * MOVE_SPEED * dt;
+
+    const map = this.getCurrentMap();
+
+    // X軸移動
+    const nextX = this.playerPos.x + vx;
+    if (!this.checkCollision(map, nextX, this.playerPos.y)) {
+      this.playerPos.x = nextX;
+    }
+
+    // Y軸移動
+    const nextY = this.playerPos.y + vy;
+    if (!this.checkCollision(map, this.playerPos.x, nextY)) {
+      this.playerPos.y = nextY;
+    }
+
+    this.stepSoundTimer -= dt;
+    if (this.stepSoundTimer <= 0) {
+      this.sound.play('step');
+      this.stepSoundTimer = 0.24;
+    }
+
+    // ワープ踏破チェック
+    this.checkStepWarp(map);
+    return true;
+  }
+
+  private checkCollision(map: MapDefinition, px: number, py: number): boolean {
+    const left = px + HITBOX_MARGIN;
+    const right = px + TILE_SIZE - HITBOX_MARGIN;
+    const top = py + HITBOX_MARGIN + 6;
+    const bottom = py + TILE_SIZE - 4;
+
+    const corners = [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: left, y: bottom },
+      { x: right, y: bottom },
+    ];
+
+    for (const c of corners) {
+      const tx = Math.floor(c.x / TILE_SIZE);
+      const ty = Math.floor(c.y / TILE_SIZE);
+
+      if (
+        ty < 0 ||
+        ty >= map.layout.length ||
+        tx < 0 ||
+        tx >= (map.layout[ty]?.length ?? 0)
+      ) {
+        return true;
+      }
+
+      // 通過可能なワープ先（ロック解除済みのドアや門）はすり抜け許可
+      const warp = map.warps.find((w) => w.tx === tx && w.ty === ty);
+      if (warp && !warp.requireEnter && (!warp.canWarp || warp.canWarp(this.state))) {
+        continue;
+      }
+
+      const ch = map.layout[ty][tx];
+      const legend = map.legend[ch];
+      if (!legend || legend.solid) {
+        return true;
+      }
+
+      const npcHit = map.npcs.some(
+        (n) =>
+          n.tx === tx &&
+          n.ty === ty &&
+          (!n.visibleWhen || n.visibleWhen(this.state))
+      );
+      if (npcHit) return true;
+    }
+
+    return false;
+  }
+
+  private checkStepWarp(map: MapDefinition): void {
+    if (this.warpCooldownMs > 0) return;
+
+    const centerTx = Math.floor((this.playerPos.x + TILE_SIZE / 2) / TILE_SIZE);
+    const centerTy = Math.floor((this.playerPos.y + TILE_SIZE / 2) / TILE_SIZE);
+
+    const warp = map.warps.find(
+      (w) => w.tx === centerTx && w.ty === centerTy && !w.requireEnter
+    );
+    if (!warp) return;
+
+    if (!warp.canWarp || warp.canWarp(this.state)) {
+      this.performWarp(warp);
+    }
+  }
+
+  private performWarp(warp: MapDefinition['warps'][number]): void {
+    if (warp.onWarp) {
+      warp.onWarp(this.state);
+    }
+    this.state.currentMapId = warp.targetMapId;
+    this.playerPos = {
+      mapId: warp.targetMapId,
+      x: warp.targetTx * TILE_SIZE,
+      y: warp.targetTy * TILE_SIZE,
+      dir: warp.targetDir,
+    };
+    this.warpCooldownMs = 350;
+    this.sound.play('unlock');
+    const newMap = this.getCurrentMap();
+    this.callbacks.onMapChanged(newMap);
+    this.callbacks.onToast(`${newMap.name} に移動した`);
+  }
+
+  private getFacingTileCoords(): { tx: number; ty: number } {
+    const centerTx = Math.floor((this.playerPos.x + TILE_SIZE / 2) / TILE_SIZE);
+    const centerTy = Math.floor((this.playerPos.y + TILE_SIZE / 2) / TILE_SIZE);
+    const offsets: Record<Direction, { dx: number; dy: number }> = {
+      up: { dx: 0, dy: -1 },
+      down: { dx: 0, dy: 1 },
+      left: { dx: -1, dy: 0 },
+      right: { dx: 1, dy: 0 },
+    };
+    const off = offsets[this.playerPos.dir];
+    return { tx: centerTx + off.dx, ty: centerTy + off.dy };
+  }
+
+  private findFacingTarget(map: MapDefinition): HighlightTarget | null {
+    const { tx, ty } = this.getFacingTileCoords();
+
+    const npc = map.npcs.find(
+      (n) =>
+        n.tx === tx &&
+        n.ty === ty &&
+        (!n.visibleWhen || n.visibleWhen(this.state))
+    );
+    if (npc) return { tx, ty, label: `${npc.name}と話す` };
+
+    const obj = map.interactables.find((o) => o.tx === tx && o.ty === ty);
+    if (obj) return { tx, ty, label: obj.label };
+
+    const warp = map.warps.find((w) => w.tx === tx && w.ty === ty);
+    if (warp) {
+      const can = !warp.canWarp || warp.canWarp(this.state);
+      return { tx, ty, label: can ? '移動する' : '調べる' };
+    }
+
+    return null;
+  }
+
+  private triggerInteraction(): void {
+    const map = this.getCurrentMap();
+    const { tx, ty } = this.getFacingTileCoords();
+
+    // 1. NPC
+    const npc = map.npcs.find(
+      (n) =>
+        n.tx === tx &&
+        n.ty === ty &&
+        (!n.visibleWhen || n.visibleWhen(this.state))
+    );
+    if (npc) {
+      const fn = DIALOGUES[npc.dialogueId];
+      if (fn) {
+        const result = fn(this.state);
+        if (result.sfx) this.sound.play(result.sfx);
+        this.callbacks.onOpenDialogue(result);
+      }
+      return;
+    }
+
+    // 2. 調べられるオブジェクト
+    const obj = map.interactables.find((o) => o.tx === tx && o.ty === ty);
+    if (obj) {
+      const result = obj.onInteract(this.state);
+      if (result.sfx) this.sound.play(result.sfx);
+      this.callbacks.onOpenDialogue(result);
+      return;
+    }
+
+    // 3. ワープ（ロック確認またはEnter移動）
+    const warp = map.warps.find((w) => w.tx === tx && w.ty === ty);
+    if (warp) {
+      if (!warp.canWarp || warp.canWarp(this.state)) {
+        this.performWarp(warp);
+      } else {
+        this.sound.play('alert');
+        this.callbacks.onOpenDialogue({
+          lines: [
+            {
+              speaker: 'システム',
+              text: warp.blockedMessage ?? '今は先へ進めないようだ。',
+            },
+          ],
+        });
+      }
+    }
+  }
+}
+</file>
+
+<file path="src/engine/Renderer.ts">
+import { CHARACTER_PALETTES, TILE_COLORS } from '../data/sprites';
+import type {
+  Direction,
+  GameState,
+  MapDefinition,
+  PlayerPosition,
+  TileKind,
+} from '../types/game';
+
+export const TILE_SIZE = 48;
+
+export interface HighlightTarget {
+  tx: number;
+  ty: number;
+  label: string;
+}
+
+/**
+ * HTML5 Canvas を用いたフルスクリーンRPGレンダラー。
+ * タイル・オブジェクト・キャラクター・[Enter]プロンプトを描画します。
+ */
+export class Renderer {
+  private ctx: CanvasRenderingContext2D;
+
+  constructor(private canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('2D Canvas context could not be initialized.');
+    }
+    this.ctx = context;
+  }
+
+  public resize(width: number, height: number): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(width * dpr);
+    this.canvas.height = Math.floor(height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  public render(
+    map: MapDefinition,
+    playerPos: PlayerPosition,
+    state: GameState,
+    timeMs: number,
+    isMoving: boolean,
+    target: HighlightTarget | null
+  ): void {
+    const ctx = this.ctx;
+    const viewW = this.canvas.clientWidth;
+    const viewH = this.canvas.clientHeight;
+
+    ctx.fillStyle = TILE_COLORS.void;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // プレイヤー中心のカメラオフセット
+    const mapPixelW = (map.layout[0]?.length ?? 1) * TILE_SIZE;
+    const mapPixelH = map.layout.length * TILE_SIZE;
+
+    let camX = playerPos.x + TILE_SIZE / 2 - viewW / 2;
+    let camY = playerPos.y + TILE_SIZE / 2 - viewH / 2;
+
+    if (mapPixelW <= viewW) {
+      camX = -(viewW - mapPixelW) / 2;
+    } else {
+      camX = Math.max(-48, Math.min(camX, mapPixelW - viewW + 48));
+    }
+
+    if (mapPixelH <= viewH) {
+      camY = -(viewH - mapPixelH) / 2;
+    } else {
+      camY = Math.max(-48, Math.min(camY, mapPixelH - viewH + 48));
+    }
+
+    ctx.save();
+    ctx.translate(-Math.round(camX), -Math.round(camY));
+
+    // 1. タイルマップ描画
+    for (let ty = 0; ty < map.layout.length; ty++) {
+      const row = map.layout[ty];
+      for (let tx = 0; tx < row.length; tx++) {
+        const ch = row[tx];
+        const entry = map.legend[ch];
+        if (!entry) continue;
+        this.drawTile(entry.kind, tx, ty, state, timeMs);
+      }
+    }
+
+    // 2. NPC描画
+    for (const npc of map.npcs) {
+      if (npc.visibleWhen && !npc.visibleWhen(state)) continue;
+      const px = npc.tx * TILE_SIZE;
+      const py = npc.ty * TILE_SIZE;
+      this.drawCharacter(px, py, npc.dir, npc.spriteId, false, timeMs);
+
+      // アレンの呪いオーラ演出
+      if (npc.id === 'npc_allen' && state.npcState.allenCursed) {
+        const pulse = 0.4 + 0.3 * Math.sin(timeMs / 240);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${pulse})`;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      }
+    }
+
+    // 3. プレイヤー描画
+    this.drawCharacter(
+      playerPos.x,
+      playerPos.y,
+      playerPos.dir,
+      'player',
+      isMoving,
+      timeMs
+    );
+
+    // 4. 調べられるオブジェクトのハイライト & [Enter] インジケーター
+    if (target) {
+      const tx = target.tx * TILE_SIZE;
+      const ty = target.ty * TILE_SIZE;
+      const pulse = 0.55 + 0.35 * Math.sin(timeMs / 180);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tx + 2, ty + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+
+      const badgeText = `[Enter] ${target.label}`;
+      ctx.font = '600 12px "JetBrains Mono", "Noto Sans JP", sans-serif';
+      const textWidth = ctx.measureText(badgeText).width;
+      const boxW = textWidth + 16;
+      const boxH = 22;
+      const bx = tx + TILE_SIZE / 2 - boxW / 2;
+      const by = ty - 26 + Math.sin(timeMs / 250) * 2;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, tx + TILE_SIZE / 2, by + boxH / 2);
+    }
+
+    ctx.restore();
+
+    // 5. 崩壊フラグが立っている時の危険ビネット演出
+    if (map.id === 'shrine' && state.core.collapseTriggered) {
+      const alarm = 0.12 + 0.08 * Math.sin(timeMs / 140);
+      ctx.fillStyle = `rgba(239, 68, 68, ${alarm})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+  }
+
+  private drawTile(
+    kind: TileKind,
+    tx: number,
+    ty: number,
+    state: GameState,
+    timeMs: number
+  ): void {
+    const ctx = this.ctx;
+    const x = tx * TILE_SIZE;
+    const y = ty * TILE_SIZE;
+    const checker = (tx + ty) % 2 === 0;
+
+    switch (kind) {
+      case 'floor_wood': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.floor_wood_a
+          : TILE_COLORS.floor_wood_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(x, y + TILE_SIZE - 2, TILE_SIZE, 2);
+        break;
+      }
+      case 'floor_rug': {
+        ctx.fillStyle = TILE_COLORS.floor_rug;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = TILE_COLORS.floor_rug_border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+        break;
+      }
+      case 'wall_room': {
+        ctx.fillStyle = TILE_COLORS.wall_room_top;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
+        ctx.fillStyle = TILE_COLORS.wall_room_front;
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, TILE_SIZE * 0.35);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, 2);
+        break;
+      }
+      case 'door_room': {
+        const unlocked =
+          state.currentMapId === 'room' ? !state.door.roomLocked : true;
+        ctx.fillStyle = unlocked ? '#14532d' : '#451a03';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = unlocked ? '#22c55e' : '#92400e';
+        ctx.fillRect(x + 6, y + 4, TILE_SIZE - 12, TILE_SIZE - 4);
+        // ロック状態LED
+        ctx.fillStyle = unlocked ? '#4ade80' : '#ef4444';
+        ctx.fillRect(x + TILE_SIZE - 14, y + 20, 6, 6);
+        break;
+      }
+      case 'bed': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        ctx.fillStyle = ty === 1 ? '#e2e8f0' : '#3b82f6';
+        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+        break;
+      }
+      case 'bookshelf': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 3, y + 2, TILE_SIZE - 6, TILE_SIZE - 4);
+        const bookColors = ['#ef4444', '#38bdf8', '#facc15', '#4ade80'];
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = bookColors[(i + tx) % bookColors.length];
+          ctx.fillRect(x + 7 + i * 9, y + 8, 7, 13);
+          ctx.fillStyle = bookColors[(i + tx + 2) % bookColors.length];
+          ctx.fillRect(x + 7 + i * 9, y + 26, 7, 13);
+        }
+        break;
+      }
+      case 'desk': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#785233';
+        ctx.fillRect(x + 2, y + 6, TILE_SIZE - 4, TILE_SIZE - 10);
+        // 未取得時は机(tx === 9 or 10)の上にノートPCを光らせて表示
+        if (!state.hasPC && tx === 9) {
+          const glow = 0.7 + 0.3 * Math.sin(timeMs / 200);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x + 12, y + 12, 24, 18);
+          ctx.fillStyle = `rgba(56, 189, 248, ${glow})`;
+          ctx.fillRect(x + 14, y + 14, 20, 12);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(x + 10, y + 30, 28, 5);
+        }
+        break;
+      }
+      case 'grass': {
+        ctx.fillStyle = checker ? TILE_COLORS.grass_a : TILE_COLORS.grass_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'path': {
+        ctx.fillStyle = checker ? TILE_COLORS.path_a : TILE_COLORS.path_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'flower': {
+        ctx.fillStyle = TILE_COLORS.grass_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x + 10, y + 12, 6, 6);
+        ctx.fillStyle = '#f472b6';
+        ctx.fillRect(x + 28, y + 26, 6, 6);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x + 16, y + 32, 5, 5);
+        break;
+      }
+      case 'water': {
+        const wave = Math.sin(timeMs / 350 + tx + ty) > 0;
+        ctx.fillStyle = wave ? TILE_COLORS.water_a : TILE_COLORS.water_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(x + 8, y + 14, 16, 3);
+        ctx.fillRect(x + 20, y + 30, 14, 3);
+        break;
+      }
+      case 'tree': {
+        ctx.fillStyle = TILE_COLORS.grass_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 18, y + 28, 12, 16);
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 20, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.arc(x + 22, y + 16, 13, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'wall_stone': {
+        ctx.fillStyle = TILE_COLORS.wall_stone_top;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
+        ctx.fillStyle = TILE_COLORS.wall_stone_front;
+        ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, TILE_SIZE * 0.35);
+        ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+        ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'gate_north': {
+        ctx.fillStyle = state.gate.northOpen ? '#064e3b' : '#1e293b';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        if (!state.gate.northOpen) {
+          ctx.fillStyle = '#94a3b8';
+          for (let i = 6; i < TILE_SIZE; i += 10) {
+            ctx.fillRect(x + i, y + 2, 4, TILE_SIZE - 4);
+          }
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(x + 18, y + 18, 12, 10);
+        } else {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        }
+        break;
+      }
+      case 'shrine_floor': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.shrine_floor_a
+          : TILE_COLORS.shrine_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        break;
+      }
+      case 'shrine_pillar': {
+        ctx.fillStyle = TILE_COLORS.shrine_floor_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + 10, y + 4, TILE_SIZE - 20, TILE_SIZE - 8);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 8, y + 4, TILE_SIZE - 16, 8);
+        ctx.fillRect(x + 8, y + TILE_SIZE - 12, TILE_SIZE - 16, 8);
+        break;
+      }
+      case 'core_pedestal': {
+        ctx.fillStyle = TILE_COLORS.shrine_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        let coreColor = '#38bdf8';
+        if (state.core.collapseTriggered) coreColor = '#ef4444';
+        else if (state.core.returnToReality && state.core.worldSaved)
+          coreColor = '#a855f7';
+        else if (state.core.worldSaved) coreColor = '#34d399';
+        else if (state.core.returnToReality) coreColor = '#fbbf24';
+
+        const glow = 0.65 + 0.35 * Math.sin(timeMs / 200);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+        ctx.fillStyle = coreColor;
+        ctx.globalAlpha = glow;
+        ctx.fillRect(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24);
+        ctx.globalAlpha = 1;
+        break;
+      }
+      default: {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+      }
+    }
+  }
+
+  private drawCharacter(
+    x: number,
+    y: number,
+    dir: Direction,
+    paletteId: string,
+    isMoving: boolean,
+    timeMs: number
+  ): void {
+    const ctx = this.ctx;
+    const p = CHARACTER_PALETTES[paletteId] ?? CHARACTER_PALETTES.player;
+    const bob = isMoving ? Math.round(Math.sin(timeMs / 75) * 2.5) : 0;
+
+    // 足元の影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 6, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const cx = x + 12;
+    const cy = y + 6 + bob;
+
+    // 脚
+    ctx.fillStyle = p.pants;
+    const stepOffset = isMoving ? Math.sin(timeMs / 80) * 3 : 0;
+    ctx.fillRect(cx + 4, cy + 28 + stepOffset * 0.4, 7, 10);
+    ctx.fillRect(cx + 13, cy + 28 - stepOffset * 0.4, 7, 10);
+
+    // 胴体（パーカー/服）
+    ctx.fillStyle = p.shirt;
+    ctx.fillRect(cx + 2, cy + 16, 20, 14);
+    ctx.fillStyle = p.accent;
+    ctx.fillRect(cx + 10, cy + 17, 4, 11);
+
+    // 頭部
+    ctx.fillStyle = p.skin;
+    ctx.fillRect(cx + 4, cy + 2, 16, 14);
+
+    // 髪
+    ctx.fillStyle = p.hair;
+    ctx.fillRect(cx + 3, cy, 18, 6);
+    if (dir === 'up') {
+      ctx.fillRect(cx + 3, cy + 4, 18, 11);
+    } else if (dir === 'left') {
+      ctx.fillRect(cx + 14, cy + 4, 7, 9);
+    } else if (dir === 'right') {
+      ctx.fillRect(cx + 3, cy + 4, 7, 9);
+    }
+
+    // 目・眼鏡（上向き以外）
+    if (dir !== 'up') {
+      ctx.fillStyle = '#0f172a';
+      if (dir === 'down') {
+        ctx.fillRect(cx + 7, cy + 8, 3, 3);
+        ctx.fillRect(cx + 14, cy + 8, 3, 3);
+        if (paletteId === 'player') {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx + 6, cy + 7, 5, 5);
+          ctx.strokeRect(cx + 13, cy + 7, 5, 5);
+        }
+      } else if (dir === 'left') {
+        ctx.fillRect(cx + 6, cy + 8, 3, 3);
+      } else {
+        ctx.fillRect(cx + 15, cy + 8, 3, 3);
+      }
+    }
+  }
+}
+</file>
+
+<file path="src/types/game.ts">
+/**
+ * ゲーム全体の型定義
+ * VSCode上での補完・検証を効かせるため、ゲーム状態・マップ・スクリプト・会話・エンディングの型をここに集約しています。
+ */
+
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+export type ScreenMode =
+  | 'title'
+  | 'intro'
+  | 'playing'
+  | 'ending';
+
+/**
+ * プレイヤーの現在位置と向き
+ */
+export interface PlayerPosition {
+  mapId: string;
+  /** ピクセル単位のワールドX座標 */
+  x: number;
+  /** ピクセル単位のワールドY座標 */
+  y: number;
+  dir: Direction;
+}
+
+/**
+ * ゲーム世界の全状態（ストーリー分岐・コード書き換え結果・進行フラグ）
+ * 新しいストーリー要素を追加したい場合は、ここにフィールドを追加してください。
+ */
+export interface GameState {
+  // === 進行・システムフラグ ===
+  hasPC: boolean;
+  tutorialCompleted: boolean;
+  currentMapId: string;
+  inventory: string[];
+
+  // === イントロ（現実世界） ===
+  intro: {
+    enterWorld: boolean;
+  };
+
+  // === チュートリアル（自室） ===
+  playerStats: {
+    name: string;
+    age: number;
+    hasMasterKey: boolean;
+    rank: string;
+  };
+  door: {
+    roomLocked: boolean;
+  };
+
+  // === 本編（仮ストーリー：はじまりの広場〜世界の祠） ===
+  gate: {
+    northOpen: boolean;
+  };
+  worldFlags: {
+    blessingActive: boolean;
+    escapeGateReady: boolean;
+    stabilityPatch: boolean;
+  };
+  npcState: {
+    allenCursed: boolean;
+    allenCanSpeak: boolean;
+    allenThanked: boolean;
+  };
+  core: {
+    safetyLock: boolean;
+    returnToReality: boolean;
+    worldSaved: boolean;
+    collapseTriggered: boolean;
+  };
+
+  // === エンディング到達状態 ===
+  activeEndingId: string | null;
+}
+
+/**
+ * アイテム定義
+ */
+export interface ItemDefinition {
+  id: string;
+  name: string;
+  icon: string;
+  category: 'key_item' | 'memo' | 'tool';
+  description: string;
+}
+
+/**
+ * マップ上のタイル種別
+ */
+export type TileKind =
+  | 'void'
+  | 'floor_wood'
+  | 'floor_rug'
+  | 'wall_room'
+  | 'door_room'
+  | 'bed'
+  | 'desk'
+  | 'bookshelf'
+  | 'grass'
+  | 'path'
+  | 'water'
+  | 'tree'
+  | 'wall_stone'
+  | 'gate_north'
+  | 'flower'
+  | 'shrine_floor'
+  | 'shrine_pillar'
+  | 'core_pedestal'
+  | 'signpost';
+
+export interface TileLegendEntry {
+  kind: TileKind;
+  solid: boolean;
+}
+
+/**
+ * マップ上のNPC定義
+ */
+export interface NpcDefinition {
+  id: string;
+  name: string;
+  /** タイル座標X */
+  tx: number;
+  /** タイル座標Y */
+  ty: number;
+  dir: Direction;
+  spriteId: string;
+  dialogueId: string;
+  /** 表示条件（省略時は常に表示） */
+  visibleWhen?: (state: GameState) => boolean;
+}
+
+/**
+ * マップ上の調べられるオブジェクト（Enterで調べる）
+ */
+export interface InteractableDefinition {
+  id: string;
+  /** タイル座標X */
+  tx: number;
+  /** タイル座標Y */
+  ty: number;
+  label: string;
+  onInteract: (state: GameState) => InteractionResult;
+}
+
+/**
+ * マップ遷移ポイント（踏むか調べることで別マップへ移動）
+ */
+export interface WarpDefinition {
+  id: string;
+  tx: number;
+  ty: number;
+  targetMapId: string;
+  targetTx: number;
+  targetTy: number;
+  targetDir: Direction;
+  /** trueの場合、Enterで調べた時のみ移動。falseなら踏むだけで移動 */
+  requireEnter?: boolean;
+  /** 移動可能条件（falseを返すとblockedMessageを表示） */
+  canWarp?: (state: GameState) => boolean;
+  blockedMessage?: string;
+  onWarp?: (state: GameState) => void;
+}
+
+/**
+ * マップ定義
+ */
+export interface MapDefinition {
+  id: string;
+  name: string;
+  subtitle: string;
+  /** 文字グリッド形式のマップデータ（1行＝横一列） */
+  layout: string[];
+  legend: Record<string, TileLegendEntry>;
+  npcs: NpcDefinition[];
+  interactables: InteractableDefinition[];
+  warps: WarpDefinition[];
+  ambientColor?: string;
+}
+
+/**
+ * 会話・イベントの1ページ分
+ */
+export interface DialogueLine {
+  speaker?: string;
+  text: string;
+}
+
+export interface DialogueChoice {
+  label: string;
+  action: (state: GameState) => InteractionResult;
+}
+
+export interface InteractionResult {
+  lines: DialogueLine[];
+  /** 会話の後に状態を更新するコールバック */
+  effect?: (state: GameState) => void;
+  /** 選択肢を表示する場合 */
+  choices?: DialogueChoice[];
+  /** 会話後に特定のエンディングへ遷移する場合 */
+  triggerEndingId?: string;
+  /** 効果音の種類 */
+  sfx?: 'talk' | 'pickup' | 'unlock' | 'alert' | 'glitch';
+}
+
+/**
+ * PC（またはイントロ画面）でプレイヤーが編集するプログラム定義
+ */
+export interface EditableScriptDefinition {
+  id: string;
+  fileName: string;
+  title: string;
+  description: string;
+  /** trueならチュートリアル用の目印（ハイライト行やガイド表示）を有効にする */
+  isTutorial: boolean;
+  /** チュートリアル時に強調表示する1始まりの行番号（本編では無視/未設定） */
+  tutorialHighlightLines?: number[];
+  /** チュートリアル時にエディタ上部に表示するヒント */
+  tutorialHint?: string;
+  /** このスクリプトがPCに表示される条件 */
+  unlockedWhen: (state: GameState) => boolean;
+  /** 初期コード */
+  initialCode: string;
+  /** 実行対象となる関数名または実行モード */
+  execute: (userCode: string, state: GameState) => ScriptExecutionResult;
+}
+
+export interface ScriptExecutionResult {
+  success: boolean;
+  logs: string[];
+  errorMessage?: string;
+  /** 変更された重要な変化メッセージ（UI通知用） */
+  worldChangeNotices: string[];
+  /** 即時エンディング発動が必要な場合 */
+  triggerEndingId?: string;
+}
+
+/**
+ * エンディング定義
+ */
+export interface EndingDefinition {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  themeColor: string;
+  /** どの条件で到達するか（優先度順に評価） */
+  condition: (state: GameState) => boolean;
+  getEpilogue: (state: GameState) => string[];
+}
+</file>
+
+<file path="src/ui/CodeEditorWidget.ts">
+import type { EditableScriptDefinition } from '../types/game';
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * 簡易JavaScriptシンタックスハイライター（トークン単一パス走査）。
+ * 文字列・コメント・キーワード・演算子(!, !=, ==)を見やすく色分けします。
+ */
+function highlightJsLine(line: string): string {
+  const tokenRegex =
+    /(\/\/.*$|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\b(?:const|let|var|function|if|else|return|true|false|null|undefined)\b|!==|!=|===|==|!|\b\d+\b)/g;
+
+  let result = '';
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRegex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      result += escapeHtml(line.slice(lastIndex, match.index));
+    }
+
+    const token = match[0];
+    const escaped = escapeHtml(token);
+
+    if (token.startsWith('//')) {
+      result += `<span class="tok-comment">${escaped}</span>`;
+    } else if (token.startsWith('"') || token.startsWith("'")) {
+      result += `<span class="tok-string">${escaped}</span>`;
+    } else if (
+      token === 'true' ||
+      token === 'false' ||
+      token === 'null' ||
+      token === 'undefined'
+    ) {
+      result += `<span class="tok-bool">${escaped}</span>`;
+    } else if (
+      /^(const|let|var|function|if|else|return)$/.test(token)
+    ) {
+      result += `<span class="tok-kw">${escaped}</span>`;
+    } else if (
+      token === '!' ||
+      token === '!=' ||
+      token === '!==' ||
+      token === '==' ||
+      token === '==='
+    ) {
+      result += `<span class="tok-op">${escaped}</span>`;
+    } else if (/^\d+$/.test(token)) {
+      result += `<span class="tok-num">${escaped}</span>`;
+    } else {
+      result += escaped;
+    }
+
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    result += escapeHtml(line.slice(lastIndex));
+  }
+
+  return result || ' ';
+}
+
+export interface CodeEditorWidgetOptions {
+  onRun: () => void;
+  onChange?: (value: string) => void;
+}
+
+/**
+ * 行番号ガター・シンタックスハイライト・チュートリアル目印表示を備えた
+ * 手動コーディング用エディタコンポーネント。
+ */
+export class CodeEditorWidget {
+  public readonly root: HTMLElement;
+  private bannerEl: HTMLElement;
+  private gutterEl: HTMLElement;
+  private highlightEl: HTMLElement;
+  private textareaEl: HTMLTextAreaElement;
+  private currentScript: EditableScriptDefinition | null = null;
+
+  constructor(private options: CodeEditorWidgetOptions) {
+    this.root = document.createElement('div');
+    this.root.className = 'code-editor-shell';
+
+    this.bannerEl = document.createElement('div');
+    this.bannerEl.className = 'tutorial-banner hidden';
+
+    const body = document.createElement('div');
+    body.className = 'code-editor-body';
+
+    this.gutterEl = document.createElement('div');
+    this.gutterEl.className = 'code-gutter';
+
+    const stage = document.createElement('div');
+    stage.className = 'code-stage';
+
+    this.highlightEl = document.createElement('pre');
+    this.highlightEl.className = 'code-highlight';
+    this.highlightEl.setAttribute('aria-hidden', 'true');
+
+    this.textareaEl = document.createElement('textarea');
+    this.textareaEl.className = 'code-textarea';
+    this.textareaEl.spellcheck = false;
+    this.textareaEl.autocapitalize = 'off';
+    this.textareaEl.autocomplete = 'off';
+
+    stage.append(this.highlightEl, this.textareaEl);
+    body.append(this.gutterEl, stage);
+    this.root.append(this.bannerEl, body);
+
+    this.textareaEl.addEventListener('input', () => {
+      this.syncRender();
+      this.options.onChange?.(this.textareaEl.value);
+    });
+
+    this.textareaEl.addEventListener('scroll', () => {
+      this.highlightEl.scrollTop = this.textareaEl.scrollTop;
+      this.highlightEl.scrollLeft = this.textareaEl.scrollLeft;
+      this.gutterEl.scrollTop = this.textareaEl.scrollTop;
+    });
+
+    this.textareaEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        this.options.onRun();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.textareaEl.selectionStart;
+        const end = this.textareaEl.selectionEnd;
+        const val = this.textareaEl.value;
+        this.textareaEl.value =
+          val.substring(0, start) + '  ' + val.substring(end);
+        this.textareaEl.selectionStart = this.textareaEl.selectionEnd =
+          start + 2;
+        this.syncRender();
+        this.options.onChange?.(this.textareaEl.value);
+      }
+    });
+  }
+
+  public setScript(script: EditableScriptDefinition, code: string): void {
+    this.currentScript = script;
+    this.textareaEl.value = code;
+
+    if (script.isTutorial && script.tutorialHint) {
+      this.bannerEl.textContent = `★ ${script.tutorialHint}`;
+      this.bannerEl.classList.remove('hidden');
+    } else {
+      this.bannerEl.textContent = '';
+      this.bannerEl.classList.add('hidden');
+    }
+
+    this.syncRender();
+  }
+
+  public getValue(): string {
+    return this.textareaEl.value;
+  }
+
+  public focus(): void {
+    this.textareaEl.focus();
+  }
+
+  public blur(): void {
+    this.textareaEl.blur();
+  }
+
+  private syncRender(): void {
+    const lines = this.textareaEl.value.split('\n');
+    const highlightSet = new Set(
+      this.currentScript?.isTutorial
+        ? (this.currentScript.tutorialHighlightLines ?? [])
+        : []
+    );
+
+    const gutterHtml = lines
+      .map((_, idx) => {
+        const lineNum = idx + 1;
+        const marked = highlightSet.has(lineNum);
+        return `<div class="gutter-line ${marked ? 'marked' : ''}">${
+          marked ? '★' : ''
+        }<span>${lineNum}</span></div>`;
+      })
+      .join('');
+    this.gutterEl.innerHTML = gutterHtml;
+
+    const codeHtml = lines
+      .map((line, idx) => {
+        const lineNum = idx + 1;
+        const marked = highlightSet.has(lineNum);
+        return `<div class="code-line ${marked ? 'marked' : ''}">${highlightJsLine(
+          line
+        )}</div>`;
+      })
+      .join('');
+    this.highlightEl.innerHTML = codeHtml;
+  }
+}
+</file>
+
+<file path="src/ui/DialogueBox.ts">
+import type { SoundManager } from '../engine/SoundManager';
+import type {
+  DialogueChoice,
+  GameState,
+  InteractionResult,
+} from '../types/game';
+
+export interface DialogueCallbacks {
+  onClose: () => void;
+  onTriggerEnding: (endingId: string) => void;
+}
+
+/**
+ * RPG画面下部に表示される会話・調査ダイアログウィンドウ。
+ * [Enter] でページ送り・選択肢決定を行います。
+ */
+export class DialogueBox {
+  public readonly root: HTMLElement;
+  private speakerEl: HTMLElement;
+  private textEl: HTMLElement;
+  private choicesEl: HTMLElement;
+  private promptEl: HTMLElement;
+
+  private activeResult: InteractionResult | null = null;
+  private lineIndex = 0;
+  private selectedChoiceIndex = 0;
+  private isOpen = false;
+
+  constructor(
+    private state: GameState,
+    private sound: SoundManager,
+    private callbacks: DialogueCallbacks
+  ) {
+    this.root = document.createElement('div');
+    this.root.className = 'dialogue-overlay hidden';
+
+    const box = document.createElement('div');
+    box.className = 'dialogue-box';
+
+    this.speakerEl = document.createElement('div');
+    this.speakerEl.className = 'dialogue-speaker';
+
+    this.textEl = document.createElement('div');
+    this.textEl.className = 'dialogue-text';
+
+    this.choicesEl = document.createElement('div');
+    this.choicesEl.className = 'dialogue-choices hidden';
+
+    this.promptEl = document.createElement('div');
+    this.promptEl.className = 'dialogue-prompt';
+    this.promptEl.textContent = 'Enter ▼';
+
+    box.append(this.speakerEl, this.textEl, this.choicesEl, this.promptEl);
+    this.root.appendChild(box);
+
+    box.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.choice-btn')) return;
+      const onLastLine =
+        this.activeResult &&
+        this.lineIndex >= this.activeResult.lines.length - 1;
+      if (onLastLine && this.activeResult?.choices?.length) return;
+      this.advance();
+    });
+  }
+
+  public get openState(): boolean {
+    return this.isOpen;
+  }
+
+  public show(result: InteractionResult): void {
+    this.activeResult = result;
+    this.lineIndex = 0;
+    this.selectedChoiceIndex = 0;
+    this.isOpen = true;
+    this.root.classList.remove('hidden');
+    this.renderCurrentLine();
+  }
+
+  public handleKeyDown(e: KeyboardEvent): boolean {
+    if (!this.isOpen || !this.activeResult) return false;
+
+    const isEnter = e.code === 'Enter' || e.code === 'NumpadEnter';
+    const onLastLine = this.lineIndex >= this.activeResult.lines.length - 1;
+    const choices = this.activeResult.choices;
+
+    if (onLastLine && choices && choices.length > 0) {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        this.selectedChoiceIndex =
+          (this.selectedChoiceIndex - 1 + choices.length) % choices.length;
+        this.sound.play('talk');
+        this.renderChoices(choices);
+        return true;
+      }
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+        e.preventDefault();
+        this.selectedChoiceIndex =
+          (this.selectedChoiceIndex + 1) % choices.length;
+        this.sound.play('talk');
+        this.renderChoices(choices);
+        return true;
+      }
+      if (isEnter) {
+        e.preventDefault();
+        if (!e.repeat) {
+          this.choose(choices[this.selectedChoiceIndex]);
+        }
+        return true;
+      }
+      return true;
+    }
+
+    if (isEnter || e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) {
+        this.advance();
+      }
+      return true;
+    }
+
+    return true;
+  }
+
+  private advance(): void {
+    if (!this.activeResult) return;
+
+    if (this.lineIndex < this.activeResult.lines.length - 1) {
+      this.lineIndex++;
+      this.sound.play('talk');
+      this.renderCurrentLine();
+      return;
+    }
+
+    this.finishResult(this.activeResult);
+  }
+
+  private choose(choice: DialogueChoice): void {
+    const nextResult = choice.action(this.state);
+    if (nextResult.sfx) this.sound.play(nextResult.sfx);
+    this.show(nextResult);
+  }
+
+  private finishResult(result: InteractionResult): void {
+    if (result.effect) {
+      result.effect(this.state);
+    }
+    const endingId = result.triggerEndingId;
+
+    this.isOpen = false;
+    this.activeResult = null;
+    this.root.classList.add('hidden');
+    this.callbacks.onClose();
+
+    if (endingId) {
+      this.callbacks.onTriggerEnding(endingId);
+    }
+  }
+
+  private renderCurrentLine(): void {
+    if (!this.activeResult) return;
+    const line = this.activeResult.lines[this.lineIndex];
+    if (!line) return;
+
+    if (line.speaker) {
+      this.speakerEl.textContent = line.speaker;
+      this.speakerEl.classList.remove('hidden');
+    } else {
+      this.speakerEl.classList.add('hidden');
+    }
+
+    this.textEl.textContent = line.text;
+
+    const onLastLine = this.lineIndex >= this.activeResult.lines.length - 1;
+    const choices = this.activeResult.choices;
+
+    if (onLastLine && choices && choices.length > 0) {
+      this.promptEl.classList.add('hidden');
+      this.choicesEl.classList.remove('hidden');
+      this.renderChoices(choices);
+    } else {
+      this.choicesEl.classList.add('hidden');
+      this.promptEl.classList.remove('hidden');
+    }
+  }
+
+  private renderChoices(choices: DialogueChoice[]): void {
+    this.choicesEl.innerHTML = '';
+    choices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `choice-btn ${
+        idx === this.selectedChoiceIndex ? 'selected' : ''
+      }`;
+      btn.textContent = `${idx === this.selectedChoiceIndex ? '▶ ' : '　'}${
+        c.label
+      }`;
+      btn.addEventListener('click', () => this.choose(c));
+      this.choicesEl.appendChild(btn);
+    });
+  }
+}
+</file>
+
+<file path="src/ui/EndingTransition.ts">
+import { ENDINGS } from '../data/endings';
+import type { GameState } from '../types/game';
+
+export type EndingTransitionVariant =
+  | 'collapse'
+  | 'true_harmony'
+  | 'stay_creator'
+  | 'return_reality';
+
+export interface EndingTransitionConfig {
+  variant: EndingTransitionVariant;
+  emblem: string;
+  accentColor: string;
+  durationMs: number;
+  fadeOutMs: number;
+  particleTokens: string[];
+  particleCount: number;
+  statusLines: string[];
+  getCaption: (state: GameState) => string;
+}
+
+export const ENDING_TRANSITION_CONFIGS: Record<string, EndingTransitionConfig> =
+  {
+    end_collapse: {
+      variant: 'collapse',
+      emblem: '!ERR',
+      accentColor: '#ff4d6d',
+      durationMs: 2450,
+      fadeOutMs: 420,
+      particleTokens: ['!', 'NaN', '0xFF', 'NULL', 'ERR', '//', '???'],
+      particleCount: 24,
+      statusLines: [
+        'FATAL EXCEPTION: safetyLock === false',
+        'MEM_FAULT // REALITY_ENGINE_OVERFLOW',
+        '世界演算プロセスが臨界点を超過……領域崩壊を開始',
+      ],
+      getCaption: (state) =>
+        `${state.playerStats.name}の視界が赤いノイズとコードの残骸に飲み込まれていく……。`,
+    },
+    end_true_harmony: {
+      variant: 'true_harmony',
+      emblem: '!==',
+      accentColor: '#38bdf8',
+      durationMs: 2500,
+      fadeOutMs: 480,
+      particleTokens: ['!==', '✦', '◆', '0', '1', '✧'],
+      particleCount: 22,
+      statusLines: [
+        'PATCH: stabilityPatch ........ APPLIED',
+        'GATE: escapeGateReady .......... READY',
+        'NPC_STATUS: allenCursed ........ FALSE',
+        'BUILD SUCCEEDED — READY FOR RELEASE',
+      ],
+      getCaption: () =>
+        'ふたつの世界が調和し、まばゆい蒼穹の光が現実へと架かる——。',
+    },
+    end_stay_creator: {
+      variant: 'stay_creator',
+      emblem: '{ }',
+      accentColor: '#34d399',
+      durationMs: 2350,
+      fadeOutMs: 480,
+      particleTokens: ['✦', '✧', '•', '❖', '0', '1'],
+      particleCount: 20,
+      statusLines: [
+        'STABILITY_PATCH: APPLIED',
+        'WORLD_CORRUPTION: 0.00%',
+        'WORLD_STATE: STABILIZED',
+      ],
+      getCaption: (state) =>
+        `修復された空に穏やかな光が差し込み、${state.playerStats.name}の世界が静かに息を吹き返す……。`,
+    },
+    end_return_reality: {
+      variant: 'return_reality',
+      emblem: '⟿',
+      accentColor: '#fbbf24',
+      durationMs: 2250,
+      fadeOutMs: 460,
+      particleTokens: ['|', '✦', '»', '0', '1', '◇'],
+      particleCount: 20,
+      statusLines: [
+        'ESCAPE_PROTOCOL: EXECUTED',
+        'DISCONNECTING FROM !WORLD...',
+        'RETURN_VECTOR: REALITY_DESK',
+      ],
+      getCaption: (state) =>
+        `白金の光が${state.playerStats.name}を包み込み、現実世界の深夜へと引き戻す……！`,
+    },
+  };
+
+export function getEndingTransitionConfig(
+  endingId: string
+): EndingTransitionConfig {
+  return (
+    ENDING_TRANSITION_CONFIGS[endingId] ??
+    ENDING_TRANSITION_CONFIGS.end_return_reality
+  );
+}
+
+/**
+ * エンディング画面へ遷移する直前に再生される、各エンド専用の全画面演出コンポーネント。
+ */
+export class EndingTransition {
+  public readonly root: HTMLElement;
+  private backdropEl: HTMLElement;
+  private particlesEl: HTMLElement;
+  private centerEl: HTMLElement;
+  private emblemEl: HTMLElement;
+  private codeEl: HTMLElement;
+  private logsEl: HTMLElement;
+  private captionEl: HTMLElement;
+  private curtainEl: HTMLElement;
+
+  private timers: number[] = [];
+  private playing = false;
+
+  constructor() {
+    this.root = document.createElement('div');
+    this.root.className = 'ending-transition hidden';
+
+    this.backdropEl = document.createElement('div');
+    this.backdropEl.className = 'ending-tx-backdrop';
+
+    this.particlesEl = document.createElement('div');
+    this.particlesEl.className = 'ending-tx-particles';
+
+    this.centerEl = document.createElement('div');
+    this.centerEl.className = 'ending-tx-center';
+
+    this.emblemEl = document.createElement('div');
+    this.emblemEl.className = 'ending-tx-emblem';
+
+    this.codeEl = document.createElement('div');
+    this.codeEl.className = 'ending-tx-code';
+
+    this.logsEl = document.createElement('div');
+    this.logsEl.className = 'ending-tx-logs';
+
+    this.captionEl = document.createElement('p');
+    this.captionEl.className = 'ending-tx-caption';
+
+    this.centerEl.append(
+      this.emblemEl,
+      this.codeEl,
+      this.logsEl,
+      this.captionEl
+    );
+
+    this.curtainEl = document.createElement('div');
+    this.curtainEl.className = 'ending-tx-curtain';
+
+    this.root.append(
+      this.backdropEl,
+      this.particlesEl,
+      this.centerEl,
+      this.curtainEl
+    );
+  }
+
+  public get isPlaying(): boolean {
+    return this.playing;
+  }
+
+  public play(
+    endingId: string,
+    state: GameState,
+    onComplete: () => void
+  ): void {
+    this.cancel();
+
+    const config = getEndingTransitionConfig(endingId);
+    const ending = ENDINGS.find((e) => e.id === endingId);
+    this.playing = true;
+
+    this.root.dataset.ending = endingId;
+    this.root.dataset.variant = config.variant;
+    this.root.style.setProperty('--tx-accent', config.accentColor);
+    this.root.classList.remove('hidden', 'is-curtain', 'is-leaving');
+
+    this.emblemEl.textContent = config.emblem;
+    this.codeEl.textContent = ending?.code ?? endingId.toUpperCase();
+    this.captionEl.textContent = config.getCaption(state);
+
+    this.populateParticles(config);
+    this.scheduleLogs(config);
+
+    // アニメーションを確実に先頭から再生するため強制リフロー
+    void this.root.offsetWidth;
+
+    const curtainLeadMs = Math.max(400, config.durationMs - 450);
+    this.scheduleTimer(() => {
+      this.root.classList.add('is-curtain');
+    }, curtainLeadMs);
+
+    this.scheduleTimer(() => {
+      this.playing = false;
+      onComplete();
+      this.root.classList.add('is-leaving');
+      this.scheduleTimer(() => {
+        this.root.classList.add('hidden');
+        this.root.classList.remove('is-curtain', 'is-leaving');
+        this.particlesEl.innerHTML = '';
+        this.logsEl.innerHTML = '';
+      }, config.fadeOutMs);
+    }, config.durationMs);
+  }
+
+  public cancel(): void {
+    for (const id of this.timers) {
+      window.clearTimeout(id);
+    }
+    this.timers = [];
+    this.playing = false;
+    this.root.classList.add('hidden');
+    this.root.classList.remove('is-curtain', 'is-leaving');
+    this.particlesEl.innerHTML = '';
+    this.logsEl.innerHTML = '';
+  }
+
+  private scheduleTimer(fn: () => void, delayMs: number): void {
+    const id = window.setTimeout(fn, delayMs);
+    this.timers.push(id);
+  }
+
+  private populateParticles(config: EndingTransitionConfig): void {
+    this.particlesEl.innerHTML = '';
+    for (let i = 0; i < config.particleCount; i++) {
+      const span = document.createElement('span');
+      span.className = 'ending-tx-particle';
+      span.textContent =
+        config.particleTokens[i % config.particleTokens.length];
+
+      // 決定的な擬似配置で毎回バラつきのある美しい軌道を生成
+      const xPct = ((i * 37 + 13) % 92) + 4;
+      const yPct = ((i * 53 + 19) % 84) + 8;
+      const delay = ((i % 7) * 0.14).toFixed(2);
+      const dur = (1.35 + (i % 5) * 0.25).toFixed(2);
+      const driftX = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 14)).toFixed(0);
+      const angle = ((i * 41) % 360).toFixed(0);
+
+      span.style.setProperty('--px', `${xPct}%`);
+      span.style.setProperty('--py', `${yPct}%`);
+      span.style.setProperty('--p-delay', `${delay}s`);
+      span.style.setProperty('--p-dur', `${dur}s`);
+      span.style.setProperty('--p-dx', `${driftX}px`);
+      span.style.setProperty('--p-angle', `${angle}deg`);
+
+      this.particlesEl.appendChild(span);
+    }
+  }
+
+  private scheduleLogs(config: EndingTransitionConfig): void {
+    this.logsEl.innerHTML = '';
+    const lineCount = config.statusLines.length;
+    const stepMs = Math.floor(
+      Math.max(260, (config.durationMs - 850) / Math.max(1, lineCount))
+    );
+
+    config.statusLines.forEach((text, index) => {
+      const lineEl = document.createElement('div');
+      lineEl.className = 'ending-tx-log-line';
+      if (index === lineCount - 1) {
+        lineEl.classList.add('is-final');
+      }
+      lineEl.textContent = `> ${text}`;
+      this.logsEl.appendChild(lineEl);
+
+      this.scheduleTimer(() => {
+        lineEl.classList.add('visible');
+      }, 160 + index * stepMs);
+    });
+  }
+}
+</file>
+
+<file path="src/ui/InventoryModal.ts">
+import { ITEMS } from '../data/items';
+import type { GameState } from '../types/game';
+
+/**
+ * [E]キーで開閉するインベントリ & プレイヤーステータス画面。
+ * IDカードのランクやマスターキー状態など、コードを読むための手がかりもここで確認できます。
+ */
+export class InventoryModal {
+  public readonly root: HTMLElement;
+  private listEl: HTMLElement;
+  private detailEl: HTMLElement;
+  private statusEl: HTMLElement;
+  private selectedItemId: string | null = null;
+  private isOpen = false;
+
+  constructor(
+    private state: GameState,
+    private onClose: () => void
+  ) {
+    this.root = document.createElement('div');
+    this.root.className = 'modal-backdrop hidden';
+
+    const panel = document.createElement('div');
+    panel.className = 'inventory-window';
+
+    const header = document.createElement('div');
+    header.className = 'inventory-header';
+    header.innerHTML = `
+      <div>
+        <span class="inv-title">INVENTORY & STATUS</span>
+        <span class="inv-sub">所持品と現在のプレイヤー変数</span>
+      </div>
+      <button type="button" class="pc-close-btn">閉じる [E / Esc]</button>
+    `;
+
+    this.statusEl = document.createElement('div');
+    this.statusEl.className = 'inventory-status-bar';
+
+    const body = document.createElement('div');
+    body.className = 'inventory-body';
+
+    this.listEl = document.createElement('div');
+    this.listEl.className = 'inventory-list';
+
+    this.detailEl = document.createElement('div');
+    this.detailEl.className = 'inventory-detail';
+
+    body.append(this.listEl, this.detailEl);
+    panel.append(header, this.statusEl, body);
+    this.root.appendChild(panel);
+
+    header
+      .querySelector('.pc-close-btn')
+      ?.addEventListener('click', () => this.close());
+    this.root.addEventListener('click', (e) => {
+      if (e.target === this.root) this.close();
+    });
+  }
+
+  public get openState(): boolean {
+    return this.isOpen;
+  }
+
+  public open(): void {
+    this.isOpen = true;
+    this.root.classList.remove('hidden');
+    this.render();
+  }
+
+  public close(): void {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.root.classList.add('hidden');
+    this.onClose();
+  }
+
+  private render(): void {
+    this.statusEl.innerHTML = `
+      <span>player.name: <b>"${this.state.playerStats.name}"</b></span>
+      <span>player.age: <b>${this.state.playerStats.age}</b></span>
+      <span>player.rank: <b>"${this.state.playerStats.rank}"</b></span>
+      <span>player.hasMasterKey: <b>${this.state.playerStats.hasMasterKey}</b></span>
+    `;
+
+    this.listEl.innerHTML = '';
+    const invIds = this.state.inventory;
+
+    if (
+      !this.selectedItemId ||
+      !invIds.includes(this.selectedItemId)
+    ) {
+      this.selectedItemId = invIds[0] ?? null;
+    }
+
+    for (const id of invIds) {
+      const item = ITEMS[id];
+      if (!item) continue;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `inv-item-btn ${
+        id === this.selectedItemId ? 'active' : ''
+      }`;
+      btn.innerHTML = `<span class="inv-icon">${item.icon}</span><span>${item.name}</span>`;
+      btn.addEventListener('click', () => {
+        this.selectedItemId = id;
+        this.render();
+      });
+      this.listEl.appendChild(btn);
+    }
+
+    const activeItem = this.selectedItemId
+      ? ITEMS[this.selectedItemId]
+      : undefined;
+
+    if (activeItem) {
+      this.detailEl.innerHTML = `
+        <div class="inv-detail-icon">${activeItem.icon}</div>
+        <h3 class="inv-detail-name">${activeItem.name}</h3>
+        <p class="inv-detail-desc">${activeItem.description}</p>
+      `;
+    } else {
+      this.detailEl.innerHTML = `<p class="inv-detail-desc">アイテムを所持していません。</p>`;
+    }
+  }
+}
+</file>
+
+<file path="src/ui/PCEditorModal.ts">
+import { EDITABLE_SCRIPTS } from '../data/scripts';
+import type { SoundManager } from '../engine/SoundManager';
+import type { EditableScriptDefinition, GameState } from '../types/game';
+import { CodeEditorWidget } from './CodeEditorWidget';
+
+export interface PCEditorCallbacks {
+  onClose: () => void;
+  onWorldChanged: (notices: string[]) => void;
+}
+
+/**
+ * [Space]キーで開閉する開発用ノートPCウィンドウ。
+ * プレイヤーは解放済みのプログラムファイルを選択し、手作業でコードを書き換えて「ビルド＆適用」します。
+ */
+export class PCEditorModal {
+  public readonly root: HTMLElement;
+  private fileListEl: HTMLElement;
+  private fileHeaderEl: HTMLElement;
+  private fileDescEl: HTMLElement;
+  private consoleEl: HTMLElement;
+  private editor: CodeEditorWidget;
+
+  private codeBuffers = new Map<string, string>();
+  private activeScriptId: string | null = null;
+  private isOpen = false;
+
+  constructor(
+    private state: GameState,
+    private sound: SoundManager,
+    private callbacks: PCEditorCallbacks
+  ) {
+    this.root = document.createElement('div');
+    this.root.className = 'modal-backdrop hidden';
+
+    const windowEl = document.createElement('div');
+    windowEl.className = 'pc-window';
+
+    // タイトルバー
+    const titleBar = document.createElement('div');
+    titleBar.className = 'pc-titlebar';
+    titleBar.innerHTML = `
+      <div class="pc-title-left">
+        <span class="pc-dot red"></span>
+        <span class="pc-dot yellow"></span>
+        <span class="pc-dot green"></span>
+        <span class="pc-app-title">DEV-PC // !WORLD RUNTIME EDITOR</span>
+      </div>
+      <div class="pc-title-right">
+        <span class="key-badge">Ctrl+Enter: ビルド＆適用</span>
+        <span class="key-badge">Esc / Space(枠外): 閉じる</span>
+        <button type="button" class="pc-close-btn">閉じる ✕</button>
+      </div>
+    `;
+
+    // メインレイアウト（左：ファイル一覧、右：エディタ＋コンソール）
+    const workspace = document.createElement('div');
+    workspace.className = 'pc-workspace';
+
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'pc-sidebar';
+    sidebar.innerHTML = `<div class="pc-sidebar-heading">SCRIPTS</div>`;
+    this.fileListEl = document.createElement('div');
+    this.fileListEl.className = 'pc-file-list';
+    sidebar.appendChild(this.fileListEl);
+
+    const mainPane = document.createElement('div');
+    mainPane.className = 'pc-main-pane';
+
+    const infoBar = document.createElement('div');
+    infoBar.className = 'pc-info-bar';
+    this.fileHeaderEl = document.createElement('div');
+    this.fileHeaderEl.className = 'pc-file-title';
+    this.fileDescEl = document.createElement('div');
+    this.fileDescEl.className = 'pc-file-desc';
+    infoBar.append(this.fileHeaderEl, this.fileDescEl);
+
+    this.editor = new CodeEditorWidget({
+      onRun: () => this.executeActiveScript(),
+      onChange: (val) => {
+        if (this.activeScriptId) {
+          this.codeBuffers.set(this.activeScriptId, val);
+        }
+      },
+    });
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'pc-toolbar';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-secondary';
+    resetBtn.textContent = '初期コードに戻す';
+    resetBtn.addEventListener('click', () => this.resetActiveScript());
+
+    const runBtn = document.createElement('button');
+    runBtn.type = 'button';
+    runBtn.className = 'btn btn-primary';
+    runBtn.textContent = '▶ ビルド＆適用 (Ctrl+Enter)';
+    runBtn.addEventListener('click', () => this.executeActiveScript());
+
+    toolbar.append(resetBtn, runBtn);
+
+    const consoleWrap = document.createElement('div');
+    consoleWrap.className = 'pc-console-wrap';
+    consoleWrap.innerHTML = `<div class="pc-console-header">TERMINAL OUTPUT</div>`;
+    this.consoleEl = document.createElement('div');
+    this.consoleEl.className = 'pc-console';
+    consoleWrap.appendChild(this.consoleEl);
+
+    mainPane.append(infoBar, this.editor.root, toolbar, consoleWrap);
+    workspace.append(sidebar, mainPane);
+    windowEl.append(titleBar, workspace);
+    this.root.appendChild(windowEl);
+
+    titleBar
+      .querySelector('.pc-close-btn')
+      ?.addEventListener('click', () => this.close());
+    this.root.addEventListener('click', (e) => {
+      if (e.target === this.root) this.close();
+    });
+  }
+
+  public resetAllBuffers(): void {
+    this.codeBuffers.clear();
+    this.activeScriptId = null;
+  }
+
+  public get openState(): boolean {
+    return this.isOpen;
+  }
+
+  public open(): void {
+    this.isOpen = true;
+    this.root.classList.remove('hidden');
+    this.refreshScripts();
+  }
+
+  public close(): void {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.editor.blur();
+    this.root.classList.add('hidden');
+    this.callbacks.onClose();
+  }
+
+  private getUnlockedScripts(): EditableScriptDefinition[] {
+    return EDITABLE_SCRIPTS.filter((s) => s.unlockedWhen(this.state));
+  }
+
+  private refreshScripts(): void {
+    const scripts = this.getUnlockedScripts();
+    this.fileListEl.innerHTML = '';
+
+    if (scripts.length === 0) {
+      this.fileHeaderEl.textContent = '利用可能なスクリプトなし';
+      this.fileDescEl.textContent = '';
+      return;
+    }
+
+    if (
+      !this.activeScriptId ||
+      !scripts.some((s) => s.id === this.activeScriptId)
+    ) {
+      // まだ未クリアのファイルがあれば優先選択
+      const defaultScript =
+        scripts.find((s) => s.id === 'room_door' && this.state.door.roomLocked) ??
+        scripts[scripts.length - 1];
+      this.activeScriptId = defaultScript.id;
+    }
+
+    for (const script of scripts) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pc-file-btn ${
+        script.id === this.activeScriptId ? 'active' : ''
+      }`;
+      btn.innerHTML = `
+        <span class="file-icon">JS</span>
+        <span class="file-name">${script.fileName}</span>
+        ${
+          script.isTutorial
+            ? '<span class="tutorial-tag">TUTORIAL</span>'
+            : ''
+        }
+      `;
+      btn.addEventListener('click', () => {
+        this.activeScriptId = script.id;
+        this.refreshScripts();
+      });
+      this.fileListEl.appendChild(btn);
+    }
+
+    const active = scripts.find((s) => s.id === this.activeScriptId)!;
+    const buffered = this.codeBuffers.get(active.id) ?? active.initialCode;
+    this.codeBuffers.set(active.id, buffered);
+
+    this.fileHeaderEl.textContent = `${active.fileName} — ${active.title}`;
+    this.fileDescEl.textContent = active.description;
+    this.editor.setScript(active, buffered);
+    this.logLines([`> ${active.fileName} を開きました。`], 'info');
+  }
+
+  private resetActiveScript(): void {
+    const script = EDITABLE_SCRIPTS.find((s) => s.id === this.activeScriptId);
+    if (!script) return;
+    this.codeBuffers.set(script.id, script.initialCode);
+    this.editor.setScript(script, script.initialCode);
+    this.logLines([`> ${script.fileName} を初期コードにリセットしました。`], 'info');
+  }
+
+  private executeActiveScript(): void {
+    const script = EDITABLE_SCRIPTS.find((s) => s.id === this.activeScriptId);
+    if (!script) return;
+
+    const code = this.editor.getValue();
+    this.codeBuffers.set(script.id, code);
+
+    const result = script.execute(code, this.state);
+
+    if (!result.success) {
+      this.sound.play('alert');
+      this.logLines(
+        [
+          ...result.logs,
+          result.errorMessage ?? 'ビルドに失敗しました。',
+        ],
+        'error'
+      );
+      return;
+    }
+
+    if (result.worldChangeNotices.length > 0) {
+      this.sound.play(
+        this.state.core.collapseTriggered ? 'glitch' : 'unlock'
+      );
+      this.callbacks.onWorldChanged(result.worldChangeNotices);
+    } else {
+      this.sound.play('talk');
+    }
+
+    this.logLines(
+      [
+        '✔ BUILD SUCCEEDED',
+        ...result.logs,
+        ...result.worldChangeNotices.map((n) => `★ ${n}`),
+      ],
+      result.worldChangeNotices.length > 0 ? 'success' : 'info'
+    );
+  }
+
+  private logLines(
+    lines: string[],
+    tone: 'info' | 'success' | 'error'
+  ): void {
+    this.consoleEl.innerHTML = '';
+    for (const line of lines) {
+      const row = document.createElement('div');
+      row.className = `console-line ${tone}`;
+      row.textContent = line;
+      this.consoleEl.appendChild(row);
+    }
+    this.consoleEl.scrollTop = this.consoleEl.scrollHeight;
+  }
+}
+</file>
+
+<file path="src/ui/TitleScreen.ts">
+/**
+ * タイトル画面コンポーネント。
+ */
+export class TitleScreen {
+  public readonly root: HTMLElement;
+
+  constructor(onStart: () => void) {
+    this.root = document.createElement('div');
+    this.root.className = 'title-screen';
+
+    this.root.innerHTML = `
+      <div class="title-card">
+        <div class="title-eyebrow">INTERACTIVE PROGRAMMING RPG</div>
+        <h1 class="title-logo"><span class="bang">!</span>WORLD</h1>
+        <p class="title-tagline">記号を変えれば、物語が変わる。</p>
+        <div class="title-controls">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動</div>
+          <div><kbd>Enter</kbd> 調べる・会話</div>
+          <div><kbd>E</kbd> インベントリ</div>
+          <div><kbd>Space</kbd> 開発用PCを開く</div>
+        </div>
+        <button type="button" class="btn btn-primary title-start-btn">
+          ゲームを始める [Enter]
+        </button>
+      </div>
+    `;
+
+    this.root
+      .querySelector('.title-start-btn')
+      ?.addEventListener('click', () => onStart());
+  }
+
+  public show(): void {
+    this.root.classList.remove('hidden');
+  }
+
+  public hide(): void {
+    this.root.classList.add('hidden');
+  }
+}
+</file>
+
+<file path="GUIDE.md">
+# `!WORLD` — 開発ガイド（VSCodeでの拡張手順）
+
+「`!`（否定・不一致）をプログラミング演算子として扱い、プレイヤー自身がコードを読んで手動で書き換えることで物語が変化するRPG」のベースプロジェクトです。
+
+## 起動方法
+```bash
+npm install
+npm run dev
+```
+
+テスト・ビルド確認：
+```bash
+npm test
+npm run build
+```
+
+---
+
+## 操作方法（ゲーム内）
+- **WASD**（または矢印キー）: 移動
+- **Enter**: 調べる・会話・選択肢の決定
+- **E**: インベントリ＆プレイヤー変数確認
+- **Space**: 開発用ノートPCを開く（※自室でPC入手後から使用可能）
+- **Ctrl + Enter**（PCエディタ内）: コードをビルド＆適用
+
+---
+
+## VSCodeでストーリー・分岐・素材を編集する場所
+
+ゲームロジック（`src/engine/`）とストーリー／コンテンツデータ（`src/data/`）を分離しているため、以下のファイルを編集するだけで物語やマップを増やせます。
+
+| ファイル | 役割 |
+|---|---|
+| `src/types/game.ts` | `GameState` やマップ・スクリプト・エンディングの型定義 |
+| `src/data/storyState.ts` | 初期状態（フラグ・プレイヤーステータス・初期所持品） |
+| `src/data/scripts.ts` | PC上でプレイヤーが書き換えるスクリプト群 (`isTutorial` で目印の有無を切替) |
+| `src/data/dialogues.ts` | NPC会話・選択肢・状態に応じた分岐セリフ |
+| `src/data/endings.ts` | エンディング条件とエピローグ文章 |
+| `src/data/items.ts` | インベントリに表示されるアイテム定義 |
+| `src/data/maps/*.ts` | 文字グリッド形式のマップ・NPC・オブジェクト・ワープ配置 |
+| `src/data/sprites.ts` | 仮ドット絵パレット・タイル配色 |
+
+---
+
+## チュートリアルと本編の切り替え（目印の有無）
+`src/data/scripts.ts` の各スクリプト定義で以下を設定します：
+- **チュートリアル**: `isTutorial: true`、さらに `tutorialHighlightLines: [行番号]` と `tutorialHint` を指定すると、エディタ上に `★` マークとガイド帯が表示されます。
+- **本編**: `isTutorial: false` を指定すると目印が一切出なくなり、プレイヤー自身がコードを読んで記号を書き換える仕様になります。
+
+---
+
+## 新しいマップ／分岐／エンディングの追加例
+1. `src/types/game.ts` の `GameState` に新しいフラグを追加し、`src/data/storyState.ts` に初期値を設定します。
+2. `src/data/maps/` に新しいマップファイルを作り、`src/data/maps/index.ts` に登録します。
+3. `src/data/scripts.ts` に新しい `EditableScriptDefinition` を追加し、`unlockedWhen` で解放条件を指定します。
+4. `src/data/endings.ts` の `ENDINGS` 配列に新しい結末条件を追加します（配列の上から順に評価されます）。
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>!WORLD — 記号を変えれば、物語が変わる</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+</file>
+
+<file path="package.json">
+{
+  "name": "not-operator-rpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="src/data/maps/townMap.ts">
+import type { MapDefinition } from '../../types/game';
+
+/**
+ * 仮本編マップ1：はじまりの広場
+ * ここからはチュートリアルの目印なしで、プレイヤー自身がコードを読んで分岐を操作します。
+ */
+export const TOWN_MAP: MapDefinition = {
+  id: 'town',
+  name: 'はじまりの広場（仮）',
+  subtitle: 'MAIN AREA // NO HINTS',
+  layout: [
+    '########GG########',
+    'T.......pp.......T',
+    'T..ff...pp...ff..T',
+    'T..ff...pp...~~..T',
+    'T.####..pp...~~..T',
+    'T.#..#..pp.......T',
+    'T.#D##..ppppppp..T',
+    'T..p....pp....p..T',
+    'T..ppppppp....p..T',
+    'T.......pp..ffp..T',
+    'T..ff...pp..ff...T',
+    'T.......pp.......T',
+    'T..ff........ff..T',
+    'TTTTTTTTTTTTTTTTTT',
+  ],
+  legend: {
+    '#': { kind: 'wall_stone', solid: true },
+    'T': { kind: 'tree', solid: true },
+    '~': { kind: 'water', solid: true },
+    '.': { kind: 'grass', solid: false },
+    'p': { kind: 'path', solid: false },
+    'f': { kind: 'flower', solid: false },
+    'D': { kind: 'door_room', solid: true },
+    'G': { kind: 'gate_north', solid: true },
+  },
+  npcs: [
+    {
+      id: 'npc_gatekeeper',
+      name: '北門の門番',
+      tx: 7,
+      ty: 2,
+      dir: 'down',
+      spriteId: 'guard',
+      dialogueId: 'gatekeeper',
+    },
+    {
+      id: 'npc_allen',
+      name: '青年アレン',
+      tx: 14,
+      ty: 7,
+      dir: 'left',
+      spriteId: 'villager',
+      dialogueId: 'villager_allen',
+    },
+  ],
+  interactables: [
+    {
+      id: 'town_fountain_1',
+      tx: 13,
+      ty: 3,
+      label: '泉',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: 'システム',
+            text: '透き通った泉の水面が揺れている。ここから先はチュートリアルの目印が一切ない本編エリアだ。',
+          },
+          {
+            speaker: '綾人',
+            text: '（[Space]でPCを開けば、町のプログラムファイルが追加されているはずだ。）',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'town_fountain_2',
+      tx: 14,
+      ty: 3,
+      label: '泉',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '綾人',
+            text: '（[E]キーでインベントリのIDカードやメモを見直すと、コードを読むヒントになるかもしれない。）',
+          },
+        ],
+      }),
+    },
+  ],
+  warps: [
+    {
+      id: 'town_to_room',
+      tx: 3,
+      ty: 6,
+      targetMapId: 'room',
+      targetTx: 5,
+      targetTy: 6,
+      targetDir: 'up',
+      requireEnter: true,
+      canWarp: () => true,
+    },
+    {
+      id: 'town_north_gate_left',
+      tx: 8,
+      ty: 0,
+      targetMapId: 'shrine',
+      targetTx: 6,
+      targetTy: 10,
+      targetDir: 'up',
+      requireEnter: false,
+      canWarp: (state) => state.gate.northOpen,
+      blockedMessage:
+        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+    },
+    {
+      id: 'town_north_gate_right',
+      tx: 9,
+      ty: 0,
+      targetMapId: 'shrine',
+      targetTx: 7,
+      targetTy: 10,
+      targetDir: 'up',
+      requireEnter: false,
+      canWarp: (state) => state.gate.northOpen,
+      blockedMessage:
+        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+    },
+  ],
+};
+</file>
+
+<file path="src/data/dialogues.ts">
+import type { GameState, InteractionResult } from '../types/game';
+import { resolveEnding } from './endings';
+
+/**
+ * NPCとの会話やイベント分岐の定義。
+ * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
+ */
+export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
+  gatekeeper: (state) => {
+    if (state.gate.northOpen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '北門の門番',
+            text: '「おや……端末の通行許可が『true』になっているな。ランクDのようだがシステムが通せと言っている。」',
+          },
+          {
+            speaker: '北門の門番',
+            text: '「よし、北の『世界の祠』へ通っていいぞ！」',
+          },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '北門の門番',
+          text: '「止まれ！ここから先は『世界の祠』だ。ランクSの勇者しか通すわけにはいかん。」',
+        },
+        {
+          speaker: '綾人',
+          text: '（俺のテスト用IDはランク "D" ……。[Space]でPCを開いて、門の判定プログラムを読んでみるか。）',
+        },
+      ],
+    };
+  },
+
+  villager_allen: (state) => {
+    // 完全に呪いが解けて、話せる状態
+    if (!state.npcState.allenCursed && state.npcState.allenCanSpeak) {
+      if (!state.npcState.allenThanked) {
+        return {
+          sfx: 'pickup',
+          lines: [
+            {
+              speaker: '青年アレン',
+              text: '「ふぅ……！急に体を縛っていた見えない鎖が消えたよ！君が世界のコードを直してくれたのかい？」',
+            },
+            {
+              speaker: '青年アレン',
+              text: '「お礼にこれを渡しておくよ。『世界の祠』のコアには、脱出と修復、2つの道があるらしいんだ。」',
+            },
+            {
+              speaker: 'システム',
+              text: '【アレンのお守り】を手に入れた！（[E]キーで確認できます）',
+            },
+          ],
+          effect: (s) => {
+            s.npcState.allenThanked = true;
+            if (!s.inventory.includes('allen_charm')) {
+              s.inventory.push('allen_charm');
+            }
+          },
+        };
+      }
+
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '青年アレン',
+            text: '「北門の先の祠には世界のコアがある。安全装置（safetyLock）だけは絶対に壊さないようにな！」',
+          },
+        ],
+      };
+    }
+
+    // 呪いは残っているが声だけ出るレア状態
+    if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '青年アレン',
+            text: '「ううっ……声だけは出るようになったけど、体から呪いが抜けない……！呪いフラグ自体を false にしてくれ……！」',
+          },
+        ],
+      };
+    }
+
+    // 呪いが解けたのに発話フラグがfalseの状態
+    if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '青年アレン',
+            text: '（呪いの気配は消えているが、口元が動かず話せないようだ…… `allenCanSpeak` も確認してみよう。）',
+          },
+        ],
+      };
+    }
+
+    // 初期状態
+    return {
+      sfx: 'alert',
+      lines: [
+        {
+          speaker: '青年アレン',
+          text: '「…………（呪いのステータスに縛られて動けないようだ）」',
+        },
+        {
+          speaker: '綾人',
+          text: '（体が固まって話せないみたいだ。PCで住人のステータス管理コードを確認してみよう。）',
+        },
+      ],
+    };
+  },
+
+  shrine_core: (state) => {
+    const matchedEnding = resolveEnding(state);
+
+    if (!matchedEnding) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '世界のコア端末',
+            text: '【STATUS】returnToReality: false / worldSaved: false / collapseTriggered: false',
+          },
+          {
+            speaker: '綾人',
+            text: '（まだどの結末条件も満たしていないようだ。[Space]キーでPCを開き、`world_core.js` の条件を書き換えよう。）',
+          },
+        ],
+      };
+    }
+
+    if (state.core.collapseTriggered) {
+      return {
+        sfx: 'glitch',
+        lines: [
+          {
+            speaker: '世界のコア端末',
+            text: '【⚠ DANGER】safetyLock が無効化され、collapseTriggered = true になっています！',
+          },
+        ],
+        choices: [
+          {
+            label: 'このままコアを起動する（崩壊エンドへ）',
+            action: () => ({
+              sfx: 'glitch',
+              lines: [
+                {
+                  speaker: 'システム',
+                  text: '世界のコアが激しく点滅し、視界がノイズに飲み込まれていく……！',
+                },
+              ],
+              triggerEndingId: matchedEnding.id,
+            }),
+          },
+          {
+            label: 'やめてコードを書き直す',
+            action: () => ({
+              sfx: 'talk',
+              lines: [
+                {
+                  speaker: '綾人',
+                  text: '（危ないところだった……。[Space]で `world_core.js` を確認しよう。）',
+                },
+              ],
+            }),
+          },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'unlock',
+      lines: [
+        {
+          speaker: '世界のコア端末',
+          text: `【READY】起動可能なプロトコルを検知しました →「${matchedEnding.title}」`,
+        },
+      ],
+      choices: [
+        {
+          label: 'プロトコルを確定して実行する',
+          action: () => ({
+            sfx: 'unlock',
+            lines: [
+              {
+                speaker: '世界のコア端末',
+                text: '最終プロトコルを実行します。さようなら、そしておつかれさま——。',
+              },
+            ],
+            triggerEndingId: matchedEnding.id,
+          }),
+        },
+        {
+          label: 'まだ探索・コード編集を続ける',
+          action: () => ({
+            sfx: 'talk',
+            lines: [
+              {
+                speaker: '綾人',
+                text: '（別の演算パターンも試せそうだ。もう少し考えてみよう。）',
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
+};
+</file>
+
+<file path="src/data/endings.ts">
+import type { EndingDefinition, GameState } from '../types/game';
+
+/**
+ * 仮本編のエンディング分岐定義一覧。
+ * 配列の上から順に条件が評価されるため、優先度の高い特殊エンド・バッドエンドを上に配置します。
+ * 本番ストーリーを作る際は、ここの条件とエピローグ文を差し替えるだけで分岐を制御できます。
+ */
+export const ENDINGS: EndingDefinition[] = [
+  {
+    id: 'end_collapse',
+    code: 'END-03 // PARADOX',
+    title: '世界崩壊：記号の暴走',
+    subtitle: 'BAD / GLITCH ENDING',
+    themeColor: '#ff4d6d',
+    condition: (state) => state.core.collapseTriggered,
+    getEpilogue: (state) => [
+      '安全装置（safetyLock）の判定が反転した瞬間、世界の演算処理が暴走を始めた。',
+      '「！」ひとつの位置を誤っただけで、空も地面もプログラムの残骸へと分解されていく。',
+      `${state.playerStats.name}（${state.playerStats.age}歳）は最後のログが流れる画面の中で、自分の作った世界の終焉を見届けた……。`,
+      '【ヒント】world_core.js の安全装置条件は正常（collapseTriggered = false）に保ちつつ、他のフラグを反転させてみよう。',
+    ],
+  },
+  {
+    id: 'end_true_harmony',
+    code: 'END-00 // TRUE (!==)',
+    title: 'ふたつの世界のデバッガー',
+    subtitle: 'TRUE ENDING (仮)',
+    themeColor: '#38bdf8',
+    condition: (state) =>
+      !state.core.collapseTriggered &&
+      state.core.returnToReality &&
+      state.core.worldSaved &&
+      !state.npcState.allenCursed,
+    getEpilogue: (state) => [
+      '世界修復パッチと緊急脱出ゲートの両方を成立させ、さらに広場の青年アレンも救い出した！',
+      '世界のバグはすべて取り除かれ、ゲームは本来の美しい姿を取り戻した。',
+      `アレンたちの見送りを受け、${state.playerStats.name}は現実世界のデスクへと帰還する。`,
+      'モニターには「BUILD SUCCEEDED — READY FOR RELEASE」の文字が静かに輝いていた。',
+    ],
+  },
+  {
+    id: 'end_stay_creator',
+    code: 'END-02 // CREATOR',
+    title: '世界に残る創造主',
+    subtitle: 'WORLD SAVED ENDING (仮)',
+    themeColor: '#34d399',
+    condition: (state) => !state.core.collapseTriggered && state.core.worldSaved,
+    getEpilogue: (state) => [
+      '脱出ではなく「世界修復パッチ」の適用を選んだ。',
+      '不安定だった世界のプログラムが安定化し、空に穏やかな光が差し込む。',
+      !state.npcState.allenCursed
+        ? '呪いから解放されたアレンが駆け寄り、「ありがとう、この世界の設計者さん！」と笑った。'
+        : '街のどこかでまだ苦しむ人々を救うため、綾人はノートPCを抱えて歩き出した。',
+      '30歳のプログラマーの第二の人生は、自分が書いたコードの世界で続いていく。',
+    ],
+  },
+  {
+    id: 'end_return_reality',
+    code: 'END-01 // ESCAPE',
+    title: '現実世界への帰還',
+    subtitle: 'NORMAL ENDING (仮)',
+    themeColor: '#fbbf24',
+    condition: (state) =>
+      !state.core.collapseTriggered && state.core.returnToReality,
+    getEpilogue: (state) => [
+      '緊急脱出プロトコルが作動し、まばゆい光が綾人の体を包み込む。',
+      '気がつくと、そこは見慣れた深夜の自室——現実世界のパソコンの前だった。',
+      !state.npcState.allenCursed
+        ? 'ポケットの中には、アレンから貰ったお守りによく似たキーホルダーが不思議と残っていた。'
+        : '画面の中では、まだ修復されきっていない仮の世界が静かに待機している。',
+      '「……よし、明日もう一回コードを見直そう。」 綾人は深く息をついた。',
+    ],
+  },
+];
+
+export function resolveEnding(state: GameState): EndingDefinition | null {
+  for (const ending of ENDINGS) {
+    if (ending.condition(state)) {
+      return ending;
+    }
+  }
+  return null;
+}
+</file>
+
+<file path="src/data/scripts.ts">
+import { runCodeInSandbox } from '../engine/CodeSandbox';
+import type { EditableScriptDefinition, GameState } from '../types/game';
+
+/**
+ * ゲーム内でプレイヤーが書き換えることができる全プログラム定義。
+ * - isTutorial: true のスクリプトだけエディタ上に「目印（ハイライト・ヒント）」を表示します。
+ * - isTutorial: false の本編スクリプトは目印なしで、プレイヤー自身がコードを読んで判断します。
+ */
+export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
+  {
+    id: 'intro_boot',
+    fileName: 'boot_sequence.js',
+    title: 'リリース前 最終動作確認',
+    description: '現実世界の作業用IDEで開かれている起動スクリプト。',
+    isTutorial: true,
+    tutorialHighlightLines: [6, 8],
+    tutorialHint:
+      'チュートリアル目印：6行目の false を true（または !false）にするか、8行目の「==」を「!=」に書き換えて実行しよう！',
+    unlockedWhen: () => false, // イントロ専用画面で直接使用
+    initialCode: [
+      '// [PRE-RELEASE CHECK] boot_sequence.js',
+      '// リリース前 最終動作確認スクリプト',
+      'const developer = { name: "綾人", age: 30 };',
+      '',
+      '// ★ 目印: 世界に入る条件を成立させて実行しよう',
+      'const enterWorld = false;',
+      '',
+      'if (enterWorld == true) {',
+      '  enterGameWorld(developer);',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let booted = false;
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          enterGameWorld: (dev: unknown) => {
+            booted = true;
+            const name =
+              dev && typeof dev === 'object' && 'name' in dev
+                ? String((dev as { name: unknown }).name)
+                : state.playerStats.name;
+            state.playerStats.name = name;
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      if (booted) {
+        state.intro.enterWorld = true;
+        return {
+          success: true,
+          logs: [
+            ...result.logs,
+            '[SYSTEM] enterGameWorld() 実行検知。仮想世界へ接続します...',
+          ],
+          worldChangeNotices: ['世界起動シーケンスが有効化された！'],
+        };
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          '[SYSTEM] 動作確認完了。enterGameWorld() はまだ呼ばれていません。',
+        ],
+        worldChangeNotices: [],
+      };
+    },
+  },
+
+  {
+    id: 'room_door',
+    fileName: 'room_door.js',
+    title: '自室ドア制御',
+    description: 'チュートリアル：自室の出入口ロックを制御するプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [5],
+    tutorialHint:
+      'チュートリアル目印：5行目の「==」を「!=」に書き換えて「ビルド＆適用」を押してみよう！',
+    unlockedWhen: (state) => state.hasPC,
+    initialCode: [
+      '// [TUTORIAL] room_door.js - 自室のドア制御',
+      '// ★ 目印: 下の「==」を「!=」に書き換えて実行してみよう！',
+      '',
+      '// 現在の状態: player.hasMasterKey は false',
+      'if (player.hasMasterKey == true) {',
+      '  door.roomLocked = false;',
+      '} else {',
+      '  door.roomLocked = true;',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const doorOut = { roomLocked: state.door.roomLocked };
+      const prevLocked = state.door.roomLocked;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          door: doorOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.door.roomLocked = Boolean(doorOut.roomLocked);
+      const notices: string[] = [];
+      if (prevLocked && !state.door.roomLocked) {
+        notices.push('カチッ……自室のドアのロックが解除された！');
+      } else if (!prevLocked && state.door.roomLocked) {
+        notices.push('自室のドアが再びロックされた。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[DOOR] door.roomLocked = ${state.door.roomLocked}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'town_gate',
+    fileName: 'town_gate.js',
+    title: '北門セキュリティ',
+    description: 'はじまりの広場・北門の通行許可ロジック。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
+    initialCode: [
+      '// town_gate.js - はじまりの広場・北門セキュリティ',
+      '// 門番NPCの通行許可ロジック',
+      '',
+      'function evaluateGate(player, gate) {',
+      '  if (player.rank == "S") {',
+      '    gate.northOpen = true;',
+      '  } else {',
+      '    gate.northOpen = false;',
+      '  }',
+      '}',
+      '',
+      'evaluateGate(player, gate);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const gateOut = { northOpen: state.gate.northOpen };
+      const prevOpen = state.gate.northOpen;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          gate: gateOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.gate.northOpen = Boolean(gateOut.northOpen);
+      const notices: string[] = [];
+      if (!prevOpen && state.gate.northOpen) {
+        notices.push('北門の認証ステータスが「通行許可」に書き換わった！');
+      } else if (prevOpen && !state.gate.northOpen) {
+        notices.push('北門の認証ステータスが「通行禁止」に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[GATE] gate.northOpen = ${state.gate.northOpen}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'town_villager',
+    fileName: 'town_villager.js',
+    title: '住人ステータス制御',
+    description: '広場にいる青年アレンの状態を管理しているスクリプト。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
+    initialCode: [
+      '// town_villager.js - 広場NPCステータス管理',
+      '// 住人アレンの状態制御ルーチン',
+      '',
+      'const blessing = world.blessingActive;',
+      'npc.allenCursed = !blessing;',
+      'npc.allenCanSpeak = !npc.allenCursed;',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const npcOut = {
+        allenCursed: state.npcState.allenCursed,
+        allenCanSpeak: state.npcState.allenCanSpeak,
+      };
+      const wasCursed = state.npcState.allenCursed;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          world: { ...state.worldFlags },
+        },
+        mutableContext: {
+          npc: npcOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.npcState.allenCursed = Boolean(npcOut.allenCursed);
+      state.npcState.allenCanSpeak = Boolean(npcOut.allenCanSpeak);
+
+      const notices: string[] = [];
+      if (wasCursed && !state.npcState.allenCursed) {
+        notices.push('広場の青年アレンを縛っていた呪いのフラグが解除された！');
+      } else if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
+        notices.push('アレンの呪いは解けたが、発話フラグが false のままだ。');
+      } else if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
+        notices.push('アレンは呪われたままだが、声だけは出るようになったようだ。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[NPC] npc.allenCursed = ${state.npcState.allenCursed}`,
+          `[NPC] npc.allenCanSpeak = ${state.npcState.allenCanSpeak}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'world_core',
+    fileName: 'world_core.js',
+    title: '世界コア最終プロトコル',
+    description: '世界の祠に存在する中枢制御プログラム。',
+    isTutorial: false, // 本編のため目印なし
+    unlockedWhen: (state) =>
+      state.hasPC &&
+      state.tutorialCompleted &&
+      (state.currentMapId === 'shrine' || state.gate.northOpen),
+    initialCode: [
+      '// world_core.js - 世界のコア最終プロトコル (仮本編)',
+      '// 変更を適用後、祠の中央端末を調べて確定してください。',
+      '',
+      '// 1. 緊急脱出プロトコル',
+      'if (world.escapeGateReady == true) {',
+      '  core.returnToReality = true;',
+      '} else {',
+      '  core.returnToReality = false;',
+      '}',
+      '',
+      '// 2. 世界修復パッチ',
+      'if (world.stabilityPatch != false) {',
+      '  core.worldSaved = true;',
+      '} else {',
+      '  core.worldSaved = false;',
+      '}',
+      '',
+      '// 3. 安全装置 (SYSTEM GUARD)',
+      'if (world.safetyLock == true) {',
+      '  core.collapseTriggered = false;',
+      '} else {',
+      '  core.collapseTriggered = true;',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const coreOut = {
+        returnToReality: state.core.returnToReality,
+        worldSaved: state.core.worldSaved,
+        collapseTriggered: state.core.collapseTriggered,
+      };
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          world: {
+            escapeGateReady: state.worldFlags.escapeGateReady,
+            stabilityPatch: state.worldFlags.stabilityPatch,
+            safetyLock: state.core.safetyLock,
+          },
+          player: { ...state.playerStats },
+        },
+        mutableContext: {
+          core: coreOut,
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      state.core.returnToReality = Boolean(coreOut.returnToReality);
+      state.core.worldSaved = Boolean(coreOut.worldSaved);
+      state.core.collapseTriggered = Boolean(coreOut.collapseTriggered);
+
+      const notices: string[] = [];
+      if (state.core.collapseTriggered) {
+        notices.push('⚠ 警告: 安全装置が解除された！祠のコアが危険な赤色に明滅している…');
+      } else if (state.core.returnToReality && state.core.worldSaved) {
+        notices.push('脱出ゲートと世界修復パッチの両方が有効になった！祠のコアを確認しよう。');
+      } else if (state.core.returnToReality) {
+        notices.push('現実世界への緊急脱出プロトコルが起動準備に入った！');
+      } else if (state.core.worldSaved) {
+        notices.push('世界修復パッチが有効化された！祠のコアが穏やかな光を放っている。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[CORE] returnToReality = ${state.core.returnToReality}`,
+          `[CORE] worldSaved = ${state.core.worldSaved}`,
+          `[CORE] collapseTriggered = ${state.core.collapseTriggered}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+];
+</file>
+
+<file path="src/data/storyState.ts">
+import type { GameState } from '../types/game';
+
+/**
+ * ゲーム開始時の初期状態を生成します。
+ * 新しいストーリー分岐・フラグを増やす場合は、まず `src/types/game.ts` の GameState を更新し、
+ * ここの初期値を設定してください。
+ */
+export function createInitialGameState(): GameState {
+  return {
+    hasPC: false,
+    tutorialCompleted: false,
+    currentMapId: 'room',
+    inventory: ['dev_id_card', 'world_memo'],
+
+    intro: {
+      enterWorld: false,
+    },
+
+    playerStats: {
+      name: '綾人',
+      age: 30,
+      hasMasterKey: false,
+      rank: 'D',
+    },
+
+    door: {
+      roomLocked: true,
+    },
+
+    gate: {
+      northOpen: false,
+    },
+
+    worldFlags: {
+      blessingActive: false,
+      escapeGateReady: false,
+      stabilityPatch: false,
+    },
+
+    npcState: {
+      allenCursed: true,
+      allenCanSpeak: false,
+      allenThanked: false,
+    },
+
+    core: {
+      safetyLock: true,
+      returnToReality: false,
+      worldSaved: false,
+      collapseTriggered: false,
+    },
+
+    activeEndingId: null,
+  };
+}
+</file>
+
+<file path="src/engine/SoundManager.ts">
+/**
+ * Web Audio API を用いた軽量レトロ効果音マネージャ。
+ * 外部音声ファイル不要で動作します（ミュート切り替え対応）。
+ */
+export class SoundManager {
+  private ctx: AudioContext | null = null;
+  public muted = false;
+
+  private ensureContext(): AudioContext | null {
+    if (this.muted) return null;
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  private playTone(
+    freq: number,
+    duration: number,
+    type: OscillatorType = 'square',
+    gainLevel = 0.05,
+    delay = 0
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainLevel, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  private playSweep(
+    startFreq: number,
+    endFreq: number,
+    duration: number,
+    type: OscillatorType = 'sine',
+    gainLevel = 0.05,
+    delay = 0
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(20, startFreq), now);
+    osc.frequency.exponentialRampToValueAtTime(
+      Math.max(20, endFreq),
+      now + duration
+    );
+    gain.gain.setValueAtTime(gainLevel, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  public play(
+    kind: 'talk' | 'pickup' | 'unlock' | 'alert' | 'glitch' | 'step' | 'open_pc'
+  ): void {
+    switch (kind) {
+      case 'talk':
+        this.playTone(520, 0.05, 'triangle', 0.04);
+        break;
+      case 'step':
+        this.playTone(140, 0.035, 'triangle', 0.02);
+        break;
+      case 'pickup':
+        this.playTone(523.25, 0.09, 'square', 0.05, 0);
+        this.playTone(659.25, 0.09, 'square', 0.05, 0.08);
+        this.playTone(783.99, 0.16, 'square', 0.05, 0.16);
+        break;
+      case 'unlock':
+        this.playTone(440, 0.08, 'triangle', 0.06, 0);
+        this.playTone(660, 0.08, 'triangle', 0.06, 0.07);
+        this.playTone(880, 0.18, 'triangle', 0.06, 0.14);
+        break;
+      case 'open_pc':
+        this.playTone(600, 0.05, 'sine', 0.04, 0);
+        this.playTone(900, 0.07, 'sine', 0.04, 0.05);
+        break;
+      case 'alert':
+        this.playTone(220, 0.12, 'sawtooth', 0.05, 0);
+        this.playTone(180, 0.16, 'sawtooth', 0.05, 0.11);
+        break;
+      case 'glitch':
+        this.playTone(130, 0.07, 'sawtooth', 0.07, 0);
+        this.playTone(740, 0.05, 'square', 0.05, 0.05);
+        this.playTone(95, 0.18, 'sawtooth', 0.07, 0.1);
+        break;
+    }
+  }
+
+  /**
+   * 到達したエンディングごとの専用遷移効果音を再生します。
+   */
+  public playEnding(endingId: string): void {
+    switch (endingId) {
+      case 'end_collapse':
+        // 不協和音グリッチと演算崩壊の重低音ドロップ
+        this.playTone(185, 0.14, 'sawtooth', 0.07, 0);
+        this.playTone(780, 0.07, 'square', 0.05, 0.08);
+        this.playTone(165, 0.16, 'sawtooth', 0.07, 0.18);
+        this.playTone(920, 0.06, 'square', 0.05, 0.28);
+        this.playSweep(320, 42, 0.9, 'sawtooth', 0.07, 0.42);
+        this.playSweep(190, 35, 1.1, 'square', 0.04, 0.55);
+        break;
+
+      case 'end_true_harmony':
+        // 解放と達成を象徴する上昇アルペジオ＋和音
+        this.playTone(523.25, 0.22, 'triangle', 0.055, 0);
+        this.playTone(659.25, 0.22, 'triangle', 0.055, 0.11);
+        this.playTone(783.99, 0.24, 'triangle', 0.055, 0.22);
+        this.playTone(1046.5, 0.55, 'triangle', 0.06, 0.34);
+        this.playTone(523.25, 0.9, 'sine', 0.04, 0.55);
+        this.playTone(659.25, 0.9, 'sine', 0.04, 0.55);
+        this.playTone(783.99, 0.9, 'sine', 0.04, 0.55);
+        this.playTone(1174.66, 0.95, 'sine', 0.035, 0.68);
+        break;
+
+      case 'end_stay_creator':
+        // 世界の安定化を象徴する穏やかなエメラルド和音
+        this.playTone(392.0, 0.45, 'sine', 0.045, 0);
+        this.playTone(493.88, 0.45, 'sine', 0.045, 0.16);
+        this.playTone(587.33, 0.5, 'sine', 0.045, 0.32);
+        this.playTone(739.99, 0.9, 'triangle', 0.04, 0.48);
+        this.playTone(783.99, 1.0, 'sine', 0.04, 0.65);
+        break;
+
+      case 'end_return_reality':
+        // 現実世界へ引き戻されるワープ上昇スイープ
+        this.playSweep(240, 1180, 0.85, 'sine', 0.05, 0);
+        this.playSweep(360, 1560, 0.75, 'triangle', 0.035, 0.18);
+        this.playTone(880, 0.28, 'sine', 0.045, 0.9);
+        this.playTone(1046.5, 0.55, 'sine', 0.045, 1.05);
+        break;
+
+      default:
+        this.play('unlock');
+        break;
+    }
+  }
+}
+</file>
+
+<file path="src/ui/EndingScreen.ts">
+import { ENDINGS } from '../data/endings';
+import type { GameState } from '../types/game';
+
+/**
+ * エンディング画面コンポーネント。
+ * 到達したエンディングのタイトルとエピローグを表示し、リスタートできます。
+ */
+export class EndingScreen {
+  public readonly root: HTMLElement;
+  private codeEl: HTMLElement;
+  private titleEl: HTMLElement;
+  private subEl: HTMLElement;
+  private bodyEl: HTMLElement;
+
+  constructor(onRestart: () => void) {
+    this.root = document.createElement('div');
+    this.root.className = 'ending-screen hidden';
+
+    const card = document.createElement('div');
+    card.className = 'ending-card';
+
+    this.codeEl = document.createElement('div');
+    this.codeEl.className = 'ending-code';
+
+    this.subEl = document.createElement('div');
+    this.subEl.className = 'ending-subtitle';
+
+    this.titleEl = document.createElement('h2');
+    this.titleEl.className = 'ending-title';
+
+    this.bodyEl = document.createElement('div');
+    this.bodyEl.className = 'ending-body';
+
+    const restartBtn = document.createElement('button');
+    restartBtn.type = 'button';
+    restartBtn.className = 'btn btn-primary';
+    restartBtn.textContent = 'タイトルへ戻る（別の分岐を試す）';
+    restartBtn.addEventListener('click', () => onRestart());
+
+    card.append(
+      this.codeEl,
+      this.subEl,
+      this.titleEl,
+      this.bodyEl,
+      restartBtn
+    );
+    this.root.appendChild(card);
+  }
+
+  public show(endingId: string, state: GameState): void {
+    const ending = ENDINGS.find((e) => e.id === endingId) ?? ENDINGS[0];
+    this.root.dataset.ending = ending.id;
+    this.root.style.setProperty('--ending-accent', ending.themeColor);
+    this.codeEl.textContent = ending.code;
+    this.codeEl.style.color = ending.themeColor;
+    this.subEl.textContent = ending.subtitle;
+    this.titleEl.textContent = ending.title;
+
+    this.bodyEl.innerHTML = '';
+    for (const paragraph of ending.getEpilogue(state)) {
+      const p = document.createElement('p');
+      p.textContent = paragraph;
+      this.bodyEl.appendChild(p);
+    }
+
+    this.root.classList.remove('hidden', 'ending-enter');
+    void this.root.offsetWidth;
+    this.root.classList.add('ending-enter');
+  }
+
+  public hide(): void {
+    this.root.classList.add('hidden');
+    this.root.classList.remove('ending-enter');
+    delete this.root.dataset.ending;
+  }
+}
+</file>
+
+<file path="src/ui/IntroScreen.ts">
+import { EDITABLE_SCRIPTS } from '../data/scripts';
+import type { SoundManager } from '../engine/SoundManager';
+import type { GameState } from '../types/game';
+import { CodeEditorWidget } from './CodeEditorWidget';
+
+/**
+ * オープニング（現実世界でのリリース前最終チェック）画面。
+ * 30歳のプログラマーである主人公が「世界に入る」コードを書き換えて実行すると、
+ * ゲーム世界へ吸い込まれます。
+ */
+export class IntroScreen {
+  public readonly root: HTMLElement;
+  private editor: CodeEditorWidget;
+  private logEl: HTMLElement;
+  private warpOverlay: HTMLElement;
+  private introScript = EDITABLE_SCRIPTS.find((s) => s.id === 'intro_boot')!;
+
+  constructor(
+    private state: GameState,
+    private sound: SoundManager,
+    private onEnterGameWorld: () => void
+  ) {
+    this.root = document.createElement('div');
+    this.root.className = 'intro-screen hidden';
+
+    const card = document.createElement('div');
+    card.className = 'intro-card';
+
+    const storyHeader = document.createElement('div');
+    storyHeader.className = 'intro-story-header';
+    storyHeader.innerHTML = `
+      <div class="intro-badge">PROLOGUE // 現実世界・AM 02:40</div>
+      <h2>リリース前 最終動作確認</h2>
+      <p>
+        30歳のプログラマー・綾人は、個人制作RPGのリリース直前チェックを行っていた。<br />
+        動作確認のため、下の起動スクリプトを書き換えて実行してみよう。
+      </p>
+    `;
+
+    this.editor = new CodeEditorWidget({
+      onRun: () => this.runIntroCode(),
+    });
+
+    const footer = document.createElement('div');
+    footer.className = 'intro-footer';
+
+    this.logEl = document.createElement('div');
+    this.logEl.className = 'intro-log';
+    this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
+
+    const runBtn = document.createElement('button');
+    runBtn.type = 'button';
+    runBtn.className = 'btn btn-primary';
+    runBtn.textContent = '▶ 実行する (Ctrl+Enter)';
+    runBtn.addEventListener('click', () => this.runIntroCode());
+
+    footer.append(this.logEl, runBtn);
+    card.append(storyHeader, this.editor.root, footer);
+
+    this.warpOverlay = document.createElement('div');
+    this.warpOverlay.className = 'warp-overlay hidden';
+    this.warpOverlay.innerHTML = `
+      <div class="warp-message">
+        <div class="warp-glitch">FATAL EXCEPTION: REALITY_BOUNDARY_INVERTED</div>
+        <p>モニターの強烈な光が、綾人の意識をゲームの世界へと引きずり込む……！</p>
+      </div>
+    `;
+
+    this.root.append(card, this.warpOverlay);
+  }
+
+  public show(): void {
+    this.root.classList.remove('hidden');
+    this.warpOverlay.classList.add('hidden');
+    this.editor.setScript(this.introScript, this.introScript.initialCode);
+    this.logEl.className = 'intro-log';
+    this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
+  }
+
+  public hide(): void {
+    this.root.classList.add('hidden');
+  }
+
+  private runIntroCode(): void {
+    const code = this.editor.getValue();
+    const res = this.introScript.execute(code, this.state);
+
+    if (!res.success) {
+      this.sound.play('alert');
+      this.logEl.className = 'intro-log error';
+      this.logEl.textContent = res.errorMessage ?? 'エラーが発生しました。';
+      return;
+    }
+
+    if (this.state.intro.enterWorld) {
+      this.sound.play('glitch');
+      this.logEl.className = 'intro-log success';
+      this.logEl.textContent = res.logs[res.logs.length - 1] ?? '起動完了！';
+      this.warpOverlay.classList.remove('hidden');
+      window.setTimeout(() => {
+        this.hide();
+        this.onEnterGameWorld();
+      }, 1700);
+    } else {
+      this.sound.play('talk');
+      this.logEl.className = 'intro-log';
+      this.logEl.textContent =
+        'enterWorld の判定が false のままです。コードを書き換えてみよう！';
+    }
+  }
+}
+</file>
+
+<file path="src/styles.css">
+:root {
+  --bg-dark: #090d16;
+  --panel-bg: rgba(15, 23, 42, 0.94);
+  --panel-border: #334155;
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --danger: #f43f5e;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --font-ui: 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.game-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* === HUD === */
+.game-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(9, 13, 22, 0.84);
+  border: 1px solid var(--panel-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 14px;
+  backdrop-filter: blur(8px);
+}
+
+.hud-area-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hud-area-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.hud-top-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-key-pill {
+  background: rgba(9, 13, 22, 0.84);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-main);
+  backdrop-filter: blur(8px);
+}
+
+.hud-key-pill.locked {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.hud-mute-btn {
+  pointer-events: auto;
+  background: rgba(9, 13, 22, 0.88);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 15px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 4px;
+}
+
+/* === TOASTS === */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--accent);
+  color: var(--text-main);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.toast-item.fade-out {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* === BUTTONS === */
+.btn {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #0284c7;
+}
+
+.btn-secondary {
+  background: #1e293b;
+  color: var(--text-main);
+  border-color: #475569;
+}
+
+.btn-secondary:hover {
+  background: #334155;
+}
+
+/* === TITLE SCREEN === */
+.title-screen,
+.intro-screen,
+.ending-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #172554 0%, #090d16 70%);
+  padding: 24px;
+}
+
+.title-card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 44px 36px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.title-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.title-logo {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  margin: 12px 0 8px;
+  letter-spacing: 0.06em;
+}
+
+.title-logo .bang {
+  color: #f43f5e;
+  text-shadow: 0 0 20px rgba(244, 63, 94, 0.7);
+}
+
+.title-tagline {
+  color: var(--text-muted);
+  margin: 0 0 28px;
+  font-size: 16px;
+}
+
+.title-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.title-start-btn {
+  font-size: 15px;
+  padding: 12px 28px;
+}
+
+/* === INTRO SCREEN === */
+.intro-card {
+  width: min(840px, 100%);
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+}
+
+.intro-story-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #1e293b;
+  background: #0b1120;
+}
+
+.intro-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--warning);
+  letter-spacing: 0.08em;
+}
+
+.intro-story-header h2 {
+  margin: 6px 0 8px;
+  font-size: 20px;
+}
+
+.intro-story-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.intro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 20px;
+  background: #0b1120;
+  border-top: 1px solid #1e293b;
+}
+
+.intro-log {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.intro-log.error {
+  color: var(--danger);
+}
+
+.intro-log.success {
+  color: var(--success);
+}
+
+.warp-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 182, 212, 0.22);
+  backdrop-filter: blur(8px) contrast(1.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: glitchFlash 0.18s infinite alternate;
+}
+
+.warp-message {
+  background: rgba(9, 13, 22, 0.94);
+  border: 2px solid var(--accent);
+  padding: 28px 36px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.warp-glitch {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+@keyframes glitchFlash {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(25deg);
+  }
+}
+
+/* === DIALOGUE === */
+.dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.dialogue-box {
+  width: min(860px, 100%);
+  background: rgba(9, 13, 22, 0.95);
+  border: 2px solid #475569;
+  border-radius: 12px;
+  padding: 20px 24px 18px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+}
+
+.dialogue-speaker {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #090d16;
+  background: var(--accent);
+  padding: 3px 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.dialogue-text {
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 54px;
+}
+
+.dialogue-prompt {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: 8px;
+}
+
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.choice-btn {
+  text-align: left;
+  background: #1e293b;
+  color: var(--text-main);
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.choice-btn.selected,
+.choice-btn:hover {
+  background: #0c4a6e;
+  border-color: var(--accent);
+}
+
+/* === MODALS (PC & INVENTORY) === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pc-window {
+  width: min(1040px, 100%);
+  height: min(680px, 92vh);
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+}
+
+.pc-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #020617;
+  border-bottom: 1px solid #1e293b;
+}
+
+.pc-title-left,
+.pc-title-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.pc-dot.red {
+  background: #ef4444;
+}
+.pc-dot.yellow {
+  background: #f59e0b;
+}
+.pc-dot.green {
+  background: #22c55e;
+}
+
+.pc-app-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-left: 6px;
+  color: var(--text-main);
+}
+
+.key-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: #1e293b;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.pc-close-btn {
+  background: #1e293b;
+  color: var(--text-main);
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pc-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.pc-sidebar {
+  width: 230px;
+  background: #0b1120;
+  border-right: 1px solid #1e293b;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.pc-sidebar-heading {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 8px 10px;
+  letter-spacing: 0.08em;
+}
+
+.pc-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pc-file-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.pc-file-btn:hover {
+  background: #1e293b;
+  color: var(--text-main);
+}
+
+.pc-file-btn.active {
+  background: #172554;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.file-icon {
+  font-size: 10px;
+  font-weight: 700;
+  color: #facc15;
+}
+
+.tutorial-tag {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.18);
+  color: var(--warning);
+}
+
+.pc-main-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-info-bar {
+  padding: 10px 16px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.pc-file-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.pc-file-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* === CODE EDITOR === */
+.code-editor-shell {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  background: #0d1322;
+}
+
+.tutorial-banner {
+  background: rgba(251, 191, 36, 0.14);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.code-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.code-gutter {
+  width: 52px;
+  background: #090d16;
+  border-right: 1px solid #1e293b;
+  padding: 12px 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  color: #475569;
+  overflow: hidden;
+  text-align: right;
+}
+
+.gutter-line {
+  height: 22px;
+  padding-right: 8px;
+}
+
+.gutter-line.marked {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.code-stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+.code-highlight,
+.code-textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  border: none;
+  outline: none;
+}
+
+.code-highlight {
+  pointer-events: none;
+  color: #e2e8f0;
+}
+
+.code-line {
+  height: 22px;
+}
+
+.code-line.marked {
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.code-textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: #38bdf8;
+  resize: none;
+  user-select: text;
+}
+
+.tok-comment {
+  color: #64748b;
+}
+.tok-string {
+  color: #a3e635;
+}
+.tok-bool {
+  color: #f472b6;
+  font-weight: 700;
+}
+.tok-kw {
+  color: #38bdf8;
+}
+.tok-op {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.tok-num {
+  color: #fb923c;
+}
+
+.pc-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #0b1120;
+  border-top: 1px solid #1e293b;
+}
+
+.pc-console-wrap {
+  height: 130px;
+  background: #020617;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-console-header {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 6px 14px 2px;
+  letter-spacing: 0.08em;
+}
+
+.pc-console {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 14px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.console-line.info {
+  color: #cbd5e1;
+}
+.console-line.success {
+  color: var(--success);
+}
+.console-line.error {
+  color: var(--danger);
+}
+
+/* === INVENTORY === */
+.inventory-window {
+  width: min(720px, 100%);
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+}
+
+.inventory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: #020617;
+  border-bottom: 1px solid #1e293b;
+}
+
+.inv-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 12px;
+}
+
+.inv-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inventory-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 10px 20px;
+  background: #0b1120;
+  border-bottom: 1px solid #1e293b;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inventory-status-bar b {
+  color: #f8fafc;
+}
+
+.inventory-body {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 280px;
+}
+
+.inventory-list {
+  border-right: 1px solid #1e293b;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.inv-item-btn:hover {
+  background: #1e293b;
+}
+
+.inv-item-btn.active {
+  background: #172554;
+  border-color: var(--accent);
+}
+
+.inventory-detail {
+  padding: 24px;
+}
+
+.inv-detail-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.inv-detail-name {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.inv-detail-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* === ENDING SCREEN === */
+.ending-screen {
+  background: radial-gradient(
+    circle at top,
+    color-mix(in srgb, var(--ending-accent, #38bdf8) 22%, #090d16) 0%,
+    #090d16 72%
+  );
+}
+
+.ending-screen[data-ending='end_collapse'] {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 77, 109, 0.04) 0px,
+      rgba(255, 77, 109, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(circle at top, #3b0a18 0%, #07060b 75%);
+}
+
+.ending-screen[data-ending='end_true_harmony'] {
+  background: radial-gradient(circle at 50% 20%, #0c4a6e 0%, #090d16 72%);
+}
+
+.ending-screen[data-ending='end_stay_creator'] {
+  background: radial-gradient(circle at 50% 25%, #064e3b 0%, #090d16 74%);
+}
+
+.ending-screen[data-ending='end_return_reality'] {
+  background: radial-gradient(circle at 50% 20%, #451a03 0%, #090d16 74%);
+}
+
+.ending-card {
+  max-width: 660px;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid color-mix(in srgb, var(--ending-accent, #334155) 45%, #334155);
+  border-radius: 16px;
+  padding: 36px;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.75),
+    0 0 42px color-mix(in srgb, var(--ending-accent, #38bdf8) 16%, transparent);
+}
+
+.ending-screen.ending-enter .ending-card {
+  animation: endingCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes endingCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ending-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ending-subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.ending-title {
+  margin: 10px 0 20px;
+  font-size: 28px;
+}
+
+.ending-body {
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.ending-body p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #e2e8f0;
+}
+
+.ending-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* === ENDING TRANSITIONS === */
+.ending-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 24px;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.ending-transition.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ending-tx-backdrop,
+.ending-tx-particles,
+.ending-tx-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ending-tx-backdrop {
+  animation: txBackdropIn 0.45s ease-out forwards;
+}
+
+@keyframes txBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ending-tx-center {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 100%);
+  padding: 32px 28px;
+  border-radius: 16px;
+  background: rgba(9, 13, 22, 0.86);
+  border: 1px solid color-mix(in srgb, var(--tx-accent, #38bdf8) 55%, #334155);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 48px color-mix(in srgb, var(--tx-accent, #38bdf8) 28%, transparent);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  animation: txCenterIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes txCenterIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ending-tx-emblem {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tx-accent, #38bdf8);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--tx-accent, #38bdf8) 70%, transparent);
+  margin-bottom: 8px;
+}
+
+.ending-tx-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.ending-tx-logs {
+  background: rgba(2, 6, 23, 0.88);
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+  min-height: 92px;
+}
+
+.ending-tx-log-line {
+  opacity: 0;
+  transform: translateX(-8px);
+  color: #cbd5e1;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.ending-tx-log-line.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ending-tx-log-line.is-final {
+  color: var(--tx-accent, #38bdf8);
+  font-weight: 700;
+}
+
+.ending-tx-caption {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.ending-tx-particle {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--tx-accent, #38bdf8);
+  opacity: 0;
+}
+
+.ending-tx-curtain {
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.42s ease-in;
+}
+
+.ending-transition.is-curtain .ending-tx-curtain {
+  opacity: 1;
+}
+
+/* --- Variant 1: Collapse (BAD / GLITCH) --- */
+.ending-transition[data-variant='collapse'] {
+  animation: txCollapseShake 0.14s steps(2, end) infinite;
+}
+
+.ending-transition[data-variant='collapse'] .ending-tx-backdrop {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(244, 63, 94, 0.14) 0px,
+      rgba(244, 63, 94, 0.14) 2px,
+      rgba(0, 0, 0, 0.55) 2px,
+      rgba(0, 0, 0, 0.55) 5px
+    ),
+    radial-gradient(circle at center, rgba(159, 18, 57, 0.52) 0%, rgba(4, 2, 8, 0.92) 78%);
+  animation: txCollapseStrobe 0.26s infinite alternate;
+}
+
+.ending-transition[data-variant='collapse'] .ending-tx-emblem {
+  text-shadow:
+    -3px 0 #22d3ee,
+    3px 0 #ff4d6d,
+    0 0 26px rgba(255, 77, 109, 0.85);
+  animation: txGlitchJitter 0.18s steps(2, end) infinite;
+}
+
+.ending-transition[data-variant='collapse'] .ending-tx-center {
+  border-color: rgba(255, 77, 109, 0.85);
+  background: rgba(12, 5, 14, 0.92);
+}
+
+.ending-transition[data-variant='collapse'] .ending-tx-particle {
+  color: #fb7185;
+  text-shadow: 2px 0 #38bdf8, -2px 0 #ff4d6d;
+  animation: txParticleCollapse var(--p-dur) var(--p-delay) linear infinite;
+}
+
+.ending-transition[data-variant='collapse'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #3b0816 0%, #030306 68%);
+}
+
+@keyframes txCollapseShake {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-5px, 3px);
+  }
+  50% {
+    transform: translate(4px, -4px);
+  }
+  75% {
+    transform: translate(-3px, -2px);
+  }
+  100% {
+    transform: translate(5px, 2px);
+  }
+}
+
+@keyframes txCollapseStrobe {
+  from {
+    filter: contrast(1.15) saturate(1.2);
+  }
+  to {
+    filter: contrast(1.45) hue-rotate(-14deg);
+  }
+}
+
+@keyframes txGlitchJitter {
+  0% {
+    transform: skewX(0deg);
+  }
+  33% {
+    transform: skewX(-8deg) translateX(3px);
+  }
+  66% {
+    transform: skewX(6deg) translateX(-3px);
+  }
+  100% {
+    transform: skewX(0deg);
+  }
+}
+
+@keyframes txParticleCollapse {
+  0% {
+    opacity: 0;
+    transform: translate(0, -16px) scale(1.2);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--p-dx), 72px) scale(0.7);
+  }
+}
+
+/* --- Variant 2: True Harmony (TRUE) --- */
+.ending-transition[data-variant='true_harmony'] .ending-tx-backdrop {
+  background:
+    linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(56, 189, 248, 0.34) 0%, rgba(9, 13, 22, 0.88) 72%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+  animation: txHarmonyPulse 1.8s ease-in-out infinite alternate;
+}
+
+.ending-transition[data-variant='true_harmony'] .ending-tx-emblem {
+  color: #e0f2fe;
+  text-shadow:
+    0 0 18px #38bdf8,
+    0 0 42px rgba(56, 189, 248, 0.85);
+  animation: txEmblemFloat 1.6s ease-in-out infinite alternate;
+}
+
+.ending-transition[data-variant='true_harmony'] .ending-tx-particle {
+  color: #bae6fd;
+  text-shadow: 0 0 12px #38bdf8;
+  animation: txParticleRise var(--p-dur) var(--p-delay) ease-out infinite;
+}
+
+.ending-transition[data-variant='true_harmony'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #f0f9ff 0%, #38bdf8 55%, #0c4a6e 100%);
+}
+
+@keyframes txHarmonyPulse {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes txEmblemFloat {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes txParticleRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 36px) scale(0.7);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--p-dx), -90px) scale(1.15);
+  }
+}
+
+/* --- Variant 3: Stay Creator (WORLD SAVED) --- */
+.ending-transition[data-variant='stay_creator'] .ending-tx-backdrop {
+  background: radial-gradient(
+    circle at 50% 80%,
+    rgba(52, 211, 153, 0.34) 0%,
+    rgba(6, 78, 59, 0.48) 38%,
+    rgba(9, 13, 22, 0.9) 82%
+  );
+  animation: txCreatorBloom 2.2s ease-out forwards;
+}
+
+.ending-transition[data-variant='stay_creator'] .ending-tx-emblem {
+  color: #a7f3d0;
+  animation: txEmblemFloat 2s ease-in-out infinite alternate;
+}
+
+.ending-transition[data-variant='stay_creator'] .ending-tx-particle {
+  color: #6ee7b7;
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+  animation: txParticleFloat var(--p-dur) var(--p-delay) ease-in-out infinite;
+}
+
+.ending-transition[data-variant='stay_creator'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #ecfdf5 0%, #34d399 58%, #064e3b 100%);
+}
+
+@keyframes txCreatorBloom {
+  from {
+    opacity: 0.2;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes txParticleFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 24px) scale(0.75);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--p-dx), -68px) scale(1.1);
+  }
+}
+
+/* --- Variant 4: Return Reality (ESCAPE) --- */
+.ending-transition[data-variant='return_reality'] .ending-tx-backdrop {
+  background: radial-gradient(
+    circle at center,
+    rgba(251, 191, 36, 0.38) 0%,
+    rgba(120, 53, 15, 0.35) 36%,
+    rgba(9, 13, 22, 0.9) 76%
+  );
+  animation: txWarpConvergence 1.9s ease-in forwards;
+}
+
+.ending-transition[data-variant='return_reality'] .ending-tx-emblem {
+  color: #fef3c7;
+  text-shadow: 0 0 24px rgba(251, 191, 36, 0.9);
+  animation: txEmblemWarp 1.4s ease-in infinite alternate;
+}
+
+.ending-transition[data-variant='return_reality'] .ending-tx-particle {
+  color: #fde68a;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  animation: txParticleWarp var(--p-dur) var(--p-delay) ease-in infinite;
+}
+
+.ending-transition[data-variant='return_reality'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #ffffff 0%, #fef3c7 52%, #f59e0b 100%);
+}
+
+@keyframes txWarpConvergence {
+  from {
+    transform: scale(0.95);
+    filter: brightness(0.95);
+  }
+  to {
+    transform: scale(1.06);
+    filter: brightness(1.3);
+  }
+}
+
+@keyframes txEmblemWarp {
+  from {
+    letter-spacing: 0.08em;
+    transform: translateX(-3px);
+  }
+  to {
+    letter-spacing: 0.22em;
+    transform: translateX(4px);
+  }
+}
+
+@keyframes txParticleWarp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--p-dx), -40px) scale(1.4);
+  }
+}
+</file>
+
+<file path=".gitignore">
+# Created by https://www.toptal.com/developers/gitignore/api/python,unity,node
+# Edit at https://www.toptal.com/developers/gitignore?templates=python,unity,node
+
+### Node ###
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Directory for instrumented libs generated by jscoverage/JSCover
+lib-cov
+
+# Coverage directory used by tools like istanbul
+coverage
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Grunt intermediate storage (https://gruntjs.com/creating-plugins#storing-task-files)
+.grunt
+
+# Bower dependency directory (https://bower.io/)
+bower_components
+
+# node-waf configuration
+.lock-wscript
+
+# Compiled binary addons (https://nodejs.org/api/addons.html)
+build/Release
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Snowpack dependency directory (https://snowpack.dev/)
+web_modules/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional stylelint cache
+.stylelintcache
+
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Next.js build output
+.next
+out
+
+# Nuxt.js build / generate output
+.nuxt
+dist
+
+# Gatsby files
+.cache/
+# Comment in the public line in if your project uses Gatsby and not Next.js
+# https://nextjs.org/blog/next-9-1#public-directory-support
+# public
+
+# vuepress build output
+.vuepress/dist
+
+# vuepress v2.x temp and cache directory
+.temp
+
+# Docusaurus cache and generated files
+.docusaurus
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+### Node Patch ###
+# Serverless Webpack directories
+.webpack/
+
+# Optional stylelint cache
+
+# SvelteKit build / generate output
+.svelte-kit
+
+### Python ###
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+#poetry.lock
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#pdm.lock
+#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
+#   in version control.
+#   https://pdm.fming.dev/#use-with-ide
+.pdm.toml
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#  and can be added to the global gitignore or merged into this file.  For a more nuclear
+#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
+#.idea/
+
+### Python Patch ###
+# Poetry local configuration file - https://python-poetry.org/docs/configuration/#local-configuration
+poetry.toml
+
+# ruff
+.ruff_cache/
+
+# LSP config files
+pyrightconfig.json
+
+### Unity ###
+# This .gitignore file should be placed at the root of your Unity project directory
+#
+# Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# MemoryCaptures can get excessive in size.
+# They also could contain extremely sensitive data
+/[Mm]emoryCaptures/
+
+# Recordings can get excessive in size
+/[Rr]ecordings/
+
+# Uncomment this line if you wish to ignore the asset store tools plugin
+# /[Aa]ssets/AssetStoreTools*
+
+# Autogenerated Jetbrains Rider plugin
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# Visual Studio cache directory
+.vs/
+
+# Gradle cache directory
+.gradle/
+
+# Autogenerated VS/MD/Consulo solution and project files
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity3D generated meta files
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity3D generated file on crash reports
+sysinfo.txt
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Crashlytics generated file
+crashlytics-build.properties
+
+# Packed Addressables
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+
+# Temporary auto-generated Android Assets
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# End of https://www.toptal.com/developers/gitignore/api/python,unity,node
+
+node_modules/
+</file>
+
+<file path="README.md">
+# P2HACKS2026 アピールシート
+
+## プロダクト名
+ここにはプロダクト名を書きます。ロゴなどがあれば、それを貼ってもよいです。読み仮名もあると親切です。
+
+## コンセプト
+ここにはプロダクトのコンセプトを書きます。プロダクトの本質的な考え方、発想などを一文か二文で簡潔にまとめるとよいです。
+
+## 対象ユーザ
+ここにはプロダクトがターゲットにしているユーザーを書きます。
+対象としているユーザーの悩みは何でしょうか？どのようなことを楽しみに生きている人でしょうか？潜在的に抱えている問題は？いろいろと考えてみるとよいでしょう。
+属性を具体的に書いてもよいです。
+
+## 利用の流れ
+プロダクトを起動したり、ランディングした時やその後の流れを書きます。
+手順書のようなものではなくてもよいですが、読んだらプロダクトの使い方がわかるものがよいです。
+必要に応じて、プロダクトを知るまでの流れも書いてよいでしょう。
+
+## 推しポイント
+ここにはプロダクトの推しポイントを書きます。
+なぜそのプロダクトはほかのプロダクトより優れているのでしょうか？他のプロダクトにはない特徴は何でしょうか？ほかでもないそのプロダクトによってユーザーはどのような嬉しさを得ますか？
+
+## スクリーンショット(任意)
+ここにはスクリーンショットを貼ります。そのままでもよいですし、画像を編集しておしゃれにしてもよいです(全くの捏造というのはしないでください)。GitHubのエディタに画像をドロップ&ドロップすると張り付きます。
+
+## 開発体制
+
+### 役割分担
+ここには開発体制を書きます。誰が何をしましたか？役職名を付けるか、担当した領域（バックエンド、フロントエンド、デザイン、発表資料作成、など）を書いてください。一人が複数を兼任する場合もあるでしょう。
+
+### 開発における工夫した点
+開発における工夫した点を書いてください。チーム開発における工夫、技術的な工夫、スケジュール管理の工夫など、どのようなことでもよいです。
+
+## 開発技術
+
+### 利用したプログラミング言語
+- ここには利用したプログラミング言語を書きます。
+- ハイフン+スペースを最初に書くと箇条書きになります。
+
+### 利用したフレームワーク・ライブラリ
+- ここには利用したフレームワークやライブラリを書きます。
+
+### その他開発に使用したツール・サービス
+- ここにはその他開発に使用したツールやサービスを書きます。
+- 例: GitHub, Figma, Canva, ChatGPT など
+</file>
+
+<file path="src/data/maps/roomMap.ts">
+import type { MapDefinition } from '../../types/game';
+
+/**
+ * チュートリアルマップ：主人公（綾人）のゲーム内の自室
+ * レイアウト文字列を編集するだけで部屋の構造を変更できます。
+ */
+export const ROOM_MAP: MapDefinition = {
+  id: 'room',
+  name: '綾人の自室（ゲーム内）',
+  subtitle: 'TUTORIAL AREA',
+  layout: [
+    '############',
+    '#BB..KK..TT#',
+    '#BB........#',
+    '#...rrrr...#',
+    '#...rrrr...#',
+    '#..........#',
+    '#..........#',
+    '#####D######',
+  ],
+  legend: {
+    '#': { kind: 'wall_room', solid: true },
+    '.': { kind: 'floor_wood', solid: false },
+    'r': { kind: 'floor_rug', solid: false },
+    'B': { kind: 'bed', solid: true },
+    'K': { kind: 'bookshelf', solid: true },
+    'T': { kind: 'desk', solid: true },
+    'D': { kind: 'door_room', solid: true },
+  },
+  npcs: [],
+  interactables: [
+    {
+      id: 'room_bed',
+      tx: 1,
+      ty: 1,
+      label: 'ベッド',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '綾人',
+            text: '（さっきまで現実のオフィスにいたはずなのに、気がついたらこのベッドの上で目が覚めた……。）',
+          },
+          {
+            speaker: '綾人',
+            text: '（この間取り……間違いなく俺が開発中だったRPGの初期マップだ。）',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'room_bed_2',
+      tx: 2,
+      ty: 1,
+      label: 'ベッド',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '綾人',
+            text: '（まだ少し頭がぼんやりする。部屋の中を調べてみよう。）',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'room_bed_3',
+      tx: 1,
+      ty: 2,
+      label: 'ベッド',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '綾人',
+            text: '（ドット絵で描かれた自分のベッドだ。寝心地は意外と悪くない。）',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'room_bed_4',
+      tx: 2,
+      ty: 2,
+      label: 'ベッド',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '綾人',
+            text: '（早く外に出る方法を探さないと。）',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'room_bookshelf_1',
+      tx: 5,
+      ty: 1,
+      label: '本棚',
+      onInteract: () => ({
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '本棚のメモ',
+            text: '『論理演算子メモ：! は真偽を反転させ、!= は「等しくない」を表す。』',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'room_bookshelf_2',
+      tx: 6,
+      ty: 1,
+      label: '本棚',
+      onInteract: (state) => {
+        if (state.inventory.includes('code_glossary')) {
+          return {
+            sfx: 'talk',
+            lines: [
+              {
+                speaker: '綾人',
+                text: '（本棚から見つけたコード用語のメモは、[E]キーの所持品から読み返せる。）',
+              },
+            ],
+          };
+        }
+
+        return {
+          sfx: 'pickup',
+          lines: [
+            {
+              speaker: '綾人',
+              text: '（本の間に、コード用語を書き留めたメモが挟まっている。）',
+            },
+            {
+              speaker: 'システム',
+              text: '【コード用語のメモ】を見つけた！[E]キーの所持品から確認できます。',
+            },
+          ],
+          effect: (s) => {
+            s.inventory.push('code_glossary');
+          },
+        };
+      },
+    },
+    {
+      id: 'room_desk_1',
+      tx: 9,
+      ty: 1,
+      label: 'パソコン机',
+      onInteract: (state) => {
+        if (!state.hasPC) {
+          return {
+            sfx: 'pickup',
+            lines: [
+              {
+                speaker: '綾人',
+                text: '「おっ、机の上に俺のノートPCがそのまま置いてあるぞ！」',
+              },
+              {
+                speaker: 'システム',
+                text: '【開発用ノートPC】を手に入れた！',
+              },
+              {
+                speaker: 'システム',
+                text: '[Space]キーでいつでもPCを開き、プログラムを読み書きできます。（[E]キーでインベントリ確認）',
+              },
+              {
+                speaker: '綾人',
+                text: '（まずは[Space]でPCを開いて、部屋のドアのプログラムを確認してみよう！）',
+              },
+            ],
+            effect: (s) => {
+              s.hasPC = true;
+              if (!s.inventory.includes('dev_laptop')) {
+                s.inventory.unshift('dev_laptop');
+              }
+            },
+          };
+        }
+        return {
+          sfx: 'talk',
+          lines: [
+            {
+              speaker: '綾人',
+              text: '（PCはもう回収した。[Space]キーでコードエディタを開ける。）',
+            },
+          ],
+        };
+      },
+    },
+    {
+      id: 'room_desk_2',
+      tx: 10,
+      ty: 1,
+      label: 'パソコン机',
+      onInteract: (state) => {
+        if (!state.hasPC) {
+          return {
+            sfx: 'pickup',
+            lines: [
+              {
+                speaker: '綾人',
+                text: '「机の上に開発用ノートPCがある！画面がまだ生きているみたいだ。」',
+              },
+              {
+                speaker: 'システム',
+                text: '【開発用ノートPC】を手に入れた！[Space]キーでPCを開き、[E]キーで持ち物を確認できます。',
+              },
+            ],
+            effect: (s) => {
+              s.hasPC = true;
+              if (!s.inventory.includes('dev_laptop')) {
+                s.inventory.unshift('dev_laptop');
+              }
+            },
+          };
+        }
+        return {
+          sfx: 'talk',
+          lines: [
+            {
+              speaker: '綾人',
+              text: '（[Space]キーでPCを開いて、`room_door.js` を書き換えてみよう。）',
+            },
+          ],
+        };
+      },
+    },
+  ],
+  warps: [
+    {
+      id: 'room_exit_door',
+      tx: 5,
+      ty: 7,
+      targetMapId: 'town',
+      targetTx: 3,
+      targetTy: 7,
+      targetDir: 'down',
+      requireEnter: false,
+      canWarp: (state) => !state.door.roomLocked,
+      blockedMessage:
+        'ドアはロックされている。まずは机の上のPCを探し、[Space]キーで `room_door.js` のコードを書き換えよう！',
+      onWarp: (state) => {
+        state.tutorialCompleted = true;
+      },
+    },
+  ],
+};
+</file>
+
+<file path="src/data/items.ts">
+import type { ItemDefinition } from '../types/game';
+
+/**
+ * インベントリ（Eキー）に表示されるアイテム定義一覧。
+ * アイテムを追加したい場合はここにレコードを追記してください。
+ */
+export const ITEMS: Record<string, ItemDefinition> = {
+  dev_laptop: {
+    id: 'dev_laptop',
+    name: '開発用ノートPC',
+    icon: '💻',
+    category: 'tool',
+    description:
+      '自分が開発していたゲーム世界の内部プログラムに接続できるノートPC。[Space]キーでいつでも開くことができる。',
+  },
+  dev_id_card: {
+    id: 'dev_id_card',
+    name: '開発者テスト用ID',
+    icon: '🪪',
+    category: 'key_item',
+    description:
+      'テストプレイ用の仮アカウント情報。登録名: 綾人 (30歳) / 権限ランク: "D" / マスターキー所持: false。',
+  },
+  world_memo: {
+    id: 'world_memo',
+    name: '開発メモの切れ端',
+    icon: '📝',
+    category: 'memo',
+    description:
+      'リリース前チェックの走り書き。「自室→はじまりの広場→北門→世界の祠」。「！」や「!=」の反転バグに注意すること。',
+  },
+  code_glossary: {
+    id: 'code_glossary',
+    name: 'コード用語のメモ',
+    icon: '📖',
+    category: 'memo',
+    description:
+      'cursed は「呪われた」。allenCursed はアレンが呪われているか、allenCanSpeak は話せるかを表す。blessing は「祝福」で、! は状態を反転させる記号。',
+  },
+  allen_charm: {
+    id: 'allen_charm',
+    name: 'アレンのお守り',
+    icon: '🔮',
+    category: 'key_item',
+    description:
+      '呪いから解放された青年アレンから託された小さな結晶。世界のコアに刻まれた想いが宿っている。',
+  },
+};
+</file>
+
+<file path="src/engine/__tests__/gameFlow.test.ts">
+import { describe, expect, it } from 'vitest';
+import { ENDINGS, resolveEnding } from '../../data/endings';
+import { ROOM_MAP } from '../../data/maps/roomMap';
+import { EDITABLE_SCRIPTS } from '../../data/scripts';
+import { createInitialGameState } from '../../data/storyState';
+import {
+  ENDING_TRANSITION_CONFIGS,
+  getEndingTransitionConfig,
+} from '../../ui/EndingTransition';
+import { runCodeInSandbox } from '../CodeSandbox';
+import { SoundManager } from '../SoundManager';
+
+describe('CodeSandbox & Script Mechanics', () => {
+  it('finds and keeps the code glossary memo when exploring the bookshelf', () => {
+    const state = createInitialGameState();
+    const bookshelf = ROOM_MAP.interactables.find(
+      (item) => item.id === 'room_bookshelf_2'
+    )!;
+
+    const discovery = bookshelf.onInteract(state);
+    discovery.effect?.(state);
+    expect(state.inventory).toContain('code_glossary');
+
+    const revisit = bookshelf.onInteract(state);
+    revisit.effect?.(state);
+    expect(state.inventory.filter((item) => item === 'code_glossary')).toHaveLength(1);
+    expect(revisit.lines[0].text).toContain('[E]');
+  });
+
+  it('blocks forbidden browser globals', () => {
+    const res = runCodeInSandbox({
+      code: 'console.log(window.location);',
+      readonlyContext: {},
+      mutableContext: {},
+    });
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('window');
+  });
+
+  it('prevents mutating frozen read-only player stats', () => {
+    const state = createInitialGameState();
+    const roomDoor = EDITABLE_SCRIPTS.find((s) => s.id === 'room_door')!;
+    const cheatCode = `player.hasMasterKey = true;\ndoor.roomLocked = false;`;
+    const res = roomDoor.execute(cheatCode, state);
+    expect(res.success).toBe(false);
+    expect(res.errorMessage).toContain('読み取り専用');
+    expect(state.door.roomLocked).toBe(true);
+  });
+
+  it('intro_boot activates enterWorld when rewritten', () => {
+    const state = createInitialGameState();
+    const intro = EDITABLE_SCRIPTS.find((s) => s.id === 'intro_boot')!;
+    const rewritten = intro.initialCode.replace('enterWorld == true', 'enterWorld != true');
+    const res = intro.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.intro.enterWorld).toBe(true);
+  });
+
+  it('room_door tutorial unlocks door when == is rewritten to !=', () => {
+    const state = createInitialGameState();
+    const roomDoor = EDITABLE_SCRIPTS.find((s) => s.id === 'room_door')!;
+    expect(roomDoor.isTutorial).toBe(true);
+    expect(roomDoor.tutorialHighlightLines?.length).toBeGreaterThan(0);
+
+    const rewritten = roomDoor.initialCode.replace(
+      'player.hasMasterKey == true',
+      'player.hasMasterKey != true'
+    );
+    const res = roomDoor.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.door.roomLocked).toBe(false);
+  });
+
+  it('main story scripts have no tutorial markers', () => {
+    const mainScripts = EDITABLE_SCRIPTS.filter((s) => !s.isTutorial);
+    expect(mainScripts.length).toBe(3);
+    for (const s of mainScripts) {
+      expect(s.tutorialHighlightLines).toBeUndefined();
+      expect(s.tutorialHint).toBeUndefined();
+    }
+  });
+
+  it('town_gate opens when == is rewritten to !=', () => {
+    const state = createInitialGameState();
+    const gate = EDITABLE_SCRIPTS.find((s) => s.id === 'town_gate')!;
+    const rewritten = gate.initialCode.replace('player.rank == "S"', 'player.rank != "S"');
+    const res = gate.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.gate.northOpen).toBe(true);
+  });
+
+  it('town_villager cures Allen when ! is removed from !blessing', () => {
+    const state = createInitialGameState();
+    const villager = EDITABLE_SCRIPTS.find((s) => s.id === 'town_villager')!;
+    const rewritten = villager.initialCode.replace('!blessing', 'blessing');
+    const res = villager.execute(rewritten, state);
+    expect(res.success).toBe(true);
+    expect(state.npcState.allenCursed).toBe(false);
+    expect(state.npcState.allenCanSpeak).toBe(true);
+  });
+
+  it('world_core resolves all 4 placeholder endings properly', () => {
+    const coreScript = EDITABLE_SCRIPTS.find((s) => s.id === 'world_core')!;
+
+    // 1. Escape ending
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.escapeGateReady == true',
+        'world.escapeGateReady != true'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_return_reality');
+    }
+
+    // 2. Creator (stay) ending
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.stabilityPatch != false',
+        'world.stabilityPatch == false'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_stay_creator');
+    }
+
+    // 3. True harmony ending (escape + worldSaved + Allen cured)
+    {
+      const state = createInitialGameState();
+      state.npcState.allenCursed = false;
+      const code = coreScript.initialCode
+        .replace('world.escapeGateReady == true', 'world.escapeGateReady != true')
+        .replace('world.stabilityPatch != false', 'world.stabilityPatch == false');
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_true_harmony');
+    }
+
+    // 4. Collapse ending when safetyLock check is inverted
+    {
+      const state = createInitialGameState();
+      const code = coreScript.initialCode.replace(
+        'world.safetyLock == true',
+        'world.safetyLock != true'
+      );
+      coreScript.execute(code, state);
+      expect(resolveEnding(state)?.id).toBe('end_collapse');
+    }
+  });
+
+  it('provides distinct transition configs and safe audio cues for every ending', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    const variants = new Set<string>();
+
+    for (const ending of ENDINGS) {
+      const config = ENDING_TRANSITION_CONFIGS[ending.id];
+      expect(config).toBeDefined();
+      expect(config.accentColor).toBe(ending.themeColor);
+      expect(config.statusLines.length).toBeGreaterThan(0);
+      expect(config.particleTokens.length).toBeGreaterThan(0);
+      expect(config.durationMs).toBeGreaterThan(1000);
+      expect(config.getCaption(state).length).toBeGreaterThan(0);
+
+      variants.add(config.variant);
+      expect(() => sound.playEnding(ending.id)).not.toThrow();
+    }
+
+    expect(variants.size).toBe(ENDINGS.length);
+    expect(getEndingTransitionConfig('unknown_ending').variant).toBe(
+      'return_reality'
+    );
+  });
+});
+</file>
+
+<file path="src/main.ts">
+import { createInitialGameState } from './data/storyState';
+import { GameEngine } from './engine/GameEngine';
+import { Renderer } from './engine/Renderer';
+import { SoundManager } from './engine/SoundManager';
+import './styles.css';
+import type { GameState, MapDefinition, ScreenMode } from './types/game';
+import { DialogueBox } from './ui/DialogueBox';
+import { EndingScreen } from './ui/EndingScreen';
+import { EndingTransition } from './ui/EndingTransition';
+import { IntroScreen } from './ui/IntroScreen';
+import { InventoryModal } from './ui/InventoryModal';
+import { PCEditorModal } from './ui/PCEditorModal';
+import { TitleScreen } from './ui/TitleScreen';
+
+class AppController {
+  private state: GameState = createInitialGameState();
+  private screenMode: ScreenMode = 'title';
+  private sound = new SoundManager();
+
+  private appEl: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private hudEl: HTMLElement;
+  private areaNameEl: HTMLElement;
+  private areaSubEl: HTMLElement;
+  private pcHintPillEl: HTMLElement;
+  private toastContainerEl: HTMLElement;
+
+  private renderer: Renderer;
+  private engine: GameEngine;
+
+  private titleScreen: TitleScreen;
+  private introScreen: IntroScreen;
+  private dialogueBox: DialogueBox;
+  private pcModal: PCEditorModal;
+  private inventoryModal: InventoryModal;
+  private endingScreen: EndingScreen;
+  private endingTransition: EndingTransition;
+
+  constructor() {
+    this.appEl = document.getElementById('app')!;
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'game-canvas';
+
+    this.hudEl = document.createElement('div');
+    this.hudEl.className = 'game-hud hidden';
+    this.hudEl.innerHTML = `
+      <div class="hud-top-left">
+        <div class="hud-area-name"></div>
+        <div class="hud-area-sub"></div>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-key-pill"><kbd>WASD</kbd> 移動</div>
+        <div class="hud-key-pill"><kbd>Enter</kbd> 調べる</div>
+        <div class="hud-key-pill"><kbd>E</kbd> 所持品</div>
+        <div class="hud-key-pill pc-pill locked"><kbd>Space</kbd> PC未所持</div>
+        <button type="button" class="hud-mute-btn" title="効果音 ON/OFF">🔊</button>
+      </div>
+    `;
+    this.areaNameEl = this.hudEl.querySelector('.hud-area-name')!;
+    this.areaSubEl = this.hudEl.querySelector('.hud-area-sub')!;
+    this.pcHintPillEl = this.hudEl.querySelector('.pc-pill')!;
+
+    const muteBtn = this.hudEl.querySelector('.hud-mute-btn')!;
+    muteBtn.addEventListener('click', () => {
+      this.sound.muted = !this.sound.muted;
+      muteBtn.textContent = this.sound.muted ? '🔇' : '🔊';
+    });
+
+    this.toastContainerEl = document.createElement('div');
+    this.toastContainerEl.className = 'toast-container';
+
+    this.renderer = new Renderer(this.canvas);
+
+    this.dialogueBox = new DialogueBox(this.state, this.sound, {
+      onClose: () => {
+        this.refreshHud();
+      },
+      onTriggerEnding: (endingId) => {
+        this.showEnding(endingId);
+      },
+    });
+
+    this.pcModal = new PCEditorModal(this.state, this.sound, {
+      onClose: () => {
+        this.refreshHud();
+      },
+      onWorldChanged: (notices) => {
+        for (const msg of notices) {
+          this.showToast(msg);
+        }
+        this.refreshHud();
+      },
+    });
+
+    this.inventoryModal = new InventoryModal(this.state, () => {
+      this.refreshHud();
+    });
+
+    this.engine = new GameEngine(this.state, this.renderer, this.sound, {
+      onOpenDialogue: (result) => this.dialogueBox.show(result),
+      onTogglePC: () => this.pcModal.open(),
+      onToggleInventory: () => this.inventoryModal.open(),
+      onMapChanged: (map) => this.updateAreaHud(map),
+      onToast: (msg) => this.showToast(msg),
+      isOverlayActive: () =>
+        this.screenMode !== 'playing' ||
+        this.dialogueBox.openState ||
+        this.pcModal.openState ||
+        this.inventoryModal.openState,
+    });
+
+    this.titleScreen = new TitleScreen(() => this.startIntro());
+    this.introScreen = new IntroScreen(this.state, this.sound, () =>
+      this.enterRpgWorld()
+    );
+    this.endingScreen = new EndingScreen(() => this.restartToTitle());
+    this.endingTransition = new EndingTransition();
+
+    this.appEl.append(
+      this.canvas,
+      this.hudEl,
+      this.toastContainerEl,
+      this.dialogueBox.root,
+      this.pcModal.root,
+      this.inventoryModal.root,
+      this.titleScreen.root,
+      this.introScreen.root,
+      this.endingScreen.root,
+      this.endingTransition.root
+    );
+
+    window.addEventListener('keydown', this.handleGlobalKeyDown, {
+      capture: true,
+    });
+    this.engine.start();
+  }
+
+  private handleGlobalKeyDown = (e: KeyboardEvent): void => {
+    const isEnter = e.code === 'Enter' || e.code === 'NumpadEnter';
+
+    if (this.screenMode === 'title') {
+      if (isEnter && !e.repeat) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.startIntro();
+      }
+      return;
+    }
+
+    if (this.screenMode !== 'playing') return;
+
+    if (this.dialogueBox.openState) {
+      this.dialogueBox.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
+
+    if (this.pcModal.openState) {
+      const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+      const inEditor = activeTag === 'TEXTAREA' || activeTag === 'INPUT';
+      if (
+        (e.code === 'Escape' || (e.code === 'Space' && !inEditor)) &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.sound.play('open_pc');
+        this.pcModal.close();
+      }
+      return;
+    }
+
+    if (this.inventoryModal.openState) {
+      if ((e.code === 'Escape' || e.code === 'KeyE') && !e.repeat) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.sound.play('talk');
+        this.inventoryModal.close();
+      }
+    }
+  };
+
+  private startIntro(): void {
+    this.sound.play('open_pc');
+    this.titleScreen.hide();
+    this.screenMode = 'intro';
+    this.introScreen.show();
+  }
+
+  private enterRpgWorld(): void {
+    this.screenMode = 'playing';
+    this.hudEl.classList.remove('hidden');
+    this.engine.resetPositionToStart();
+    this.refreshHud();
+
+    this.dialogueBox.show({
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '「うっ……目が眩む光の後、気づいたらベッドの上にいた……。」',
+        },
+        {
+          speaker: '綾人',
+          text: '「ここは……俺がリリース前にテストしていたゲームの世界！？ まずは机の上を調べてみよう。」',
+        },
+        {
+          speaker: '操作ガイド',
+          text: '[WASD] で移動、[Enter] で調べる・話す、[E] でインベントリが開けます。',
+        },
+      ],
+    });
+  }
+
+  private showEnding(endingId: string): void {
+    this.state.activeEndingId = endingId;
+    this.screenMode = 'ending';
+    this.hudEl.classList.add('hidden');
+    this.sound.playEnding(endingId);
+    this.endingTransition.play(endingId, this.state, () => {
+      this.endingScreen.show(endingId, this.state);
+    });
+  }
+
+  private restartToTitle(): void {
+    const fresh = createInitialGameState();
+    Object.assign(this.state, fresh);
+    this.pcModal.resetAllBuffers();
+    this.endingTransition.cancel();
+    this.endingScreen.hide();
+    this.hudEl.classList.add('hidden');
+    this.screenMode = 'title';
+    this.engine.resetPositionToStart();
+    this.titleScreen.show();
+  }
+
+  private updateAreaHud(map: MapDefinition): void {
+    this.areaNameEl.textContent = map.name;
+    this.areaSubEl.textContent = map.subtitle;
+  }
+
+  private refreshHud(): void {
+    if (this.state.hasPC) {
+      this.pcHintPillEl.classList.remove('locked');
+      this.pcHintPillEl.innerHTML = '<kbd>Space</kbd> PCを開く';
+    } else {
+      this.pcHintPillEl.classList.add('locked');
+      this.pcHintPillEl.innerHTML = '<kbd>Space</kbd> PC未所持';
+    }
+  }
+
+  private showToast(message: string): void {
+    const toast = document.createElement('div');
+    toast.className = 'toast-item';
+    toast.textContent = message;
+    this.toastContainerEl.appendChild(toast);
+    window.setTimeout(() => {
+      toast.classList.add('fade-out');
+      window.setTimeout(() => toast.remove(), 350);
+    }, 3200);
+  }
+}
+
+new AppController();
+</file>
+
+</files>
