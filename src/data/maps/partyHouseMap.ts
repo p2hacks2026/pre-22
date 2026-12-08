@@ -18,8 +18,8 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
     '#...rrrCTrrr...#',
     '#...rrrrrrrr...#',
     '#..............#',
-    '#......DD......#',
-    '################',
+    '#..............#',
+    '#######DD#######',
   ],
   legend: {
     '#': { kind: 'wall_room', solid: true },
@@ -40,9 +40,6 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
       dir: 'down',
       spriteId: 'party_girl',
       dialogueId: 'surprise_party_girl',
-      visibleWhen: (state) =>
-        state.currentMapId === 'party_house' ||
-        state.surpriseParty.phase !== 'not_started',
     },
     {
       id: 'npc_party_friend',
@@ -52,9 +49,6 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
       dir: 'right',
       spriteId: 'party_friend',
       dialogueId: 'surprise_party_house_friend',
-      visibleWhen: (state) =>
-        state.currentMapId === 'party_house' ||
-        state.surpriseParty.phase !== 'not_started',
     },
     {
       id: 'npc_party_guest',
@@ -64,9 +58,6 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
       dir: 'left',
       spriteId: 'party_guest',
       dialogueId: 'surprise_party_guest',
-      visibleWhen: (state) =>
-        state.currentMapId === 'party_house' ||
-        state.surpriseParty.phase !== 'not_started',
     },
   ],
   interactables: [
@@ -105,7 +96,7 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
     {
       id: 'party_house_to_town_left',
       tx: 7,
-      ty: 10,
+      ty: 11,
       targetMapId: 'town',
       targetTx: 14,
       targetTy: 11,
@@ -115,7 +106,7 @@ export const PARTY_HOUSE_MAP: MapDefinition = {
     {
       id: 'party_house_to_town_right',
       tx: 8,
-      ty: 10,
+      ty: 11,
       targetMapId: 'town',
       targetTx: 14,
       targetTy: 11,

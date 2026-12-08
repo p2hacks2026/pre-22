@@ -6,30 +6,6 @@ import { resolveEnding } from './endings';
  * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
  */
 export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
-  surprise_party_friend: (state) => {
-    if (!state.surpriseParty.started) {
-      return {
-        sfx: 'talk',
-        eventId: 'surprise_party_invitation',
-        lines: [
-          { speaker: '友人', text: 'あの、すみません！' },
-          {
-            speaker: '友人',
-            text: 'これから友達の誕生日を祝うサプライズパーティーがあるんです',
-          },
-          {
-            speaker: '友人',
-            text: '祝う人がたくさんいた方が良いと思うので、パーティーに参加してくれませんか？',
-          },
-          { speaker: '綾人', text: '良いですよ！' },
-          { speaker: '友人', text: 'ありがとうございます！場所はこっちです' },
-        ],
-      };
-    }
-
-    return surprisePartyResponse(state, 'friend');
-  },
-
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [

@@ -55,16 +55,6 @@ export const TOWN_MAP: MapDefinition = {
       spriteId: 'villager',
       dialogueId: 'villager_allen',
     },
-    {
-      id: 'npc_party_friend',
-      name: '友人',
-      tx: 11,
-      ty: 11,
-      dir: 'down',
-      spriteId: 'party_friend',
-      dialogueId: 'surprise_party_friend',
-      visibleWhen: (state) => !state.surpriseParty.started,
-    },
   ],
   interactables: [
     {
@@ -120,7 +110,7 @@ export const TOWN_MAP: MapDefinition = {
       ty: 10,
       targetMapId: 'party_house',
       targetTx: 7,
-      targetTy: 9,
+      targetTy: 10,
       targetDir: 'down',
       requireEnter: true,
     },

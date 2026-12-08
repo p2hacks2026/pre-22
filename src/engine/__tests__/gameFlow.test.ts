@@ -135,14 +135,14 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.surpriseParty.phase).toBe('party_started');
   });
 
-  it('moves the invitation scene into the registered party house map', () => {
+  it('starts the party scene in the house and places its exit in the outer wall', () => {
     const state = createInitialGameState();
-    const invitation = DIALOGUES.surprise_party_friend(state);
-    expect(invitation.eventId).toBe('surprise_party_invitation');
+    expect(state.surpriseParty.started).toBe(false);
     expect(state.surpriseParty.phase).toBe('not_started');
 
     const partyScene = DIALOGUES.surprise_party_start(state);
     partyScene.effect?.(state);
+    expect(state.surpriseParty.started).toBe(true);
     expect(state.surpriseParty.phase).toBe('party_started');
 
     const house = MAPS.party_house;
@@ -155,10 +155,21 @@ describe('CodeSandbox & Script Mechanics', () => {
       'party_friend',
       'party_guest',
     ]);
+    expect(MAPS.town.npcs.some((npc) => npc.id === 'npc_party_friend')).toBe(
+      false
+    );
+    expect(house.layout[house.layout.length - 1][7]).toBe('D');
+    expect(house.layout[house.layout.length - 1][8]).toBe('D');
     expect(house.warps.some((warp) => warp.targetMapId === 'town')).toBe(true);
+    expect(house.warps.every((warp) => warp.ty === house.layout.length - 1)).toBe(
+      true
+    );
     expect(
       MAPS.town.warps.some((warp) => warp.targetMapId === 'party_house')
     ).toBe(true);
+    expect(
+      MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')
+    ).toMatchObject({ targetTx: 7, targetTy: house.layout.length - 2 });
     expect(MAPS.town.legend.j.solid).toBe(true);
     expect(MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')?.requireEnter).toBe(
       true

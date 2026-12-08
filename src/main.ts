@@ -75,12 +75,9 @@ class AppController {
     this.renderer = new Renderer(this.canvas);
 
     this.dialogueBox = new DialogueBox(this.state, this.sound, {
-      onClose: (result) => {
+      onClose: () => {
         this.refreshHud();
-        if (result.eventId === 'surprise_party_invitation') {
-          this.engine.moveToMap('party_house', 7, 9, 'up');
-          this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
-        } else if (this.openPCAfterPartyMonologue) {
+        if (this.openPCAfterPartyMonologue) {
           this.openPCAfterPartyMonologue = false;
           this.pcModal.open();
         }
@@ -91,12 +88,15 @@ class AppController {
     });
 
     this.pcModal = new PCEditorModal(this.state, this.sound, {
-      onClose: () => {
+      onClose: (girlBecameSurprised) => {
         this.refreshHud();
-        if (this.state.surpriseParty.started) {
-          this.dialogueBox.show(
-            DIALOGUES.surprise_party_reaction(this.state)
-          );
+        if (
+          girlBecameSurprised &&
+          !this.state.surpriseParty.celebrationSeen
+        ) {
+          const reaction = DIALOGUES.surprise_party_reaction(this.state);
+          this.state.surpriseParty.celebrationSeen = true;
+          this.dialogueBox.show(reaction);
         }
       },
       onWorldChanged: (notices) => {
@@ -107,7 +107,7 @@ class AppController {
       },
     });
 
-    this.inventoryModal = new InventoryModal(this.state, () => {
+    this.inventoryModal = new InventoryModal(this.state, this.sound, () => {
       this.refreshHud();
     });
 
@@ -115,7 +115,12 @@ class AppController {
       onOpenDialogue: (result) => this.dialogueBox.show(result),
       onTogglePC: () => this.openPC(),
       onToggleInventory: () => this.inventoryModal.open(),
-      onMapChanged: (map) => this.updateAreaHud(map),
+      onMapChanged: (map) => {
+        this.updateAreaHud(map);
+        if (map.id === 'party_house' && !this.state.surpriseParty.started) {
+          this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
+        }
+      },
       onToast: (msg) => this.showToast(msg),
       isOverlayActive: () =>
         this.screenMode !== 'playing' ||
@@ -191,6 +196,9 @@ class AppController {
         e.stopImmediatePropagation();
         this.sound.play('talk');
         this.inventoryModal.close();
+      } else {
+        this.inventoryModal.handleKeyDown(e);
+        e.stopImmediatePropagation();
       }
     }
   };

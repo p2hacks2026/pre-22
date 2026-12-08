@@ -4,7 +4,7 @@ import type { EditableScriptDefinition, GameState } from '../types/game';
 import { CodeEditorWidget } from './CodeEditorWidget';
 
 export interface PCEditorCallbacks {
-  onClose: () => void;
+  onClose: (girlBecameSurprised: boolean) => void;
   onWorldChanged: (notices: string[]) => void;
 }
 
@@ -23,6 +23,7 @@ export class PCEditorModal {
   private codeBuffers = new Map<string, string>();
   private activeScriptId: string | null = null;
   private isOpen = false;
+  private girlSurprisedWhenOpened = false;
 
   constructor(
     private state: GameState,
@@ -130,6 +131,7 @@ export class PCEditorModal {
   }
 
   public open(): void {
+    this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
     this.isOpen = true;
     this.root.classList.remove('hidden');
     this.refreshScripts();
@@ -140,7 +142,9 @@ export class PCEditorModal {
     this.isOpen = false;
     this.editor.blur();
     this.root.classList.add('hidden');
-    this.callbacks.onClose();
+    this.callbacks.onClose(
+      !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised
+    );
   }
 
   private getUnlockedScripts(): EditableScriptDefinition[] {
