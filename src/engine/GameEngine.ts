@@ -61,6 +61,30 @@ export class GameEngine {
     return MAPS[this.state.currentMapId] ?? MAPS.room;
   }
 
+  public moveToMap(
+    mapId: string,
+    tx: number,
+    ty: number,
+    dir: Direction
+  ): void {
+    const map = MAPS[mapId];
+    if (!map) {
+      throw new Error(`Unknown map: ${mapId}`);
+    }
+
+    this.clearMovementKeys();
+    this.state.currentMapId = mapId;
+    this.playerPos = {
+      mapId,
+      x: tx * TILE_SIZE,
+      y: ty * TILE_SIZE,
+      dir,
+    };
+    this.warpCooldownMs = 350;
+    this.sound.play('unlock');
+    this.callbacks.onMapChanged(map);
+  }
+
   public start(): void {
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
@@ -299,17 +323,13 @@ export class GameEngine {
     if (warp.onWarp) {
       warp.onWarp(this.state);
     }
-    this.state.currentMapId = warp.targetMapId;
-    this.playerPos = {
-      mapId: warp.targetMapId,
-      x: warp.targetTx * TILE_SIZE,
-      y: warp.targetTy * TILE_SIZE,
-      dir: warp.targetDir,
-    };
-    this.warpCooldownMs = 350;
-    this.sound.play('unlock');
+    this.moveToMap(
+      warp.targetMapId,
+      warp.targetTx,
+      warp.targetTy,
+      warp.targetDir
+    );
     const newMap = this.getCurrentMap();
-    this.callbacks.onMapChanged(newMap);
     this.callbacks.onToast(`${newMap.name} に移動した`);
   }
 

@@ -1,4 +1,5 @@
 import { createInitialGameState } from './data/storyState';
+import { DIALOGUES } from './data/dialogues';
 import { GameEngine } from './engine/GameEngine';
 import { Renderer } from './engine/Renderer';
 import { SoundManager } from './engine/SoundManager';
@@ -35,6 +36,7 @@ class AppController {
   private inventoryModal: InventoryModal;
   private endingScreen: EndingScreen;
   private endingTransition: EndingTransition;
+  private openPCAfterPartyMonologue = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -73,8 +75,15 @@ class AppController {
     this.renderer = new Renderer(this.canvas);
 
     this.dialogueBox = new DialogueBox(this.state, this.sound, {
-      onClose: () => {
+      onClose: (result) => {
         this.refreshHud();
+        if (result.eventId === 'surprise_party_invitation') {
+          this.engine.moveToMap('party_house', 7, 9, 'up');
+          this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
+        } else if (this.openPCAfterPartyMonologue) {
+          this.openPCAfterPartyMonologue = false;
+          this.pcModal.open();
+        }
       },
       onTriggerEnding: (endingId) => {
         this.showEnding(endingId);
@@ -84,6 +93,11 @@ class AppController {
     this.pcModal = new PCEditorModal(this.state, this.sound, {
       onClose: () => {
         this.refreshHud();
+        if (this.state.surpriseParty.started) {
+          this.dialogueBox.show(
+            DIALOGUES.surprise_party_reaction(this.state)
+          );
+        }
       },
       onWorldChanged: (notices) => {
         for (const msg of notices) {
@@ -99,7 +113,7 @@ class AppController {
 
     this.engine = new GameEngine(this.state, this.renderer, this.sound, {
       onOpenDialogue: (result) => this.dialogueBox.show(result),
-      onTogglePC: () => this.pcModal.open(),
+      onTogglePC: () => this.openPC(),
       onToggleInventory: () => this.inventoryModal.open(),
       onMapChanged: (map) => this.updateAreaHud(map),
       onToast: (msg) => this.showToast(msg),
@@ -186,6 +200,18 @@ class AppController {
     this.titleScreen.hide();
     this.screenMode = 'intro';
     this.introScreen.show();
+  }
+
+  private openPC(): void {
+    if (
+      this.state.surpriseParty.phase === 'party_started' &&
+      !this.state.surpriseParty.pcOpenedForParty
+    ) {
+      this.openPCAfterPartyMonologue = true;
+      this.dialogueBox.show(DIALOGUES.surprise_party_pc(this.state));
+      return;
+    }
+    this.pcModal.open();
   }
 
   private enterRpgWorld(): void {

@@ -271,6 +271,81 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    id: 'surprise_party',
+    fileName: 'surprise_party.js',
+    title: 'サプライズパーティー反応判定',
+    description: 'サプライズパーティーで少女が驚くかどうかを判定するプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [8],
+    tutorialHint:
+      '==は『等しい』、 !=は『等しくない』という意味を表すよ！人が驚くのは、予想していたことと実際に起きたことがどんな関係にあるときだろう。',
+    unlockedWhen: (state) =>
+      state.hasPC && state.surpriseParty.phase !== 'not_started',
+    initialCode: [
+      '// 予想していた出来事',
+      'const expected = "いつも通りの日常";',
+      '',
+      '// 実際に起きた出来事',
+      'const actual = "サプライズパーティー";',
+      '',
+      '// 少女の反応',
+      'if (expected == actual) {',
+      '  surprise();',
+      '} else {',
+      '  stayCalm();',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let surprised = false;
+      let stayedCalm = false;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: () => {
+            surprised = true;
+          },
+          stayCalm: () => {
+            stayedCalm = true;
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const notices: string[] = [];
+      if (surprised) {
+        state.surpriseParty.girlSurprised = true;
+        state.surpriseParty.phase = 'fixed';
+        notices.push('少女がサプライズに驚いた！パーティーは大成功だ！');
+      } else if (stayedCalm) {
+        state.surpriseParty.girlSurprised = false;
+        if (state.surpriseParty.started) {
+          state.surpriseParty.phase = 'party_started';
+        }
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[PARTY] girlSurprised = ${state.surpriseParty.girlSurprised}`,
+        ],
+        worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
     id: 'world_core',
     fileName: 'world_core.js',
     title: '世界コア最終プロトコル',

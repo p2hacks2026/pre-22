@@ -350,6 +350,78 @@ export class Renderer {
         ctx.globalAlpha = 1;
         break;
       }
+      case 'table': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#4b2e1b';
+        ctx.fillRect(x + 8, y + 9, 32, 32);
+        ctx.fillStyle = '#b77945';
+        ctx.fillRect(x + 5, y + 5, 38, 28);
+        ctx.fillStyle = '#d6a36d';
+        ctx.fillRect(x + 8, y + 8, 32, 3);
+        break;
+      }
+      case 'potted_plant': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(x + 13, y + 29, 22, 12);
+        ctx.fillStyle = '#c2410c';
+        ctx.fillRect(x + 11, y + 27, 26, 4);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 18, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(x + 13, y + 15, 8, 8);
+        ctx.fillRect(x + 27, y + 9, 8, 8);
+        break;
+      }
+      case 'birthday_cake': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x + 8, y + 31, 32, 5);
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fillRect(x + 12, y + 17, 24, 15);
+        ctx.fillStyle = '#fff1f2';
+        ctx.fillRect(x + 10, y + 14, 28, 6);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + 16, y + 7, 3, 8);
+        ctx.fillRect(x + 23, y + 5, 3, 10);
+        ctx.fillRect(x + 30, y + 7, 3, 8);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(x + 16, y + 5, 3, 3);
+        ctx.fillRect(x + 23, y + 3, 3, 3);
+        ctx.fillRect(x + 30, y + 5, 3, 3);
+        break;
+      }
+      case 'house_front': {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(x, y + 4, TILE_SIZE, 9);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(x + 3, y + 13, TILE_SIZE - 6, 5);
+        ctx.fillStyle = '#d6b98c';
+        ctx.fillRect(x + 3, y + 20, TILE_SIZE - 6, 26);
+        ctx.strokeStyle = '#92400e';
+        ctx.strokeRect(x + 3, y + 20, TILE_SIZE - 6, 26);
+        break;
+      }
+      case 'house_door': {
+        ctx.fillStyle = TILE_COLORS.path_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(x + 3, y, TILE_SIZE - 6, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + 9, y + 6, TILE_SIZE - 18, TILE_SIZE - 6);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(x + 13, y + 10, TILE_SIZE - 26, TILE_SIZE - 10);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + 31, y + 27, 4, 4);
+        break;
+      }
       default: {
         ctx.fillStyle = '#111827';
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -378,6 +450,8 @@ export class Renderer {
     const cx = x + 12;
     const cy = y + 6 + bob;
 
+    const partyGirl = paletteId === 'party_girl';
+
     // 脚
     ctx.fillStyle = p.pants;
     const stepOffset = isMoving ? Math.sin(timeMs / 80) * 3 : 0;
@@ -389,6 +463,26 @@ export class Renderer {
     ctx.fillRect(cx + 2, cy + 16, 20, 14);
     ctx.fillStyle = p.accent;
     ctx.fillRect(cx + 10, cy + 17, 4, 11);
+
+    if (partyGirl) {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy + 24);
+      ctx.lineTo(cx + 22, cy + 24);
+      ctx.lineTo(cx + 25, cy + 33);
+      ctx.lineTo(cx - 1, cy + 33);
+      ctx.closePath();
+      ctx.fill();
+    } else if (paletteId === 'party_friend') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 5, cy + 16, 14, 4);
+      ctx.fillRect(cx + 16, cy + 18, 4, 8);
+    } else if (paletteId === 'party_guest') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 5, 11);
+      ctx.fillRect(cx + 16, cy + 17, 5, 11);
+      ctx.fillRect(cx + 10, cy + 17, 4, 4);
+    }
 
     // 頭部
     ctx.fillStyle = p.skin;
@@ -403,6 +497,22 @@ export class Renderer {
       ctx.fillRect(cx + 14, cy + 4, 7, 9);
     } else if (dir === 'right') {
       ctx.fillRect(cx + 3, cy + 4, 7, 9);
+    }
+
+    if (partyGirl) {
+      ctx.fillRect(cx + 1, cy + 5, 4, 18);
+      ctx.fillRect(cx + 19, cy + 5, 4, 18);
+      ctx.fillRect(cx + 1, cy + 18, 6, 5);
+      ctx.fillRect(cx + 17, cy + 18, 6, 5);
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 18, cy - 1, 5, 3);
+      ctx.fillRect(cx + 20, cy - 3, 3, 7);
+    } else if (paletteId === 'party_friend') {
+      ctx.fillRect(cx + 3, cy - 2, 8, 3);
+      ctx.fillRect(cx + 3, cy + 4, 4, 8);
+    } else if (paletteId === 'party_guest') {
+      ctx.fillRect(cx + 7, cy - 3, 10, 4);
+      ctx.fillRect(cx + 4, cy + 4, 4, 7);
     }
 
     // 目・眼鏡（上向き以外）
@@ -421,6 +531,22 @@ export class Renderer {
         ctx.fillRect(cx + 6, cy + 8, 3, 3);
       } else {
         ctx.fillRect(cx + 15, cy + 8, 3, 3);
+      }
+
+      if (paletteId === 'party_guest') {
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 1;
+        if (dir === 'down') {
+          ctx.strokeRect(cx + 6, cy + 7, 6, 5);
+          ctx.strokeRect(cx + 13, cy + 7, 6, 5);
+          ctx.beginPath();
+          ctx.moveTo(cx + 12, cy + 9);
+          ctx.lineTo(cx + 13, cy + 9);
+          ctx.stroke();
+        } else {
+          const eyeX = dir === 'left' ? cx + 5 : cx + 14;
+          ctx.strokeRect(eyeX, cy + 7, 6, 5);
+        }
       }
     }
   }

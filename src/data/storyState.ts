@@ -42,6 +42,13 @@ export function createInitialGameState(): GameState {
       allenCanSpeak: false,
       allenThanked: false,
     },
+    surpriseParty: {
+      phase: 'not_started',
+      started: false,
+      girlSurprised: false,
+      celebrationSeen: false,
+      pcOpenedForParty: false,
+    },
 
     core: {
       safetyLock: true,

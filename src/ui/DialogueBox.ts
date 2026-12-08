@@ -8,7 +8,7 @@ import type {
 import { PORTRAITS, SPEAKER_DEFAULT_PORTRAITS } from '../data/portraits';
 
 export interface DialogueCallbacks {
-  onClose: () => void;
+  onClose: (result: InteractionResult) => void;
   onTriggerEnding: (endingId: string) => void;
 }
 
@@ -176,7 +176,7 @@ export class DialogueBox {
     this.isOpen = false;
     this.activeResult = null;
     this.root.classList.add('hidden');
-    this.callbacks.onClose();
+    this.callbacks.onClose(result);
 
     if (endingId) {
       this.callbacks.onTriggerEnding(endingId);

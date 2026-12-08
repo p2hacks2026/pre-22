@@ -64,6 +64,13 @@ export interface GameState {
     allenCanSpeak: boolean;
     allenThanked: boolean;
   };
+  surpriseParty: {
+    phase: 'not_started' | 'party_started' | 'fixed' | 'completed';
+    started: boolean;
+    girlSurprised: boolean;
+    celebrationSeen: boolean;
+    pcOpenedForParty: boolean;
+  };
   core: {
     safetyLock: boolean;
     returnToReality: boolean;
@@ -108,7 +115,12 @@ export type TileKind =
   | 'shrine_floor'
   | 'shrine_pillar'
   | 'core_pedestal'
-  | 'signpost';
+  | 'signpost'
+  | 'table'
+  | 'potted_plant'
+  | 'birthday_cake'
+  | 'house_front'
+  | 'house_door';
 
 export interface TileLegendEntry {
   kind: TileKind;
@@ -198,6 +210,8 @@ export interface DialogueChoice {
 
 export interface InteractionResult {
   lines: DialogueLine[];
+  /** 会話終了時にアプリ側でシーン遷移などを行う場合の識別子 */
+  eventId?: string;
   /** 会話の後に状態を更新するコールバック */
   effect?: (state: GameState) => void;
   /** 選択肢を表示する場合 */

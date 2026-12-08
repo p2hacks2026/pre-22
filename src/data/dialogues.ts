@@ -6,6 +6,88 @@ import { resolveEnding } from './endings';
  * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
  */
 export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
+  surprise_party_friend: (state) => {
+    if (!state.surpriseParty.started) {
+      return {
+        sfx: 'talk',
+        eventId: 'surprise_party_invitation',
+        lines: [
+          { speaker: '友人', text: 'あの、すみません！' },
+          {
+            speaker: '友人',
+            text: 'これから友達の誕生日を祝うサプライズパーティーがあるんです',
+          },
+          {
+            speaker: '友人',
+            text: '祝う人がたくさんいた方が良いと思うので、パーティーに参加してくれませんか？',
+          },
+          { speaker: '綾人', text: '良いですよ！' },
+          { speaker: '友人', text: 'ありがとうございます！場所はこっちです' },
+        ],
+      };
+    }
+
+    return surprisePartyResponse(state, 'friend');
+  },
+
+  surprise_party_start: () => ({
+    sfx: 'talk',
+    lines: [
+      { speaker: '少女', text: '急に目隠しなんてしてどうしたの？' },
+      { speaker: '友人', text: '目隠し取っていいよ！' },
+      { speaker: '一同', text: 'お誕生日おめでとう！！' },
+      { speaker: '少女', text: 'わー、ありがとうございます。' },
+      { speaker: '友人', text: 'えっと…びっくりした？' },
+      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      { speaker: '綾人', text: 'それをびっくりしたって言うんじゃ…？' },
+      {
+        speaker: '綾人',
+        text: '（本来驚くべき人が全く驚いていない。おかしいな）',
+      },
+      {
+        speaker: '綾人',
+        text: '（そうだ、開発用PCを開いてコードの確認をしよう）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.started = true;
+      state.surpriseParty.phase = 'party_started';
+    },
+  }),
+
+  surprise_party_house_friend: (state) =>
+    surprisePartyResponse(state, 'friend'),
+
+  surprise_party_girl: (state) =>
+    surprisePartyResponse(state, 'girl'),
+
+  surprise_party_guest: (state) =>
+    surprisePartyResponse(state, 'guest'),
+
+  surprise_party_reaction: (state) =>
+    surprisePartyResponse(state, 'girl'),
+
+  surprise_party_pc: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '（なるほど、今のコードは予想していた出来事と実際に起きたことを比較して、少女の反応を決めているみたいだ）',
+      },
+      {
+        speaker: '綾人',
+        text: '（今のコードでは、2つの出来事が等しい時に驚くようになっている）',
+      },
+      {
+        speaker: '綾人',
+        text: '（でも、驚くのは予想と違うことが起きたときだよな？）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.pcOpenedForParty = true;
+    },
+  }),
+
   gatekeeper: (state) => {
     if (state.gate.northOpen) {
       return {
@@ -65,6 +147,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             }
           },
         };
+
       }
 
       return {
@@ -216,3 +299,83 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     };
   },
 };
+
+type PartySpeaker = 'girl' | 'friend' | 'guest';
+
+function surprisePartyResponse(
+  state: GameState,
+  speaker: PartySpeaker
+): InteractionResult {
+  const { started, girlSurprised, celebrationSeen } = state.surpriseParty;
+
+  if (started && girlSurprised && !celebrationSeen) {
+    return surprisePartyCelebrationDialogue();
+  }
+
+  if (started && girlSurprised) {
+    const happyLines = {
+      girl: [
+        {
+          speaker: '少女',
+          text: 'えへへ、みんなに祝ってもらえて本当にうれしい！',
+        },
+      ],
+      friend: [
+        {
+          speaker: '友人',
+          text: '少女もとても喜んでいました！サプライズ大成功ですね！',
+        },
+      ],
+      guest: [
+        {
+          speaker: '友人B',
+          text: '少女が喜んでくれてよかった！サプライズ大成功だね！',
+        },
+      ],
+    } satisfies Record<PartySpeaker, InteractionResult['lines']>;
+    return { sfx: 'talk', lines: happyLines[speaker] };
+  }
+
+  const calmLines = {
+    girl: [
+      {
+        speaker: '少女',
+        text: 'ありがとうございます。でも、全く予想していなかったけど驚かなかったな。',
+      },
+    ],
+    friend: [
+      { speaker: '友人', text: 'えっと…びっくりした？' },
+      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      { speaker: '綾人', text: '（やっぱり驚いていないな……。）' },
+    ],
+    guest: [
+      {
+        speaker: '友人B',
+        text: '予想していなかったみたいだけど、少女は驚いていないようだね。',
+      },
+    ],
+  } satisfies Record<PartySpeaker, InteractionResult['lines']>;
+  return { sfx: 'talk', lines: calmLines[speaker] };
+}
+
+function surprisePartyCelebrationDialogue(): InteractionResult {
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '少女', text: 'ええっ！！私のために準備してくれたの！？ありがとう！！' },
+      { speaker: '友人', text: 'そうだよ！サプライズ大成功だね！' },
+      { speaker: '友人', text: 'お兄さん！パーティーに参加してくれてありがとうございました！' },
+      { speaker: '綾人', text: '（よし、これで正常に動作するようになったな）' },
+      { speaker: '綾人', text: '（先輩は特に問題ないって言ってたけど…）' },
+      { speaker: '綾人', text: '（他のイベントも確認しておいた方がよさそうだな）' },
+      {
+        speaker: '綾人',
+        text: '（もう少し街を歩いて、他の住民にも話しかけてみよう）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.celebrationSeen = true;
+      state.surpriseParty.phase = 'completed';
+    },
+  };
+}

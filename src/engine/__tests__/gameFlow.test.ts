@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENDINGS, resolveEnding } from '../../data/endings';
+import { DIALOGUES } from '../../data/dialogues';
+import { MAPS } from '../../data/maps';
 import { ROOM_MAP } from '../../data/maps/roomMap';
 import { EDITABLE_SCRIPTS } from '../../data/scripts';
 import { createInitialGameState } from '../../data/storyState';
@@ -97,6 +99,91 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(res.success).toBe(true);
     expect(state.npcState.allenCursed).toBe(false);
     expect(state.npcState.allenCanSpeak).toBe(true);
+  });
+
+  it('surprise_party makes the girl surprised when == is rewritten to !=', () => {
+    const state = createInitialGameState();
+    state.hasPC = true;
+    state.surpriseParty.phase = 'party_started';
+    state.surpriseParty.started = true;
+    const party = EDITABLE_SCRIPTS.find((s) => s.id === 'surprise_party')!;
+
+    expect(party.isTutorial).toBe(true);
+    expect(party.unlockedWhen(state)).toBe(true);
+
+    state.surpriseParty.girlSurprised = true;
+    const unchanged = party.execute(party.initialCode, state);
+    expect(unchanged.success).toBe(true);
+    expect(state.surpriseParty.girlSurprised).toBe(false);
+    expect(state.surpriseParty.phase).toBe('party_started');
+
+    const rewritten = party.initialCode.replace(
+      'expected == actual',
+      'expected != actual'
+    );
+    const result = party.execute(rewritten, state);
+    expect(result.success).toBe(true);
+    expect(state.surpriseParty.girlSurprised).toBe(true);
+    expect(state.surpriseParty.phase).toBe('fixed');
+    expect(result.worldChangeNotices).toContain(
+      '少女がサプライズに驚いた！パーティーは大成功だ！'
+    );
+
+    const restored = party.execute(party.initialCode, state);
+    expect(restored.success).toBe(true);
+    expect(state.surpriseParty.girlSurprised).toBe(false);
+    expect(state.surpriseParty.phase).toBe('party_started');
+  });
+
+  it('moves the invitation scene into the registered party house map', () => {
+    const state = createInitialGameState();
+    const invitation = DIALOGUES.surprise_party_friend(state);
+    expect(invitation.eventId).toBe('surprise_party_invitation');
+    expect(state.surpriseParty.phase).toBe('not_started');
+
+    const partyScene = DIALOGUES.surprise_party_start(state);
+    partyScene.effect?.(state);
+    expect(state.surpriseParty.phase).toBe('party_started');
+
+    const house = MAPS.party_house;
+    expect(house.name).toBe('少女の家');
+    expect(house.layout.every((row) => row.length === house.layout[0].length)).toBe(
+      true
+    );
+    expect(house.npcs.map((npc) => npc.spriteId)).toEqual([
+      'party_girl',
+      'party_friend',
+      'party_guest',
+    ]);
+    expect(house.warps.some((warp) => warp.targetMapId === 'town')).toBe(true);
+    expect(
+      MAPS.town.warps.some((warp) => warp.targetMapId === 'party_house')
+    ).toBe(true);
+    expect(MAPS.town.legend.j.solid).toBe(true);
+    expect(MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')?.requireEnter).toBe(
+      true
+    );
+    expect(house.legend.D.solid).toBe(true);
+    expect(house.warps.every((warp) => warp.requireEnter)).toBe(true);
+  });
+
+  it('keeps surprise-party dialogue reversible and remembers the first celebration', () => {
+    const state = createInitialGameState();
+    const start = DIALOGUES.surprise_party_start(state);
+    start.effect?.(state);
+    state.surpriseParty.girlSurprised = true;
+
+    const celebration = DIALOGUES.surprise_party_reaction(state);
+    expect(celebration.lines[0].text).toContain('ええっ！！');
+    celebration.effect?.(state);
+    expect(state.surpriseParty.celebrationSeen).toBe(true);
+
+    const repeat = DIALOGUES.surprise_party_girl(state);
+    expect(repeat.lines[0].text).toContain('うれしい');
+
+    state.surpriseParty.girlSurprised = false;
+    const reverted = DIALOGUES.surprise_party_girl(state);
+    expect(reverted.lines[0].text).toContain('驚かなかった');
   });
 
   it('world_core resolves all 4 placeholder endings properly', () => {

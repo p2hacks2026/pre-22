@@ -33,6 +33,27 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     pants: '#3f3f46',
     accent: '#a7f3d0',
   },
+  party_girl: {
+    skin: '#f8d3b5',
+    hair: '#d94682',
+    shirt: '#fff1f2',
+    pants: '#7c3aed',
+    accent: '#f9a8d4',
+  },
+  party_friend: {
+    skin: '#f1c7a5',
+    hair: '#1e3a5f',
+    shirt: '#38bdf8',
+    pants: '#1e40af',
+    accent: '#fb923c',
+  },
+  party_guest: {
+    skin: '#e8b88f',
+    hair: '#4b2e1f',
+    shirt: '#f97316',
+    pants: '#44403c',
+    accent: '#a3e635',
+  },
 };
 
 export const TILE_COLORS = {

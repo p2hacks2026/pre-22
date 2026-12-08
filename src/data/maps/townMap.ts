@@ -18,8 +18,8 @@ export const TOWN_MAP: MapDefinition = {
     'T.#D##..ppppppp..T',
     'T..p....pp....p..T',
     'T..ppppppp....p..T',
-    'T.......pp..ffp..T',
-    'T..ff...pp..ff...T',
+    'T.......pp..fhhh.T',
+    'T..ff...pp..fhjh.T',
     'T.......pp.......T',
     'T..ff........ff..T',
     'TTTTTTTTTTTTTTTTTT',
@@ -33,6 +33,8 @@ export const TOWN_MAP: MapDefinition = {
     'f': { kind: 'flower', solid: false },
     'D': { kind: 'door_room', solid: true },
     'G': { kind: 'gate_north', solid: true },
+    h: { kind: 'house_front', solid: true },
+    j: { kind: 'house_door', solid: true },
   },
   npcs: [
     {
@@ -52,6 +54,16 @@ export const TOWN_MAP: MapDefinition = {
       dir: 'left',
       spriteId: 'villager',
       dialogueId: 'villager_allen',
+    },
+    {
+      id: 'npc_party_friend',
+      name: '友人',
+      tx: 11,
+      ty: 11,
+      dir: 'down',
+      spriteId: 'party_friend',
+      dialogueId: 'surprise_party_friend',
+      visibleWhen: (state) => !state.surpriseParty.started,
     },
   ],
   interactables: [
@@ -101,6 +113,16 @@ export const TOWN_MAP: MapDefinition = {
       targetDir: 'up',
       requireEnter: true,
       canWarp: () => true,
+    },
+    {
+      id: 'town_to_party_house',
+      tx: 14,
+      ty: 10,
+      targetMapId: 'party_house',
+      targetTx: 7,
+      targetTy: 9,
+      targetDir: 'down',
+      requireEnter: true,
     },
     {
       id: 'town_north_gate_left',
