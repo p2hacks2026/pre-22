@@ -10,19 +10,19 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   {
     id: 'intro_boot',
     fileName: 'boot_sequence.js',
-    title: 'リリース前 最終動作確認',
-    description: '現実世界の作業用IDEで開かれている起動スクリプト。',
+    title: 'デバッグモード起動',
+    description: '開発中ゲームの動作確認を行うための起動スクリプト。',
     isTutorial: true,
     tutorialHighlightLines: [6, 8],
     tutorialHint:
       'チュートリアル目印：6行目の false を true（または !false）にするか、8行目の「==」を「!=」に書き換えて実行しよう！',
     unlockedWhen: () => false, // イントロ専用画面で直接使用
     initialCode: [
-      '// [PRE-RELEASE CHECK] boot_sequence.js',
-      '// リリース前 最終動作確認スクリプト',
+      '// [DEBUG MODE] boot_sequence.js',
+      '// 開発中ゲームの動作確認用起動スクリプト',
       'const developer = { name: "綾人", age: 30 };',
       '',
-      '// ★ 目印: 世界に入る条件を成立させて実行しよう',
+      '// ★ 目印: デバッグモードでゲーム世界に入る条件を成立させて実行しよう',
       'const enterWorld = false;',
       '',
       'if (enterWorld == true) {',

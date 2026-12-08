@@ -4,9 +4,8 @@ import type { GameState } from '../types/game';
 import { CodeEditorWidget } from './CodeEditorWidget';
 
 /**
- * オープニング（現実世界でのリリース前最終チェック）画面。
- * 30歳のプログラマーである主人公が「世界に入る」コードを書き換えて実行すると、
- * ゲーム世界へ吸い込まれます。
+ * オープニング（開発中ゲームのデバッグ依頼）画面。
+ * 主人公が起動スクリプトを実行して、デバッグモードでゲーム世界へ入ります。
  */
 export class IntroScreen {
   public readonly root: HTMLElement;
@@ -29,11 +28,11 @@ export class IntroScreen {
     const storyHeader = document.createElement('div');
     storyHeader.className = 'intro-story-header';
     storyHeader.innerHTML = `
-      <div class="intro-badge">PROLOGUE // 現実世界・AM 02:40</div>
-      <h2>リリース前 最終動作確認</h2>
+      <div class="intro-badge">SCENE 00：デバッグの依頼</div>
+      <h2>SCENE 00：デバッグの依頼</h2>
       <p>
-        30歳のプログラマー・綾人は、個人制作RPGのリリース直前チェックを行っていた。<br />
-        動作確認のため、下の起動スクリプトを書き換えて実行してみよう。
+        先輩プログラマー「ちょっとゲーム内の動作確認をお願いしてもいい？」<br />
+        先輩「昨日コードを整理したんだけど、念のため確認しておいてほしいんだ。」ゲームを起動し、下のスクリプトを実行しよう。
       </p>
     `;
 
@@ -61,8 +60,8 @@ export class IntroScreen {
     this.warpOverlay.className = 'warp-overlay hidden';
     this.warpOverlay.innerHTML = `
       <div class="warp-message">
-        <div class="warp-glitch">FATAL EXCEPTION: REALITY_BOUNDARY_INVERTED</div>
-        <p>モニターの強烈な光が、綾人の意識をゲームの世界へと引きずり込む……！</p>
+        <div class="warp-glitch">DEBUG MODE: WORLD LOGIN</div>
+        <p>デバッグモードを起動し、ゲーム世界へログインしています……。</p>
       </div>
     `;
 
