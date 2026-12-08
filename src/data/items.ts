@@ -29,6 +29,14 @@ export const ITEMS: Record<string, ItemDefinition> = {
     description:
       'リリース前チェックの走り書き。「自室→はじまりの広場→北門→世界の祠」。「！」や「!=」の反転バグに注意すること。',
   },
+  code_glossary: {
+    id: 'code_glossary',
+    name: 'コード用語のメモ',
+    icon: '📖',
+    category: 'memo',
+    description:
+      'cursed は「呪われた」。allenCursed はアレンが呪われているか、allenCanSpeak は話せるかを表す。blessing は「祝福」で、! は状態を反転させる記号。',
+  },
   allen_charm: {
     id: 'allen_charm',
     name: 'アレンのお守り',

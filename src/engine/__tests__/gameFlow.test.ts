@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENDINGS, resolveEnding } from '../../data/endings';
+import { ROOM_MAP } from '../../data/maps/roomMap';
 import { EDITABLE_SCRIPTS } from '../../data/scripts';
 import { createInitialGameState } from '../../data/storyState';
 import {
@@ -10,6 +11,22 @@ import { runCodeInSandbox } from '../CodeSandbox';
 import { SoundManager } from '../SoundManager';
 
 describe('CodeSandbox & Script Mechanics', () => {
+  it('finds and keeps the code glossary memo when exploring the bookshelf', () => {
+    const state = createInitialGameState();
+    const bookshelf = ROOM_MAP.interactables.find(
+      (item) => item.id === 'room_bookshelf_2'
+    )!;
+
+    const discovery = bookshelf.onInteract(state);
+    discovery.effect?.(state);
+    expect(state.inventory).toContain('code_glossary');
+
+    const revisit = bookshelf.onInteract(state);
+    revisit.effect?.(state);
+    expect(state.inventory.filter((item) => item === 'code_glossary')).toHaveLength(1);
+    expect(revisit.lines[0].text).toContain('[E]');
+  });
+
   it('blocks forbidden browser globals', () => {
     const res = runCodeInSandbox({
       code: 'console.log(window.location);',

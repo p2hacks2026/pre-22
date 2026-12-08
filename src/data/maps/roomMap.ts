@@ -113,15 +113,36 @@ export const ROOM_MAP: MapDefinition = {
       tx: 6,
       ty: 1,
       label: '本棚',
-      onInteract: () => ({
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '綾人',
-            text: '（ゲームデザイン資料とプログラミングの参考書がぎっしり並んでいる。）',
+      onInteract: (state) => {
+        if (state.inventory.includes('code_glossary')) {
+          return {
+            sfx: 'talk',
+            lines: [
+              {
+                speaker: '綾人',
+                text: '（本棚から見つけたコード用語のメモは、[E]キーの所持品から読み返せる。）',
+              },
+            ],
+          };
+        }
+
+        return {
+          sfx: 'pickup',
+          lines: [
+            {
+              speaker: '綾人',
+              text: '（本の間に、コード用語を書き留めたメモが挟まっている。）',
+            },
+            {
+              speaker: 'システム',
+              text: '【コード用語のメモ】を見つけた！[E]キーの所持品から確認できます。',
+            },
+          ],
+          effect: (s) => {
+            s.inventory.push('code_glossary');
           },
-        ],
-      }),
+        };
+      },
     },
     {
       id: 'room_desk_1',

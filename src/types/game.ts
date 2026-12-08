@@ -186,6 +186,9 @@ export interface MapDefinition {
 export interface DialogueLine {
   speaker?: string;
   text: string;
+  portraitId?: string;
+  portraitPos?: 'left' | 'center' | 'right';
+  clearPortraits?: boolean;
 }
 
 export interface DialogueChoice {
