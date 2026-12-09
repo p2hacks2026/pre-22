@@ -51,7 +51,7 @@ export class DialogueBox {
     const portraitStage = document.createElement('div');
     portraitStage.className = 'portrait-stage';
     const portraitSlots = {} as Record<PortraitPosition, PortraitSlot>;
-    (['left', 'center', 'right'] as const).forEach((position) => {
+    (['left', 'right'] as const).forEach((position) => {
       const image = document.createElement('img');
       image.className = `portrait-slot portrait-slot-${position}`;
       image.alt = '';
@@ -222,69 +222,41 @@ export class DialogueBox {
     const portraitId =
       line.portraitId ??
       (line.speaker ? SPEAKER_DEFAULT_PORTRAITS[line.speaker] : undefined);
-    let activePosition: PortraitPosition | undefined;
-
-    if (portraitId) {
-      const existingPosition = (['left', 'center', 'right'] as const).find(
-        (position) => {
-          const slot = this.portraitSlots[position];
-          return (
-            (line.speaker !== undefined && slot.speaker === line.speaker) ||
-            slot.portraitId === portraitId
-          );
-        }
-      );
-      const position =
-        line.portraitPos ??
-        existingPosition ??
-        this.getNextPortraitPosition();
-
-      if (line.portraitPos) {
-        (['left', 'center', 'right'] as const).forEach((slotPosition) => {
-          if (
-            slotPosition !== position &&
-            line.speaker !== undefined &&
-            this.portraitSlots[slotPosition].speaker === line.speaker
-          ) {
-            this.clearPortraitSlot(slotPosition);
-          }
-        });
-      }
-
-      const slot = this.portraitSlots[position];
-      this.clearPortraitSlot(position);
-      const url = PORTRAITS[portraitId];
-      if (url) {
-        slot.speaker = line.speaker;
-        slot.portraitId = portraitId;
-        void this.loadPortrait(position, portraitId, url, slot.loadToken);
-        activePosition = position;
-      }
+    if (!portraitId) {
+      this.clearPortraits();
+      return;
     }
 
-    this.activePortraitPosition = activePosition;
-    (['left', 'center', 'right'] as const).forEach((position) => {
-      const { image, portraitId: slotPortraitId } = this.portraitSlots[position];
-      image.classList.toggle(
-        'is-speaking',
-        position === activePosition && slotPortraitId !== undefined
-      );
-      image.classList.toggle(
-        'is-previous',
-        position !== activePosition && slotPortraitId !== undefined
+    const existingPosition = (['left', 'right'] as const).find((position) => {
+      const slot = this.portraitSlots[position];
+      return (
+        (line.speaker !== undefined && slot.speaker === line.speaker) ||
+        slot.portraitId === portraitId
       );
     });
+    const position =
+      line.portraitPos ?? existingPosition ?? this.getNextPortraitPosition();
+    const url = PORTRAITS[portraitId];
+
+    (['left', 'right'] as const).forEach((slotPosition) => {
+      if (slotPosition !== position) {
+        this.clearPortraitSlot(slotPosition);
+      }
+    });
+
+    const slot = this.portraitSlots[position];
+    this.clearPortraitSlot(position);
+    this.activePortraitPosition = url ? position : undefined;
+    if (url) {
+      slot.speaker = line.speaker;
+      slot.portraitId = portraitId;
+      slot.image.classList.add('is-speaking');
+      void this.loadPortrait(position, portraitId, url, slot.loadToken);
+    }
   }
 
   private getNextPortraitPosition(): PortraitPosition {
-    const positions = ['center', 'right', 'left'] as const;
-    return (
-      positions.find(
-        (position) => this.portraitSlots[position].portraitId === undefined
-      ) ??
-      positions.find((position) => position !== this.activePortraitPosition) ??
-      'center'
-    );
+    return this.activePortraitPosition === 'left' ? 'right' : 'left';
   }
 
   private clearPortraitSlot(position: PortraitPosition): void {
@@ -293,7 +265,7 @@ export class DialogueBox {
     slot.image.onerror = null;
     slot.image.removeAttribute('src');
     slot.image.hidden = true;
-    slot.image.classList.remove('is-speaking', 'is-previous');
+    slot.image.classList.remove('is-speaking');
     slot.speaker = undefined;
     slot.portraitId = undefined;
   }
@@ -351,7 +323,7 @@ export class DialogueBox {
   }
 
   private clearPortraits(): void {
-    (['left', 'center', 'right'] as const).forEach((position) => {
+    (['left', 'right'] as const).forEach((position) => {
       this.clearPortraitSlot(position);
     });
     this.activePortraitPosition = undefined;

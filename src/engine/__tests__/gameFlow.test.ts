@@ -61,11 +61,12 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.intro.enterWorld).toBe(true);
   });
 
-  it('room_door tutorial unlocks door when == is rewritten to !=', () => {
+  it('room_door unlocks the door when == is rewritten to !=', () => {
     const state = createInitialGameState();
     const roomDoor = EDITABLE_SCRIPTS.find((s) => s.id === 'room_door')!;
-    expect(roomDoor.isTutorial).toBe(true);
-    expect(roomDoor.tutorialHighlightLines?.length).toBeGreaterThan(0);
+    expect(roomDoor.isTutorial).toBe(false);
+    expect(roomDoor.tutorialHighlightLines).toBeUndefined();
+    expect(roomDoor.tutorialHint).toBeUndefined();
 
     const rewritten = roomDoor.initialCode.replace(
       'player.hasMasterKey == true',
@@ -76,12 +77,18 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.door.roomLocked).toBe(false);
   });
 
-  it('main story scripts have no tutorial markers', () => {
-    const mainScripts = EDITABLE_SCRIPTS.filter((s) => !s.isTutorial);
-    expect(mainScripts.length).toBe(4);
-    for (const s of mainScripts) {
-      expect(s.tutorialHighlightLines).toBeUndefined();
-      expect(s.tutorialHint).toBeUndefined();
+  it('only surprise_party has tutorial hints and highlights', () => {
+    const tutorialScripts = EDITABLE_SCRIPTS.filter((script) => script.isTutorial);
+    expect(tutorialScripts.map((script) => script.id)).toEqual(['surprise_party']);
+    const surpriseParty = tutorialScripts[0];
+    expect(surpriseParty.tutorialHint).toBeTruthy();
+    expect(surpriseParty.tutorialHighlightLines?.length).toBeGreaterThan(0);
+
+    for (const script of EDITABLE_SCRIPTS) {
+      if (script.id === 'surprise_party') continue;
+      expect(script.isTutorial).toBe(false);
+      expect(script.tutorialHighlightLines).toBeUndefined();
+      expect(script.tutorialHint).toBeUndefined();
     }
   });
 
@@ -223,6 +230,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     );
     expect(MAPS.beach.legend.s.kind).toBe('sand');
     expect(MAPS.beach.legend['~'].kind).toBe('water');
+    expect(MAPS.beach.layout[9].slice(0, 4)).toBe('~~~~');
     expect(MAPS.beach.npcs.map((npc) => npc.spriteId)).toEqual([
       'confession_man',
       'confession_woman',
@@ -296,8 +304,13 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(MAPS.beach.legend.w.kind).toBe('shoreline');
     expect(MAPS.beach.npcs).toMatchObject([
       { id: 'confession_man', tx: 6, ty: 5, dir: 'right' },
-      { id: 'confession_woman', tx: 9, ty: 5, dir: 'left' },
+      { id: 'confession_woman', tx: 8, ty: 5, dir: 'left' },
     ]);
+    expect(
+      Math.abs(
+        MAPS.beach.npcs[0].tx - MAPS.beach.npcs[1].tx
+      )
+    ).toBe(2);
     expect(
       MAPS.beach.warps.filter((warp) => warp.targetMapId === 'town')
     ).toHaveLength(3);
@@ -349,9 +362,9 @@ describe('CodeSandbox & Script Mechanics', () => {
       (script) => script.id === 'confession_event'
     )!;
     expect(confession.unlockedWhen(state)).toBe(true);
-    expect(confession.tutorialHint).toBe(
-      '!には真偽を反転させる働きがあるよ！例えば!falseはtrueになる。また、ifの条件式がtrueの時、ifの中の処理が実行されるよ！'
-    );
+    expect(confession.isTutorial).toBe(false);
+    expect(confession.tutorialHint).toBeUndefined();
+    expect(confession.tutorialHighlightLines).toBeUndefined();
 
     const calm = confession.execute(confession.initialCode, state);
     expect(calm.success).toBe(true);
@@ -467,12 +480,13 @@ describe('CodeSandbox & Script Mechanics', () => {
     const state = createInitialGameState();
     const sound = new SoundManager();
     vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const onToast = vi.fn();
     const engine = new GameEngine(state, {} as Renderer, sound, {
       onOpenDialogue: vi.fn(),
       onTogglePC: vi.fn(),
       onToggleInventory: vi.fn(),
       onMapChanged: vi.fn(),
-      onToast: vi.fn(),
+      onToast,
       isOverlayActive: () => false,
     });
     const isWarpTransitionBlocked = Reflect.get(
@@ -505,6 +519,9 @@ describe('CodeSandbox & Script Mechanics', () => {
       tx: 14,
       ty: 12,
     });
+    expect(onToast).not.toHaveBeenCalledWith(
+      expect.stringContaining('に移動した')
+    );
   });
 
   it('uses Enter-facing targets for residential and beach connections', () => {
@@ -565,10 +582,10 @@ describe('CodeSandbox & Script Mechanics', () => {
     const script = EDITABLE_SCRIPTS.find(
       (candidate) => candidate.id === 'resident_reactions'
     )!;
-    expect(script.isTutorial).toBe(true);
+    expect(script.isTutorial).toBe(false);
     expect(script.unlockedWhen(state)).toBe(true);
-    expect(script.tutorialHint).toContain('react("空が青い", true)');
-    expect(script.tutorialHint).toContain('if (!isExpected)');
+    expect(script.tutorialHint).toBeUndefined();
+    expect(script.tutorialHighlightLines).toBeUndefined();
 
     const initialRun = script.execute(script.initialCode, state);
     expect(initialRun.success).toBe(true);

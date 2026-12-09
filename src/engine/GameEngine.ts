@@ -340,8 +340,6 @@ export class GameEngine {
       warp.targetTy,
       warp.targetDir
     );
-    const newMap = this.getCurrentMap();
-    this.callbacks.onToast(`${newMap.name} に移動した`);
   }
 
   private isWarpTransitionBlocked(map: MapDefinition): boolean {

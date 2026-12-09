@@ -12,10 +12,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     fileName: 'boot_sequence.js',
     title: 'デバッグモード起動',
     description: '開発中ゲームの動作確認を行うための起動スクリプト。',
-    isTutorial: true,
-    tutorialHighlightLines: [6, 8],
-    tutorialHint:
-      'チュートリアル目印：6行目の false を true（または !false）にするか、8行目の「==」を「!=」に書き換えて実行しよう！',
+    isTutorial: false,
     unlockedWhen: () => false, // イントロ専用画面で直接使用
     initialCode: [
       '// [DEBUG MODE] boot_sequence.js',
@@ -84,10 +81,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     fileName: 'room_door.js',
     title: '自室ドア制御',
     description: 'チュートリアル：自室の出入口ロックを制御するプログラム。',
-    isTutorial: true,
-    tutorialHighlightLines: [5],
-    tutorialHint:
-      'チュートリアル目印：5行目の「==」を「!=」に書き換えて「ビルド＆適用」を押してみよう！',
+    isTutorial: false,
     unlockedWhen: (state) => state.hasPC,
     initialCode: [
       '// [TUTORIAL] room_door.js - 自室のドア制御',
@@ -350,10 +344,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     fileName: 'confession_reaction.js',
     title: '告白の反応判定',
     description: '告白されることを予想していたかを判定し、女性の反応を切り替えるプログラム。',
-    isTutorial: true,
-    tutorialHighlightLines: [5],
-    tutorialHint:
-      '!には真偽を反転させる働きがあるよ！例えば!falseはtrueになる。また、ifの条件式がtrueの時、ifの中の処理が実行されるよ！',
+    isTutorial: false,
     unlockedWhen: (state) => state.hasPC && state.confession.started,
     initialCode: [
       '// 告白されることを予想していたか',
@@ -422,10 +413,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     fileName: 'resident_reactions.js',
     title: '住民の反応判定',
     description: '出来事が予想通りかどうかで住宅街の住民の反応を決めるプログラム。',
-    isTutorial: true,
-    tutorialHighlightLines: [3],
-    tutorialHint:
-      'functionは処理をひとまとめにして、何度も呼び出せるものだよ。たとえば react("空が青い", true) を実行すると、eventに「空が青い」、isExpectedにtrueが入り、その情報を使った処理が行われるよ。今の関数は「もし(if)予想通りだったかを表すisExpectedがtrueなら、その出来事に驚く(surprise(event);)」という意味になっているよ。！は真偽を反転させる働きがあるので、模範解答は関数内の if (isExpected) を if (!isExpected) に変更することだよ。',
+    isTutorial: false,
     unlockedWhen: (state) => state.hasPC && state.overreactResidents.started,
     initialCode: [
       '// 住民の反応を決める関数',

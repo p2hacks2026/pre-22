@@ -217,7 +217,7 @@ export interface DialogueLine {
   speaker?: string;
   text: string;
   portraitId?: string;
-  portraitPos?: 'left' | 'center' | 'right';
+  portraitPos?: 'left' | 'right';
   clearPortraits?: boolean;
 }
 

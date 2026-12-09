@@ -56,10 +56,10 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
   },
   confession_woman: {
     skin: '#f8d7bd',
-    hair: '#7f1d1d',
-    shirt: '#0f766e',
-    pants: '#164e63',
-    accent: '#f9a8d4',
+    hair: '#a66a56',
+    shirt: '#f1f0f8',
+    pants: '#e7e5ef',
+    accent: '#174b2a',
   },
   party_girl: {
     skin: '#f8d3b5',

@@ -499,8 +499,7 @@ export class Renderer {
     const cx = x + 12;
     const cy = y + 6 + bob;
 
-    const partyGirl =
-      paletteId === 'party_girl' || paletteId === 'confession_woman';
+    const partyGirl = paletteId === 'party_girl';
 
     // 脚
     ctx.fillStyle = p.pants;
@@ -511,8 +510,19 @@ export class Renderer {
     // 胴体（パーカー/服）
     ctx.fillStyle = p.shirt;
     ctx.fillRect(cx + 2, cy + 16, 20, 14);
-    ctx.fillStyle = p.accent;
-    ctx.fillRect(cx + 10, cy + 17, 4, 11);
+    if (paletteId === 'confession_woman') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 6, 12);
+      ctx.fillRect(cx + 15, cy + 17, 6, 12);
+      ctx.fillRect(cx + 9, cy + 17, 6, 4);
+      ctx.fillStyle = '#b59a43';
+      ctx.fillRect(cx + 7, cy + 25, 10, 1);
+      ctx.fillRect(cx + 10, cy + 22, 1, 7);
+      ctx.fillRect(cx + 13, cy + 22, 1, 7);
+    } else {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 10, cy + 17, 4, 11);
+    }
 
     if (partyGirl) {
       ctx.fillStyle = p.accent;
@@ -523,6 +533,17 @@ export class Renderer {
       ctx.lineTo(cx - 1, cy + 33);
       ctx.closePath();
       ctx.fill();
+    } else if (paletteId === 'confession_woman') {
+      ctx.fillStyle = p.pants;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy + 27);
+      ctx.lineTo(cx + 22, cy + 27);
+      ctx.lineTo(cx + 25, cy + 39);
+      ctx.lineTo(cx - 1, cy + 39);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#b59a43';
+      ctx.fillRect(cx + 1, cy + 28, 22, 1);
     } else if (paletteId === 'party_friend') {
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 5, cy + 16, 14, 4);
@@ -598,6 +619,9 @@ export class Renderer {
       ctx.fillRect(cx + 18, cy + 4, 5, 21);
       ctx.fillRect(cx + 1, cy + 21, 6, 5);
       ctx.fillRect(cx + 17, cy + 21, 6, 5);
+      ctx.fillStyle = '#315f91';
+      ctx.fillRect(cx + 2, cy + 22, 3, 2);
+      ctx.fillRect(cx + 19, cy + 22, 3, 2);
     } else if (paletteId === 'confession_man') {
       ctx.fillRect(cx + 3, cy + 3, 5, 5);
     }

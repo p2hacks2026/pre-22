@@ -14,8 +14,8 @@ export const BEACH_MAP: MapDefinition = {
     'Bssssssssssssss~',
     'Bssssssssssssss~',
     'Bssssssssssssss~',
-    '~ssssssssssssss~',
-    '~www~~~~~~~~~~~~',
+    '~~~~sssssssssss~',
+    '~~~~~~~~~~~~~~~~',
   ],
   legend: {
     '~': { kind: 'water', solid: true },
@@ -36,7 +36,7 @@ export const BEACH_MAP: MapDefinition = {
     {
       id: 'confession_woman',
       name: '告白される女性',
-      tx: 9,
+      tx: 8,
       ty: 5,
       dir: 'left',
       spriteId: 'confession_woman',

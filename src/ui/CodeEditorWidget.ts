@@ -175,7 +175,7 @@ export class CodeEditorWidget {
   private syncRender(): void {
     const lines = this.textareaEl.value.split('\n');
     const highlightSet = new Set(
-      this.currentScript?.isTutorial
+      this.currentScript?.isTutorial && this.currentScript.tutorialHint
         ? (this.currentScript.tutorialHighlightLines ?? [])
         : []
     );
