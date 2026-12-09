@@ -170,7 +170,23 @@ react("魚が降ってくる", false);　 // 予想外の出来事
 主人公（警備員のコードを確認しよう）
 
 
-コード
+
+// 警備員の行動を決める関数
+function checkCustomer(person, isThief) {
+    if (isThief == false) {
+        arrest(person);
+    } else {
+        letPass(person);
+    }
+}
+
+// 各人物に対する警備員の行動
+checkCustomer("泥棒", true);
+checkCustomer("一般客", false);
+模範解答：if (isThief == false)をif (isThief != false)に変更
+
+ヒント文「isThief は、その人物が泥棒であるかどうかを表しているよ！ 泥棒なら true、泥棒でなければ false が入る。今のコードでは、どんな人物が逮捕されることになっているだろう？」
+
 
 
 泥棒「また来ましたー」
