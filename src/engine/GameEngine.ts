@@ -160,7 +160,6 @@ export class GameEngine {
     if (code === 'Enter' || code === 'NumpadEnter') {
       e.preventDefault();
       if (e.repeat) return;
-      this.clearMovementKeys();
       this.triggerInteraction();
       return;
     }

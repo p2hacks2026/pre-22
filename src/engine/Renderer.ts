@@ -274,6 +274,36 @@ export class Renderer {
         ctx.fillRect(x + 20, y + 30, 14, 3);
         break;
       }
+      case 'sand': {
+        ctx.fillStyle = checker ? TILE_COLORS.sand_a : TILE_COLORS.sand_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(x + 9, y + 12, 3, 3);
+        ctx.fillRect(x + 33, y + 31, 2, 2);
+        break;
+      }
+      case 'shoreline': {
+        ctx.fillStyle = TILE_COLORS.sand_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = TILE_COLORS.shoreline;
+        ctx.fillRect(x, y + 4, TILE_SIZE, 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fillRect(x + 7, y + 2, 13, 2);
+        ctx.fillRect(x + 29, y + 8, 11, 2);
+        break;
+      }
+      case 'control_door': {
+        const unlocked =
+          state.surpriseParty.celebrationSeen &&
+          state.confession.reactionSeen;
+        ctx.fillStyle = unlocked ? '#14532d' : '#1e293b';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = unlocked ? '#22c55e' : '#64748b';
+        ctx.fillRect(x + 6, y + 4, TILE_SIZE - 12, TILE_SIZE - 4);
+        ctx.fillStyle = unlocked ? '#4ade80' : '#ef4444';
+        ctx.fillRect(x + TILE_SIZE - 14, y + 20, 6, 6);
+        break;
+      }
       case 'tree': {
         ctx.fillStyle = TILE_COLORS.grass_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -450,7 +480,8 @@ export class Renderer {
     const cx = x + 12;
     const cy = y + 6 + bob;
 
-    const partyGirl = paletteId === 'party_girl';
+    const partyGirl =
+      paletteId === 'party_girl' || paletteId === 'confession_woman';
 
     // 脚
     ctx.fillStyle = p.pants;
@@ -482,6 +513,16 @@ export class Renderer {
       ctx.fillRect(cx + 3, cy + 17, 5, 11);
       ctx.fillRect(cx + 16, cy + 17, 5, 11);
       ctx.fillRect(cx + 10, cy + 17, 4, 4);
+    } else if (paletteId === 'confession_man') {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy + 17);
+      ctx.lineTo(cx + 14, cy + 17);
+      ctx.lineTo(cx + 13, cy + 25);
+      ctx.lineTo(cx + 12, cy + 27);
+      ctx.lineTo(cx + 11, cy + 25);
+      ctx.closePath();
+      ctx.fill();
     }
 
     // 頭部
@@ -513,6 +554,17 @@ export class Renderer {
     } else if (paletteId === 'party_guest') {
       ctx.fillRect(cx + 7, cy - 3, 10, 4);
       ctx.fillRect(cx + 4, cy + 4, 4, 7);
+    } else if (paletteId === 'senior') {
+      ctx.fillRect(cx + 3, cy + 3, 4, 7);
+      ctx.fillRect(cx + 17, cy + 3, 4, 7);
+      ctx.fillRect(cx + 3, cy - 2, 18, 3);
+    } else if (paletteId === 'confession_woman') {
+      ctx.fillRect(cx + 1, cy + 4, 5, 21);
+      ctx.fillRect(cx + 18, cy + 4, 5, 21);
+      ctx.fillRect(cx + 1, cy + 21, 6, 5);
+      ctx.fillRect(cx + 17, cy + 21, 6, 5);
+    } else if (paletteId === 'confession_man') {
+      ctx.fillRect(cx + 3, cy + 3, 5, 5);
     }
 
     // 目・眼鏡（上向き以外）
@@ -521,11 +573,17 @@ export class Renderer {
       if (dir === 'down') {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);
-        if (paletteId === 'player') {
+        if (paletteId === 'player' || paletteId === 'senior') {
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 1;
           ctx.strokeRect(cx + 6, cy + 7, 5, 5);
           ctx.strokeRect(cx + 13, cy + 7, 5, 5);
+          if (paletteId === 'senior') {
+            ctx.beginPath();
+            ctx.moveTo(cx + 11, cy + 9);
+            ctx.lineTo(cx + 13, cy + 9);
+            ctx.stroke();
+          }
         }
       } else if (dir === 'left') {
         ctx.fillRect(cx + 6, cy + 8, 3, 3);

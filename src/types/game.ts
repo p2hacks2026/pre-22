@@ -71,6 +71,14 @@ export interface GameState {
     celebrationSeen: boolean;
     pcOpenedForParty: boolean;
   };
+  confession: {
+    started: boolean;
+    surprised: boolean;
+    reactionSeen: boolean;
+  };
+  controlRoom: {
+    auditComplete: boolean;
+  };
   core: {
     safetyLock: boolean;
     returnToReality: boolean;
@@ -120,7 +128,10 @@ export type TileKind =
   | 'potted_plant'
   | 'birthday_cake'
   | 'house_front'
-  | 'house_door';
+  | 'house_door'
+  | 'sand'
+  | 'shoreline'
+  | 'control_door';
 
 export interface TileLegendEntry {
   kind: TileKind;

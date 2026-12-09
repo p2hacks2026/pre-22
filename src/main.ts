@@ -36,7 +36,7 @@ class AppController {
   private inventoryModal: InventoryModal;
   private endingScreen: EndingScreen;
   private endingTransition: EndingTransition;
-  private openPCAfterPartyMonologue = false;
+  private pendingConfessionReaction = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -76,10 +76,15 @@ class AppController {
 
     this.dialogueBox = new DialogueBox(this.state, this.sound, {
       onClose: () => {
+        if (this.screenMode === 'intro') {
+          this.dialogueBox.root.style.zIndex = '';
+          this.introScreen.beginBootSequence();
+          return;
+        }
         this.refreshHud();
-        if (this.openPCAfterPartyMonologue) {
-          this.openPCAfterPartyMonologue = false;
-          this.pcModal.open();
+        if (this.pendingConfessionReaction) {
+          this.pendingConfessionReaction = false;
+          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
         }
       },
       onTriggerEnding: (endingId) => {
@@ -88,7 +93,7 @@ class AppController {
     });
 
     this.pcModal = new PCEditorModal(this.state, this.sound, {
-      onClose: (girlBecameSurprised) => {
+      onClose: (girlBecameSurprised, confessionBecameSurprised) => {
         this.refreshHud();
         if (
           girlBecameSurprised &&
@@ -96,7 +101,12 @@ class AppController {
         ) {
           const reaction = DIALOGUES.surprise_party_reaction(this.state);
           this.state.surpriseParty.celebrationSeen = true;
+          this.pendingConfessionReaction = confessionBecameSurprised;
           this.dialogueBox.show(reaction);
+          return;
+        }
+        if (confessionBecameSurprised) {
+          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
         }
       },
       onWorldChanged: (notices) => {
@@ -167,6 +177,12 @@ class AppController {
       return;
     }
 
+    if (this.screenMode === 'intro' && this.dialogueBox.openState) {
+      this.dialogueBox.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
+
     if (this.screenMode !== 'playing') return;
 
     if (this.dialogueBox.openState) {
@@ -186,6 +202,14 @@ class AppController {
         e.stopImmediatePropagation();
         this.sound.play('open_pc');
         this.pcModal.close();
+      } else if (
+        (isEnter || e.code === 'NumpadEnter') &&
+        !e.repeat &&
+        !inEditor &&
+        this.pcModal.advanceMonologue()
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
       }
       return;
     }
@@ -207,7 +231,11 @@ class AppController {
     this.sound.play('open_pc');
     this.titleScreen.hide();
     this.screenMode = 'intro';
+    this.engine.moveToMap('office', 5, 7, 'right');
     this.introScreen.show();
+    this.dialogueBox.root.style.zIndex = '60';
+    this.dialogueBox.show(DIALOGUES.office_senior(this.state));
+    this.sound.play('talk');
   }
 
   private openPC(): void {
@@ -215,8 +243,7 @@ class AppController {
       this.state.surpriseParty.phase === 'party_started' &&
       !this.state.surpriseParty.pcOpenedForParty
     ) {
-      this.openPCAfterPartyMonologue = true;
-      this.dialogueBox.show(DIALOGUES.surprise_party_pc(this.state));
+      this.pcModal.open(DIALOGUES.surprise_party_pc(this.state));
       return;
     }
     this.pcModal.open();

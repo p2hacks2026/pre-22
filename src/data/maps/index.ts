@@ -1,4 +1,7 @@
 import type { MapDefinition } from '../../types/game';
+import { BEACH_MAP } from './beachMap';
+import { CONTROL_ROOM_MAP } from './controlRoomMap';
+import { OFFICE_MAP } from './officeMap';
 import { PARTY_HOUSE_MAP } from './partyHouseMap';
 import { ROOM_MAP } from './roomMap';
 import { SHRINE_MAP } from './shrineMap';
@@ -13,4 +16,7 @@ export const MAPS: Record<string, MapDefinition> = {
   town: TOWN_MAP,
   shrine: SHRINE_MAP,
   party_house: PARTY_HOUSE_MAP,
+  office: OFFICE_MAP,
+  beach: BEACH_MAP,
+  control_room: CONTROL_ROOM_MAP,
 };

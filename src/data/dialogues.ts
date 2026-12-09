@@ -6,6 +6,28 @@ import { resolveEnding } from './endings';
  * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
  */
 export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
+  office_senior: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: 'シーン',
+        text: '開発オフィス。デスクにはテスト用PCと、起動前のゲームが並んでいる。',
+      },
+      {
+        speaker: '先輩プログラマー',
+        text: 'ちょっとゲーム内の動作確認をお願いしてもいい？昨日コードを整理したんだけど、念のため確認しておいてほしいんだ。',
+      },
+      {
+        speaker: '綾人',
+        text: 'もちろんです。デバッグモードで起動して、ひと通り確認してみます。',
+      },
+      {
+        speaker: '先輩プログラマー',
+        text: '助かるよ。まずは boot_sequence.js を実行して、デバッグモードでゲーム世界にログインしてくれ。',
+      },
+    ],
+  }),
+
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [
@@ -63,6 +85,40 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       state.surpriseParty.pcOpenedForParty = true;
     },
   }),
+
+  confession_event: (state) => confessionDialogue(state),
+
+  control_room_terminal: (state) => {
+    if (!state.controlRoom.auditComplete) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '最終監査端末',
+            text: '【AUDIT REQUIRED】街と浜辺のイベント状態を確認してください。',
+          },
+          {
+            speaker: '綾人',
+            text: '（両方の異常は解決した。PCの final_audit.js を実行して、最後の監査を通そう。）',
+          },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'unlock',
+      lines: [
+        {
+          speaker: '最終監査端末',
+          text: '【AUDIT COMPLETE】街と浜辺のイベントは正常に動作しています。',
+        },
+        {
+          speaker: '綾人',
+            text: '（やっぱり、驚きに関する不具合は偶然じゃなかった。PCで world_core.js を確認して、最後に世界のコアを調べよう。）',
+        },
+      ],
+    };
+  },
 
   gatekeeper: (state) => {
     if (state.gate.northOpen) {
@@ -275,6 +331,73 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     };
   },
 };
+
+function confessionDialogue(state: GameState): InteractionResult {
+  if (state.confession.surprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '告白される女性',
+          text: 'えっ！？ちょっ、ちょっと待って！心の準備が…！！',
+          portraitId: 'kokuhakugirl_reaction',
+          portraitPos: 'center',
+        },
+        { speaker: '告白する男性', text: 'えっ！じゃあまだ可能性はある…ってこと！？' },
+        {
+          speaker: '告白される女性',
+          text: 'そ、そういうわけじゃ…！！',
+          portraitId: 'kokuhakugirl_reaction',
+          portraitPos: 'center',
+        },
+        { speaker: '綾人', text: '（あとは二人に任せておこう）' },
+        { speaker: '綾人', text: '（それにしてもまた驚くことに関する不具合か）' },
+        { speaker: '綾人', text: '（これは偶然なのか？）' },
+        { speaker: '綾人', text: '（もう少し他のイベントも確認しておこう）' },
+      ],
+      effect: (s) => {
+        s.confession.reactionSeen = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
+      { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
+      { speaker: '綾人', text: 'もちろんいいですよ！' },
+      { speaker: '告白する男性', text: 'いきなり呼び出してごめんね。' },
+      {
+        speaker: '告白される女性',
+        text: 'いえ、暇だったので大丈夫です。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'center',
+      },
+      { speaker: '告白する男性', text: 'そのー…ずっと前から好きでした！付き合ってください！' },
+      {
+        speaker: '告白される女性',
+        text: 'そうだったんですね。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'center',
+      },
+      { speaker: '告白する男性', text: '…えっと、突然でごめんね？' },
+      {
+        speaker: '告白される女性',
+        text: '確かに突然ですね。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'center',
+      },
+      { speaker: '告白する男性', text: '僕はフラれたのか…' },
+      { speaker: '綾人', text: '（俺もこういう経験あるけど、この反応は明らかにおかしい）' },
+      { speaker: '綾人', text: '（さっきのサプライズパーティーと同じみたいだな）' },
+      { speaker: '綾人', text: '（この女性のコードもどこかが変になっているのか？）' },
+    ],
+    effect: (s) => {
+      s.confession.started = true;
+    },
+  };
+}
 
 type PartySpeaker = 'girl' | 'friend' | 'guest';
 

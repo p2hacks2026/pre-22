@@ -346,6 +346,133 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    id: 'confession_event',
+    fileName: 'confession_reaction.js',
+    title: '告白の反応判定',
+    description: '告白されることを予想していたかを判定し、女性の反応を切り替えるプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [5],
+    tutorialHint:
+      '!には真偽を反転させる働きがあるよ！例えば!falseはtrueになる。また、ifの条件式がtrueの時、ifの中の処理が実行されるよ！',
+    unlockedWhen: (state) => state.hasPC && state.confession.started,
+    initialCode: [
+      '// 告白されることを予想していたか',
+      'const isExpected = false;',
+      '',
+      '// 女性の反応',
+      'if (isExpected) {',
+      '  surprise();',
+      '} else {',
+      '  stayCalm();',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let surprised = false;
+      let stayedCalm = false;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: () => {
+            surprised = true;
+          },
+          stayCalm: () => {
+            stayedCalm = true;
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasSurprised = state.confession.surprised;
+      if (surprised) {
+        state.confession.surprised = true;
+      } else if (stayedCalm) {
+        state.confession.surprised = false;
+      }
+      const worldChangeNotices: string[] = [];
+      if (!wasSurprised && state.confession.surprised) {
+        worldChangeNotices.push('告白される女性が初めての告白に驚いた！');
+      } else if (wasSurprised && !state.confession.surprised) {
+        worldChangeNotices.push('告白される女性の反応が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[CONFESSION] surprised = ${state.confession.surprised}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
+    id: 'final_audit',
+    fileName: 'final_audit.js',
+    title: '世界の最終監査',
+    description: '街と浜辺のイベントが正常に解決されたかを管制室で確認するプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) =>
+      state.hasPC &&
+      state.currentMapId === 'control_room' &&
+      state.surpriseParty.celebrationSeen &&
+      state.confession.reactionSeen,
+    initialCode: [
+      '// final_audit.js - イベント動作確認の最終監査',
+      'if (events.partyResolved && events.confessionResolved) {',
+      '  control.auditComplete = true;',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const control = { auditComplete: state.controlRoom.auditComplete };
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {
+          events: {
+            partyResolved: state.surpriseParty.celebrationSeen,
+            confessionResolved: state.confession.reactionSeen,
+          },
+        },
+        mutableContext: { control },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasComplete = state.controlRoom.auditComplete;
+      state.controlRoom.auditComplete = Boolean(control.auditComplete);
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[AUDIT] auditComplete = ${state.controlRoom.auditComplete}`,
+        ],
+        worldChangeNotices:
+          !wasComplete && state.controlRoom.auditComplete
+            ? ['世界管制室の最終監査が完了した！']
+            : [],
+      };
+    },
+  },
+
+  {
     id: 'world_core',
     fileName: 'world_core.js',
     title: '世界コア最終プロトコル',

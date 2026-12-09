@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../types/game';
+import type { GameState, MapDefinition } from '../../types/game';
 import { DIALOGUES } from '../dialogues';
 
 /**
@@ -10,7 +10,7 @@ export const SHRINE_MAP: MapDefinition = {
   name: '世界の祠（仮）',
   subtitle: 'WORLD CORE // FINAL BRANCH',
   layout: [
-    '##############',
+    '######DD######',
     '#............#',
     '#..P......P..#',
     '#.....CC.....#',
@@ -29,6 +29,7 @@ export const SHRINE_MAP: MapDefinition = {
     'p': { kind: 'path', solid: false },
     'P': { kind: 'shrine_pillar', solid: true },
     'C': { kind: 'core_pedestal', solid: true },
+    'D': { kind: 'control_door', solid: true },
   },
   npcs: [],
   interactables: [
@@ -84,5 +85,19 @@ export const SHRINE_MAP: MapDefinition = {
       requireEnter: false,
       canWarp: () => true,
     },
+    ...[6, 7].map((tx, index) => ({
+      id: `shrine_to_control_room_${index}`,
+      tx,
+      ty: 0,
+      targetMapId: 'control_room',
+      targetTx: 6 + index,
+      targetTy: 1,
+      targetDir: 'down' as const,
+      requireEnter: false,
+      canWarp: (state: GameState) =>
+        state.surpriseParty.celebrationSeen && state.confession.reactionSeen,
+      blockedMessage:
+        '管制室の認証が閉じている。街と浜辺の異常を解決してから戻ってこよう。',
+    })),
   ],
 };

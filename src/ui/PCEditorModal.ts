@@ -1,10 +1,17 @@
 import { EDITABLE_SCRIPTS } from '../data/scripts';
 import type { SoundManager } from '../engine/SoundManager';
-import type { EditableScriptDefinition, GameState } from '../types/game';
+import type {
+  EditableScriptDefinition,
+  GameState,
+  InteractionResult,
+} from '../types/game';
 import { CodeEditorWidget } from './CodeEditorWidget';
 
 export interface PCEditorCallbacks {
-  onClose: (girlBecameSurprised: boolean) => void;
+  onClose: (
+    girlBecameSurprised: boolean,
+    confessionBecameSurprised: boolean
+  ) => void;
   onWorldChanged: (notices: string[]) => void;
 }
 
@@ -24,6 +31,9 @@ export class PCEditorModal {
   private activeScriptId: string | null = null;
   private isOpen = false;
   private girlSurprisedWhenOpened = false;
+  private confessionSurprisedWhenOpened = false;
+  private activeMonologue: InteractionResult | null = null;
+  private monologueLineIndex = 0;
 
   constructor(
     private state: GameState,
@@ -106,6 +116,7 @@ export class PCEditorModal {
     consoleWrap.innerHTML = `<div class="pc-console-header">TERMINAL OUTPUT</div>`;
     this.consoleEl = document.createElement('div');
     this.consoleEl.className = 'pc-console';
+    this.consoleEl.addEventListener('click', () => this.advanceMonologue());
     consoleWrap.appendChild(this.consoleEl);
 
     mainPane.append(infoBar, this.editor.root, toolbar, consoleWrap);
@@ -130,11 +141,38 @@ export class PCEditorModal {
     return this.isOpen;
   }
 
-  public open(): void {
+  public open(initialMonologue?: InteractionResult): void {
     this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
+    this.confessionSurprisedWhenOpened = this.state.confession.surprised;
     this.isOpen = true;
     this.root.classList.remove('hidden');
     this.refreshScripts();
+    if (initialMonologue) {
+      this.activeMonologue = initialMonologue;
+      this.monologueLineIndex = 0;
+      this.renderMonologue();
+    }
+  }
+
+  public advanceMonologue(): boolean {
+    if (!this.activeMonologue) return false;
+
+    if (this.monologueLineIndex < this.activeMonologue.lines.length - 1) {
+      this.monologueLineIndex++;
+      this.renderMonologue();
+      return true;
+    }
+
+    const finished = this.activeMonologue;
+    this.activeMonologue = null;
+    if (finished.effect) finished.effect(this.state);
+    this.logLines(
+      finished.lines.map((line) =>
+        line.speaker ? `${line.speaker}「${line.text}」` : line.text
+      ),
+      'info'
+    );
+    return true;
   }
 
   public close(): void {
@@ -142,8 +180,10 @@ export class PCEditorModal {
     this.isOpen = false;
     this.editor.blur();
     this.root.classList.add('hidden');
+    this.activeMonologue = null;
     this.callbacks.onClose(
-      !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised
+      !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised,
+      !this.confessionSurprisedWhenOpened && this.state.confession.surprised
     );
   }
 
@@ -210,6 +250,24 @@ export class PCEditorModal {
     this.codeBuffers.set(script.id, script.initialCode);
     this.editor.setScript(script, script.initialCode);
     this.logLines([`> ${script.fileName} を初期コードにリセットしました。`], 'info');
+  }
+
+  private renderMonologue(): void {
+    const monologue = this.activeMonologue;
+    if (!monologue) return;
+
+    const visibleLines = monologue.lines
+      .slice(0, this.monologueLineIndex + 1)
+      .map((line) =>
+        line.speaker ? `${line.speaker}「${line.text}」` : line.text
+      );
+    this.logLines(
+      [
+        ...visibleLines,
+        '> Enter またはコンソールをクリックして続きを読む',
+      ],
+      'info'
+    );
   }
 
   private executeActiveScript(): void {

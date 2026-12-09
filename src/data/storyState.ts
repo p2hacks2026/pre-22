@@ -49,6 +49,14 @@ export function createInitialGameState(): GameState {
       celebrationSeen: false,
       pcOpenedForParty: false,
     },
+    confession: {
+      started: false,
+      surprised: false,
+      reactionSeen: false,
+    },
+    controlRoom: {
+      auditComplete: false,
+    },
 
     core: {
       safetyLock: true,

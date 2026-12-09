@@ -9,9 +9,12 @@ import { CodeEditorWidget } from './CodeEditorWidget';
  */
 export class IntroScreen {
   public readonly root: HTMLElement;
+  private card: HTMLElement;
   private editor: CodeEditorWidget;
   private logEl: HTMLElement;
   private warpOverlay: HTMLElement;
+  private storyTextEl: HTMLElement;
+  private runBtn: HTMLButtonElement;
   private introScript = EDITABLE_SCRIPTS.find((s) => s.id === 'intro_boot')!;
 
   constructor(
@@ -22,19 +25,17 @@ export class IntroScreen {
     this.root = document.createElement('div');
     this.root.className = 'intro-screen hidden';
 
-    const card = document.createElement('div');
-    card.className = 'intro-card';
+    this.card = document.createElement('div');
+    this.card.className = 'intro-card';
 
     const storyHeader = document.createElement('div');
     storyHeader.className = 'intro-story-header';
     storyHeader.innerHTML = `
       <div class="intro-badge">SCENE 00：デバッグの依頼</div>
       <h2>SCENE 00：デバッグの依頼</h2>
-      <p>
-        先輩プログラマー「ちょっとゲーム内の動作確認をお願いしてもいい？」<br />
-        先輩「昨日コードを整理したんだけど、念のため確認しておいてほしいんだ。」ゲームを起動し、下のスクリプトを実行しよう。
-      </p>
+      <p></p>
     `;
+    this.storyTextEl = storyHeader.querySelector('p')!;
 
     this.editor = new CodeEditorWidget({
       onRun: () => this.runIntroCode(),
@@ -47,14 +48,13 @@ export class IntroScreen {
     this.logEl.className = 'intro-log';
     this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
 
-    const runBtn = document.createElement('button');
-    runBtn.type = 'button';
-    runBtn.className = 'btn btn-primary';
-    runBtn.textContent = '▶ 実行する (Ctrl+Enter)';
-    runBtn.addEventListener('click', () => this.runIntroCode());
+    this.runBtn = document.createElement('button');
+    this.runBtn.type = 'button';
+    this.runBtn.className = 'btn btn-primary';
+    this.runBtn.addEventListener('click', () => this.handleIntroAction());
 
-    footer.append(this.logEl, runBtn);
-    card.append(storyHeader, this.editor.root, footer);
+    footer.append(this.logEl, this.runBtn);
+    this.card.append(storyHeader, this.editor.root, footer);
 
     this.warpOverlay = document.createElement('div');
     this.warpOverlay.className = 'warp-overlay hidden';
@@ -65,19 +65,33 @@ export class IntroScreen {
       </div>
     `;
 
-    this.root.append(card, this.warpOverlay);
+    this.root.append(this.card, this.warpOverlay);
   }
 
   public show(): void {
-    this.root.classList.remove('hidden');
+    this.root.classList.add('hidden');
     this.warpOverlay.classList.add('hidden');
+    this.card.classList.add('hidden');
     this.editor.setScript(this.introScript, this.introScript.initialCode);
+  }
+
+  public beginBootSequence(): void {
+    this.root.classList.remove('hidden');
+    this.card.classList.remove('hidden');
+    this.storyTextEl.textContent =
+      '先輩との動作確認の会話は終わった。boot_sequence.js を実行してゲームを起動しよう。';
+    this.editor.root.classList.remove('hidden');
+    this.runBtn.textContent = '▶ 実行する (Ctrl+Enter)';
     this.logEl.className = 'intro-log';
-    this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
+    this.logEl.textContent = '> boot_sequence.js を書き換えてデバッグ起動しよう。';
   }
 
   public hide(): void {
     this.root.classList.add('hidden');
+  }
+
+  private handleIntroAction(): void {
+    this.runIntroCode();
   }
 
   private runIntroCode(): void {

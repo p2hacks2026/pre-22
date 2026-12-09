@@ -22,7 +22,7 @@ export const TOWN_MAP: MapDefinition = {
     'T..ff...pp..fhjh.T',
     'T.......pp.......T',
     'T..ff........ff..T',
-    'TTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTsssTT',
   ],
   legend: {
     '#': { kind: 'wall_stone', solid: true },
@@ -35,6 +35,7 @@ export const TOWN_MAP: MapDefinition = {
     'G': { kind: 'gate_north', solid: true },
     h: { kind: 'house_front', solid: true },
     j: { kind: 'house_door', solid: true },
+    s: { kind: 'sand', solid: false },
   },
   npcs: [
     {
@@ -52,7 +53,7 @@ export const TOWN_MAP: MapDefinition = {
       tx: 14,
       ty: 7,
       dir: 'left',
-      spriteId: 'villager',
+      spriteId: 'allen',
       dialogueId: 'villager_allen',
     },
   ],
@@ -114,6 +115,16 @@ export const TOWN_MAP: MapDefinition = {
       targetDir: 'down',
       requireEnter: true,
     },
+    ...[14, 15, 16].map((tx, index) => ({
+      id: `town_to_beach_${index}`,
+      tx,
+      ty: 13,
+      targetMapId: 'beach',
+      targetTx: 6 + index,
+      targetTy: 9,
+      targetDir: 'down' as const,
+      requireEnter: false,
+    })),
     {
       id: 'town_north_gate_left',
       tx: 8,

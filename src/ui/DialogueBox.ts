@@ -18,6 +18,7 @@ interface PortraitSlot {
   image: HTMLImageElement;
   speaker?: string;
   portraitId?: string;
+  loadToken: number;
 }
 
 /**
@@ -31,6 +32,7 @@ export class DialogueBox {
   private choicesEl: HTMLElement;
   private promptEl: HTMLElement;
   private portraitSlots: Record<PortraitPosition, PortraitSlot>;
+  private portraitAvailability = new Map<string, Promise<boolean>>();
   private activePortraitPosition?: PortraitPosition;
 
   private activeResult: InteractionResult | null = null;
@@ -55,7 +57,7 @@ export class DialogueBox {
       image.alt = '';
       image.hidden = true;
       image.setAttribute('aria-hidden', 'true');
-      portraitSlots[position] = { image };
+      portraitSlots[position] = { image, loadToken: 0 };
       portraitStage.appendChild(image);
     });
     this.portraitSlots = portraitSlots;
@@ -250,18 +252,12 @@ export class DialogueBox {
       }
 
       const slot = this.portraitSlots[position];
-      const url = PORTRAITS[portraitId];
       this.clearPortraitSlot(position);
+      const url = PORTRAITS[portraitId];
       if (url) {
         slot.speaker = line.speaker;
         slot.portraitId = portraitId;
-        slot.image.onerror = () => {
-          if (slot.image.getAttribute('src') === url) {
-            this.clearPortraitSlot(position);
-          }
-        };
-        slot.image.setAttribute('src', url);
-        slot.image.hidden = false;
+        void this.loadPortrait(position, portraitId, url, slot.loadToken);
         activePosition = position;
       }
     }
@@ -293,12 +289,65 @@ export class DialogueBox {
 
   private clearPortraitSlot(position: PortraitPosition): void {
     const slot = this.portraitSlots[position];
+    slot.loadToken++;
     slot.image.onerror = null;
     slot.image.removeAttribute('src');
     slot.image.hidden = true;
     slot.image.classList.remove('is-speaking', 'is-previous');
     slot.speaker = undefined;
     slot.portraitId = undefined;
+  }
+
+  private async loadPortrait(
+    position: PortraitPosition,
+    portraitId: string,
+    url: string,
+    loadToken: number
+  ): Promise<void> {
+    const available = await this.isPortraitAvailable(url);
+    const slot = this.portraitSlots[position];
+    if (slot.loadToken !== loadToken || slot.portraitId !== portraitId) return;
+    if (!available) {
+      this.clearPortraitSlot(position);
+      return;
+    }
+
+    slot.image.onerror = () => {
+      if (slot.loadToken === loadToken) {
+        this.clearPortraitSlot(position);
+      }
+    };
+    slot.image.src = url;
+    slot.image.hidden = false;
+  }
+
+  private isPortraitAvailable(url: string): Promise<boolean> {
+    const cached = this.portraitAvailability.get(url);
+    if (cached) return cached;
+
+    const availability = (async () => {
+      try {
+        const response = await fetch(url, {
+          method: 'HEAD',
+          cache: 'no-store',
+        });
+        const contentType = response.headers.get('content-type');
+        return (
+          response.ok &&
+          (contentType === null || contentType.startsWith('image/'))
+        );
+      } catch {
+        return false;
+      }
+    })();
+
+    this.portraitAvailability.set(url, availability);
+    void availability.then((available) => {
+      if (!available && this.portraitAvailability.get(url) === availability) {
+        this.portraitAvailability.delete(url);
+      }
+    });
+    return availability;
   }
 
   private clearPortraits(): void {

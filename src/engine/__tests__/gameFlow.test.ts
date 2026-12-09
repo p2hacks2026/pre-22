@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ENDINGS, resolveEnding } from '../../data/endings';
 import { DIALOGUES } from '../../data/dialogues';
 import { MAPS } from '../../data/maps';
 import { ROOM_MAP } from '../../data/maps/roomMap';
+import { PORTRAITS, SPEAKER_DEFAULT_PORTRAITS } from '../../data/portraits';
 import { EDITABLE_SCRIPTS } from '../../data/scripts';
 import { createInitialGameState } from '../../data/storyState';
+import { GameEngine } from '../GameEngine';
+import { Renderer } from '../Renderer';
 import {
   ENDING_TRANSITION_CONFIGS,
   getEndingTransitionConfig,
@@ -75,7 +78,7 @@ describe('CodeSandbox & Script Mechanics', () => {
 
   it('main story scripts have no tutorial markers', () => {
     const mainScripts = EDITABLE_SCRIPTS.filter((s) => !s.isTutorial);
-    expect(mainScripts.length).toBe(3);
+    expect(mainScripts.length).toBe(4);
     for (const s of mainScripts) {
       expect(s.tutorialHighlightLines).toBeUndefined();
       expect(s.tutorialHint).toBeUndefined();
@@ -195,6 +198,172 @@ describe('CodeSandbox & Script Mechanics', () => {
     state.surpriseParty.girlSurprised = false;
     const reverted = DIALOGUES.surprise_party_girl(state);
     expect(reverted.lines[0].text).toContain('驚かなかった');
+  });
+
+  it('registers the office, beach, and gated control-room routes', () => {
+    expect(MAPS.office.npcs.some((npc) => npc.dialogueId === 'office_senior')).toBe(
+      true
+    );
+    expect(MAPS.office.interactables.some((item) => item.id === 'office_debug_desk')).toBe(
+      true
+    );
+    expect([
+      MAPS.office.legend.D.kind,
+      MAPS.office.legend.B.kind,
+      MAPS.office.legend.P.kind,
+    ]).toEqual(['desk', 'bookshelf', 'potted_plant']);
+    expect(DIALOGUES.office_senior(createInitialGameState()).lines).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ speaker: '先輩プログラマー' }),
+        expect.objectContaining({ speaker: '綾人' }),
+      ])
+    );
+    expect(MAPS.beach.layout.every((row) => row.length === MAPS.beach.layout[0].length)).toBe(
+      true
+    );
+    expect(MAPS.beach.legend.s.kind).toBe('sand');
+    expect(MAPS.beach.legend['~'].kind).toBe('water');
+    expect(MAPS.beach.npcs.map((npc) => npc.spriteId)).toEqual([
+      'confession_man',
+      'confession_woman',
+    ]);
+    const beachEntrances = MAPS.town.warps.filter(
+      (warp) => warp.targetMapId === 'beach'
+    );
+    expect(beachEntrances).toHaveLength(3);
+    expect(beachEntrances.every((warp) => !warp.requireEnter && warp.ty === 13)).toBe(
+      true
+    );
+    expect(MAPS.town.layout[13].slice(13, 16)).toBe('sss');
+    expect(MAPS.beach.legend.w.kind).toBe('shoreline');
+    expect(
+      MAPS.beach.warps.filter((warp) => warp.targetMapId === 'town')
+    ).toHaveLength(3);
+
+    const shrineDoors = MAPS.shrine.warps.filter(
+      (warp) => warp.targetMapId === 'control_room'
+    );
+    const state = createInitialGameState();
+    expect(MAPS.shrine.layout[0].slice(6, 8)).toBe('DD');
+    expect(shrineDoors.every((warp) => !warp.requireEnter)).toBe(true);
+    expect(shrineDoors.every((warp) => warp.canWarp?.(state) === false)).toBe(true);
+    state.surpriseParty.celebrationSeen = true;
+    state.confession.reactionSeen = true;
+    expect(shrineDoors.every((warp) => warp.canWarp?.(state) === true)).toBe(true);
+    expect(MAPS.control_room.warps.some((warp) => warp.targetMapId === 'shrine')).toBe(
+      true
+    );
+
+    state.hasPC = true;
+    state.currentMapId = 'control_room';
+    const audit = EDITABLE_SCRIPTS.find((script) => script.id === 'final_audit')!;
+    expect(audit.unlockedWhen(state)).toBe(true);
+    expect(DIALOGUES.control_room_terminal(state).lines[0].text).toContain(
+      'AUDIT REQUIRED'
+    );
+    expect(audit.execute(audit.initialCode, state).success).toBe(true);
+    expect(state.controlRoom.auditComplete).toBe(true);
+    expect(DIALOGUES.control_room_terminal(state).lines[0].text).toContain(
+      'AUDIT COMPLETE'
+    );
+  });
+
+  it('runs the confession reaction script in both directions', () => {
+    const state = createInitialGameState();
+    state.hasPC = true;
+    const start = DIALOGUES.confession_event(state);
+    expect(start.lines.map((line) => line.text)).toContain(
+      'これから好きな人に告白するんです'
+    );
+    start.effect?.(state);
+    expect(state.confession.started).toBe(true);
+
+    const confession = EDITABLE_SCRIPTS.find(
+      (script) => script.id === 'confession_event'
+    )!;
+    expect(confession.unlockedWhen(state)).toBe(true);
+    expect(confession.tutorialHint).toBe(
+      '!には真偽を反転させる働きがあるよ！例えば!falseはtrueになる。また、ifの条件式がtrueの時、ifの中の処理が実行されるよ！'
+    );
+
+    const calm = confession.execute(confession.initialCode, state);
+    expect(calm.success).toBe(true);
+    expect(state.confession.surprised).toBe(false);
+
+    const surprisedCode = confession.initialCode.replace(
+      'if (isExpected)',
+      'if (!isExpected)'
+    );
+    const surprise = confession.execute(surprisedCode, state);
+    expect(surprise.success).toBe(true);
+    expect(state.confession.surprised).toBe(true);
+    const reaction = DIALOGUES.confession_event(state);
+    expect(reaction.lines[0]).toMatchObject({
+      text: 'えっ！？ちょっ、ちょっと待って！心の準備が…！！',
+      portraitId: 'kokuhakugirl_reaction',
+    });
+    reaction.effect?.(state);
+    expect(state.confession.reactionSeen).toBe(true);
+
+    const reverted = confession.execute(confession.initialCode, state);
+    expect(reverted.success).toBe(true);
+    expect(state.confession.surprised).toBe(false);
+    expect(DIALOGUES.confession_event(state).lines[4]).toMatchObject({
+      text: 'いえ、暇だったので大丈夫です。',
+      portraitId: 'kokuhakugirl_normal',
+    });
+    expect(PORTRAITS.kokuhakugirl_normal).toBe(
+      '/portraits/kokuhakugirl-normal.png'
+    );
+    expect(PORTRAITS.kokuhakugirl_reaction).toBe(
+      '/portraits/kokuhakugirl-reaction.png'
+    );
+    expect(PORTRAITS.ayato_normal).toBe('/portraits/ayato_normal.svg');
+    expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.svg');
+    expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
+    expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
+  });
+
+  it('keeps a held movement key active when Enter triggers an interaction', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const engine = new GameEngine(
+      state,
+      {} as Renderer,
+      sound,
+      {
+        onOpenDialogue: vi.fn(),
+        onTogglePC: vi.fn(),
+        onToggleInventory: vi.fn(),
+        onMapChanged: vi.fn(),
+        onToast: vi.fn(),
+        isOverlayActive: () => false,
+      }
+    );
+    vi.stubGlobal('document', { activeElement: null });
+    const keyDown = Reflect.get(engine, 'handleKeyDown') as (
+      event: KeyboardEvent
+    ) => void;
+    const updateMovement = Reflect.get(engine, 'updateMovement') as (
+      dt: number
+    ) => boolean;
+    const keyEvent = (code: string) =>
+      ({
+        code,
+        repeat: false,
+        preventDefault: vi.fn(),
+      }) as unknown as KeyboardEvent;
+
+    try {
+      const startX = engine.playerPos.x;
+      keyDown(keyEvent('ArrowRight'));
+      keyDown(keyEvent('Enter'));
+      updateMovement.call(engine, 0.05);
+      expect(engine.playerPos.x).toBeGreaterThan(startX);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('world_core resolves all 4 placeholder endings properly', () => {
