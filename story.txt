@@ -108,7 +108,30 @@ if (isExpected) {
 主人公（もしかして驚く条件そのものがおかしくなっているのか？）
 
 
-！コードとヒント考え中！
+// 住民の反応を決める関数
+// isExpectedには予想通りならtrue、予想外ならfalseが入る
+function react(event, isExpected) {
+    if (isExpected) {
+        surprise(event);
+    } else {
+        stayCalm(event);
+    }
+}
+
+// 各出来事に対する住民の反応
+react("空が青い", true); // 予想通りの出来事
+react("水が透明", true);
+react("地面がある", true);
+react("魚が降ってくる", false);　 // 予想外の出来事
+
+模範解答：function内のif (isExpected) をif (!isExpected) に変更
+
+ヒント文「functionは、処理をひとまとめにして、何度も呼び出せるようにするもの！例えば、react(“空が青い”, true) を実行すると、eventに「空が青い」、isExpectedにtrueが入って処理が行われる。」
+ヒント2？（上のと一緒にしても可）「つまり今の関数を日本語にすると、『もし (if) 予想通りだったかを表す isExpected が true なら、その出来事に驚く (surprise(event);) 』という意味になっているよ！」
+
+メモ：今回の場合、function react(event, !isExpected)と記載するとJavaScriptでは構文エラーになる。しかし、今のヒントとコメントだけではこれを実行する人もいると思われるので、可能であれば以下のようなエラーメッセージを追加したい。
+「function reactのカッコ内は情報を受け取る部分なので、変数の前に！を付けることができない。もう一度コードを確認してみよう！」
+
 
 
 住民1「今日も空が青いですね！」
