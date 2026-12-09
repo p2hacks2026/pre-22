@@ -44,7 +44,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
       targetTx: 11,
       targetTy: 6,
       targetDir: 'left',
-      requireEnter: false,
+      requireEnter: true,
     },
     {
       id: 'control_room_exit_right',
@@ -54,7 +54,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
       targetTx: 11,
       targetTy: 7,
       targetDir: 'left',
-      requireEnter: false,
+      requireEnter: true,
     },
   ],
 };

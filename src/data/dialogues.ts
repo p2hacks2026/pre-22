@@ -88,6 +88,8 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   confession_event: (state) => confessionDialogue(state),
 
+  overreact_residents: (state) => overreactResidentsDialogue(state),
+
   control_room_terminal: (state) => {
     if (!state.controlRoom.auditComplete) {
       return {
@@ -331,6 +333,49 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     };
   },
 };
+
+function overreactResidentsDialogue(state: GameState): InteractionResult {
+  if (state.overreactResidents.fixed) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '住民1', text: '今日も空が青いですね！' },
+        { speaker: '住民2', text: '水が透き通っていて綺麗ですね' },
+        { speaker: '綾人', text: '（よし、落ち着いたみたいだ）' },
+        { speaker: 'シーン', text: '再び空から巨大な魚が降ってくる。' },
+        { speaker: '住民', text: 'うわああああ！！なんで空から魚が！？' },
+        { speaker: '綾人', text: 'うん、正常だ。' },
+        { speaker: '綾人', text: '……いや、空から魚が降ってくること自体は正常なのか？' },
+      ],
+      effect: (s) => {
+        s.overreactResidents.reactionSeen = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '住民1', text: 'うわあああああ！！' },
+      { speaker: '綾人', text: 'どうしました！？何かあったんですか！？' },
+      { speaker: '住民1', text: '見てください！！空が青いんです！！！' },
+      { speaker: '綾人', text: '…え？' },
+      { speaker: '住民2', text: 'うわああああ！！水が透明だぞー！' },
+      { speaker: '住民3', text: 'うわああああ！！今日も地面がある！！' },
+      { speaker: '綾人', text: '（この人たち、当たり前のことに驚きすぎじゃないか…？）' },
+      { speaker: 'シーン', text: '突然、空から巨大な魚が降ってくる。' },
+      { speaker: '綾人', text: 'うわああああ！！' },
+      { speaker: '住民', text: 'あ、魚ですね。' },
+      { speaker: '綾人', text: 'そこは驚くところでしょ！？' },
+      { speaker: '綾人', text: '（今までは驚くべき場面で驚かない人が多かったけど、この人は当たり前のことに驚いている）' },
+      { speaker: '綾人', text: '（もしかして驚く条件そのものがおかしくなっているのか？）' },
+    ],
+    effect: (s) => {
+      s.overreactResidents.started = true;
+      s.overreactResidents.reactionSeen = true;
+    },
+  };
+}
 
 function confessionDialogue(state: GameState): InteractionResult {
   if (state.confession.surprised) {

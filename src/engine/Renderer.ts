@@ -282,6 +282,25 @@ export class Renderer {
         ctx.fillRect(x + 33, y + 31, 2, 2);
         break;
       }
+      case 'residential_gate': {
+        ctx.fillStyle = TILE_COLORS.residential_gate;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 5, y + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+        ctx.fillStyle = '#4a2c18';
+        ctx.fillRect(x + 10, y + 10, TILE_SIZE - 20, TILE_SIZE - 20);
+        break;
+      }
+      case 'beach_gate': {
+        ctx.fillStyle = TILE_COLORS.beach_gate;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5eead4';
+        ctx.fillRect(x + 5, y + 5, TILE_SIZE - 10, 5);
+        ctx.fillRect(x + 5, y + TILE_SIZE - 10, TILE_SIZE - 10, 5);
+        ctx.fillStyle = '#134e4a';
+        ctx.fillRect(x + 14, y + 10, TILE_SIZE - 28, TILE_SIZE - 20);
+        break;
+      }
       case 'shoreline': {
         ctx.fillStyle = TILE_COLORS.sand_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -513,6 +532,22 @@ export class Renderer {
       ctx.fillRect(cx + 3, cy + 17, 5, 11);
       ctx.fillRect(cx + 16, cy + 17, 5, 11);
       ctx.fillRect(cx + 10, cy + 17, 4, 4);
+    } else if (paletteId === 'resident_1') {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy + 17);
+      ctx.lineTo(cx + 14, cy + 17);
+      ctx.lineTo(cx + 15, cy + 27);
+      ctx.lineTo(cx + 12, cy + 25);
+      ctx.lineTo(cx + 9, cy + 27);
+      ctx.closePath();
+      ctx.fill();
+    } else if (paletteId === 'resident_2') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 25, 18, 4);
+    } else if (paletteId === 'resident_3') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 8, cy + 17, 8, 3);
     } else if (paletteId === 'confession_man') {
       ctx.fillStyle = p.accent;
       ctx.beginPath();

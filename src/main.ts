@@ -93,8 +93,16 @@ class AppController {
     });
 
     this.pcModal = new PCEditorModal(this.state, this.sound, {
-      onClose: (girlBecameSurprised, confessionBecameSurprised) => {
+      onClose: (
+        girlBecameSurprised,
+        confessionBecameSurprised,
+        residentsBecameFixed
+      ) => {
         this.refreshHud();
+        if (residentsBecameFixed) {
+          this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
+          return;
+        }
         if (
           girlBecameSurprised &&
           !this.state.surpriseParty.celebrationSeen

@@ -30,6 +30,7 @@ export class GameEngine {
   private rafId: number | null = null;
   private lastTime = 0;
   private warpCooldownMs = 0;
+  private warpExitTile: { mapId: string; tx: number; ty: number } | null = null;
   private stepSoundTimer = 0;
 
   public playerPos: PlayerPosition = {
@@ -54,6 +55,8 @@ export class GameEngine {
       dir: 'down',
     };
     this.state.currentMapId = 'room';
+    this.warpCooldownMs = 0;
+    this.warpExitTile = null;
     this.callbacks.onMapChanged(this.getCurrentMap());
   }
 
@@ -81,6 +84,7 @@ export class GameEngine {
       dir,
     };
     this.warpCooldownMs = 350;
+    this.warpExitTile = { mapId, tx, ty };
     this.sound.play('unlock');
     this.callbacks.onMapChanged(map);
   }
@@ -303,7 +307,7 @@ export class GameEngine {
   }
 
   private checkStepWarp(map: MapDefinition): void {
-    if (this.warpCooldownMs > 0) return;
+    if (this.isWarpTransitionBlocked(map)) return;
 
     const centerTx = Math.floor((this.playerPos.x + TILE_SIZE / 2) / TILE_SIZE);
     const centerTy = Math.floor((this.playerPos.y + TILE_SIZE / 2) / TILE_SIZE);
@@ -319,6 +323,14 @@ export class GameEngine {
   }
 
   private performWarp(warp: MapDefinition['warps'][number]): void {
+    if (
+      !warp.requireEnter &&
+      this.isWarpTransitionBlocked(this.getCurrentMap())
+    ) {
+      this.callbacks.onToast('出口から少し離れてから移動してください。');
+      return;
+    }
+
     if (warp.onWarp) {
       warp.onWarp(this.state);
     }
@@ -330,6 +342,25 @@ export class GameEngine {
     );
     const newMap = this.getCurrentMap();
     this.callbacks.onToast(`${newMap.name} に移動した`);
+  }
+
+  private isWarpTransitionBlocked(map: MapDefinition): boolean {
+    if (this.warpCooldownMs > 0) return true;
+    if (!this.warpExitTile) return false;
+
+    const centerTx = Math.floor((this.playerPos.x + TILE_SIZE / 2) / TILE_SIZE);
+    const centerTy = Math.floor((this.playerPos.y + TILE_SIZE / 2) / TILE_SIZE);
+    const { mapId, tx, ty } = this.warpExitTile;
+    if (
+      mapId === map.id &&
+      Math.abs(centerTx - tx) <= 1 &&
+      Math.abs(centerTy - ty) <= 1
+    ) {
+      return true;
+    }
+
+    this.warpExitTile = null;
+    return false;
   }
 
   private getFacingTileCoords(): { tx: number; ty: number } {

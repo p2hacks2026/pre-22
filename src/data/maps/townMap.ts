@@ -21,8 +21,8 @@ export const TOWN_MAP: MapDefinition = {
     'T.......pp..fhhh.T',
     'T..ff...pp..fhjh.T',
     'T.......pp.......T',
-    'T..ff........ff..T',
-    'TTTTTTTTTTTTTsssTT',
+    'T..ff...pp...ff..T',
+    'TTTTTTTTRRTTTBBBTT',
   ],
   legend: {
     '#': { kind: 'wall_stone', solid: true },
@@ -36,6 +36,8 @@ export const TOWN_MAP: MapDefinition = {
     h: { kind: 'house_front', solid: true },
     j: { kind: 'house_door', solid: true },
     s: { kind: 'sand', solid: false },
+    R: { kind: 'residential_gate', solid: true },
+    B: { kind: 'beach_gate', solid: true },
   },
   npcs: [
     {
@@ -115,15 +117,35 @@ export const TOWN_MAP: MapDefinition = {
       targetDir: 'down',
       requireEnter: true,
     },
-    ...[14, 15, 16].map((tx, index) => ({
+    {
+      id: 'town_to_residential_left',
+      tx: 8,
+      ty: 13,
+      targetMapId: 'residential',
+      targetTx: 8,
+      targetTy: 2,
+      targetDir: 'down',
+      requireEnter: true,
+    },
+    {
+      id: 'town_to_residential_right',
+      tx: 9,
+      ty: 13,
+      targetMapId: 'residential',
+      targetTx: 9,
+      targetTy: 2,
+      targetDir: 'down',
+      requireEnter: true,
+    },
+    ...[13, 14, 15].map((tx, index) => ({
       id: `town_to_beach_${index}`,
       tx,
       ty: 13,
       targetMapId: 'beach',
-      targetTx: 6 + index,
-      targetTy: 9,
-      targetDir: 'down' as const,
-      requireEnter: false,
+      targetTx: 1 + index,
+      targetTy: 5,
+      targetDir: 'right' as const,
+      requireEnter: true,
     })),
     {
       id: 'town_north_gate_left',
@@ -133,7 +155,7 @@ export const TOWN_MAP: MapDefinition = {
       targetTx: 6,
       targetTy: 10,
       targetDir: 'up',
-      requireEnter: false,
+      requireEnter: true,
       canWarp: (state) => state.gate.northOpen,
       blockedMessage:
         '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
@@ -146,7 +168,7 @@ export const TOWN_MAP: MapDefinition = {
       targetTx: 7,
       targetTy: 10,
       targetDir: 'up',
-      requireEnter: false,
+      requireEnter: true,
       canWarp: (state) => state.gate.northOpen,
       blockedMessage:
         '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',

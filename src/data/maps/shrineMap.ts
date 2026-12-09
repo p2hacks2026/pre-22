@@ -71,7 +71,7 @@ export const SHRINE_MAP: MapDefinition = {
       targetTx: 8,
       targetTy: 1,
       targetDir: 'down',
-      requireEnter: false,
+      requireEnter: true,
       canWarp: () => true,
     },
     {
@@ -82,7 +82,7 @@ export const SHRINE_MAP: MapDefinition = {
       targetTx: 9,
       targetTy: 1,
       targetDir: 'down',
-      requireEnter: false,
+      requireEnter: true,
       canWarp: () => true,
     },
     ...[6, 7].map((tx, index) => ({
@@ -93,7 +93,7 @@ export const SHRINE_MAP: MapDefinition = {
       targetTx: 6 + index,
       targetTy: 1,
       targetDir: 'down' as const,
-      requireEnter: false,
+      requireEnter: true,
       canWarp: (state: GameState) =>
         state.surpriseParty.celebrationSeen && state.confession.reactionSeen,
       blockedMessage:

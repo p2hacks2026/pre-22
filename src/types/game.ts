@@ -76,6 +76,11 @@ export interface GameState {
     surprised: boolean;
     reactionSeen: boolean;
   };
+  overreactResidents: {
+    started: boolean;
+    fixed: boolean;
+    reactionSeen: boolean;
+  };
   controlRoom: {
     auditComplete: boolean;
   };
@@ -131,6 +136,8 @@ export type TileKind =
   | 'house_door'
   | 'sand'
   | 'shoreline'
+  | 'residential_gate'
+  | 'beach_gate'
   | 'control_door';
 
 export interface TileLegendEntry {

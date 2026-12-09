@@ -418,6 +418,87 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    id: 'resident_reactions',
+    fileName: 'resident_reactions.js',
+    title: '住民の反応判定',
+    description: '出来事が予想通りかどうかで住宅街の住民の反応を決めるプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [3],
+    tutorialHint:
+      'functionは処理をひとまとめにして、何度も呼び出せるものだよ。たとえば react("空が青い", true) を実行すると、eventに「空が青い」、isExpectedにtrueが入り、その情報を使った処理が行われるよ。今の関数は「もし(if)予想通りだったかを表すisExpectedがtrueなら、その出来事に驚く(surprise(event);)」という意味になっているよ。！は真偽を反転させる働きがあるので、模範解答は関数内の if (isExpected) を if (!isExpected) に変更することだよ。',
+    unlockedWhen: (state) => state.hasPC && state.overreactResidents.started,
+    initialCode: [
+      '// 住民の反応を決める関数',
+      'function react(event, isExpected) {',
+      '  if (isExpected) {',
+      '    surprise(event);',
+      '  } else {',
+      '    stayCalm(event);',
+      '  }',
+      '}',
+      '',
+      '// 各出来事に対する住民の反応',
+      'react("空が青い", true);',
+      'react("水が透明", true);',
+      'react("地面がある", true);',
+      'react("魚が降ってくる", false);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      if (/function\s+react\s*\(\s*event\s*,\s*!\s*isExpected\s*\)/.test(userCode)) {
+        return {
+          success: false,
+          logs: [],
+          errorMessage:
+            'function reactのカッコ内は情報を受け取る部分なので、変数の前に！を付けることができない。もう一度コードを確認してみよう！',
+          worldChangeNotices: [],
+        };
+      }
+
+      let unexpectedEventSurprised = false;
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: (event: unknown) => {
+            if (event === '魚が降ってくる') {
+              unexpectedEventSurprised = true;
+            }
+          },
+          stayCalm: () => {},
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasFixed = state.overreactResidents.fixed;
+      state.overreactResidents.fixed = unexpectedEventSurprised;
+      const worldChangeNotices: string[] = [];
+      if (!wasFixed && state.overreactResidents.fixed) {
+        worldChangeNotices.push('住宅街の住民が、予想外の出来事に驚くようになった！');
+      } else if (wasFixed && !state.overreactResidents.fixed) {
+        worldChangeNotices.push('住宅街の住民の反応が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[RESIDENTS] fixed = ${state.overreactResidents.fixed}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
     id: 'final_audit',
     fileName: 'final_audit.js',
     title: '世界の最終監査',

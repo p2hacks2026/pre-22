@@ -54,6 +54,11 @@ export function createInitialGameState(): GameState {
       surprised: false,
       reactionSeen: false,
     },
+    overreactResidents: {
+      started: false,
+      fixed: false,
+      reactionSeen: false,
+    },
     controlRoom: {
       auditComplete: false,
     },

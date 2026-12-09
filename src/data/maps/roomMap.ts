@@ -238,7 +238,7 @@ export const ROOM_MAP: MapDefinition = {
       targetTx: 3,
       targetTy: 7,
       targetDir: 'down',
-      requireEnter: false,
+      requireEnter: true,
       canWarp: (state) => !state.door.roomLocked,
       blockedMessage:
         'ドアはロックされている。まずは机の上のPCを探し、[Space]キーで `room_door.js` のコードを書き換えよう！',

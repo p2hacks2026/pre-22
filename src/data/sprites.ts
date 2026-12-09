@@ -82,6 +82,27 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     pants: '#44403c',
     accent: '#a3e635',
   },
+  resident_1: {
+    skin: '#f6cfa6',
+    hair: '#713f12',
+    shirt: '#be123c',
+    pants: '#3f3f46',
+    accent: '#fda4af',
+  },
+  resident_2: {
+    skin: '#e9b98f',
+    hair: '#1e3a5f',
+    shirt: '#0369a1',
+    pants: '#292524',
+    accent: '#7dd3fc',
+  },
+  resident_3: {
+    skin: '#f1c7a5',
+    hair: '#365314',
+    shirt: '#7c3aed',
+    pants: '#334155',
+    accent: '#d8b4fe',
+  },
 };
 
 export const TILE_COLORS = {
@@ -101,6 +122,8 @@ export const TILE_COLORS = {
   sand_a: '#e9c77b',
   sand_b: '#d9b66d',
   shoreline: '#b7e6ed',
+  residential_gate: '#4a2c18',
+  beach_gate: '#0f766e',
   wall_stone_top: '#334155',
   wall_stone_front: '#475569',
   shrine_floor_a: '#1e293b',

@@ -231,11 +231,73 @@ describe('CodeSandbox & Script Mechanics', () => {
       (warp) => warp.targetMapId === 'beach'
     );
     expect(beachEntrances).toHaveLength(3);
-    expect(beachEntrances.every((warp) => !warp.requireEnter && warp.ty === 13)).toBe(
+    expect(beachEntrances.every((warp) => warp.requireEnter && warp.ty === 13)).toBe(
       true
     );
-    expect(MAPS.town.layout[13].slice(13, 16)).toBe('sss');
+    expect(beachEntrances.map((warp) => warp.tx)).toEqual([13, 14, 15]);
+    expect(MAPS.town.layout[13].slice(13, 16)).toBe('BBB');
+    expect(MAPS.town.legend.B).toMatchObject({
+      kind: 'beach_gate',
+      solid: true,
+    });
+    expect(
+      beachEntrances.every(
+        (warp) => MAPS.town.legend[MAPS.town.layout[warp.ty][warp.tx]].solid
+      )
+    ).toBe(true);
+    expect(
+      beachEntrances.every(
+        (warp) =>
+          warp.targetTx >= 1 &&
+          warp.targetTx <= 3 &&
+          warp.targetTy === 5 &&
+          warp.targetDir === 'right' &&
+          !MAPS.beach.warps.some(
+            (beachWarp) =>
+              beachWarp.tx === warp.targetTx &&
+              beachWarp.ty === warp.targetTy
+          )
+      )
+    ).toBe(true);
+    const beachExits = MAPS.beach.warps.filter(
+      (warp) => warp.targetMapId === 'town'
+    );
+    expect(beachExits).toHaveLength(3);
+    expect(beachExits.every((warp) => warp.tx === 0)).toBe(true);
+    expect(beachExits.map((warp) => warp.ty)).toEqual([6, 7, 8]);
+    expect(beachExits.every((warp) => warp.requireEnter && warp.ty < 10)).toBe(true);
+    expect(beachExits.every((warp) => MAPS.beach.layout[warp.ty][0] === 'B')).toBe(
+      true
+    );
+    expect(MAPS.beach.legend.B).toMatchObject({
+      kind: 'beach_gate',
+      solid: true,
+    });
+    expect(
+      beachExits.every(
+        (warp) => MAPS.beach.legend[MAPS.beach.layout[warp.ty][0]].solid
+      )
+    ).toBe(true);
+    expect(beachExits.every((warp) => warp.targetTx >= 13 && warp.targetTx <= 15)).toBe(
+      true
+    );
+    expect(
+      beachExits.every(
+        (warp) =>
+          warp.requireEnter &&
+          !MAPS.town.legend[MAPS.town.layout[warp.targetTy][warp.targetTx]]
+            .solid &&
+          !MAPS.town.warps.some(
+            (townWarp) =>
+              townWarp.tx === warp.targetTx && townWarp.ty === warp.targetTy
+          )
+      )
+    ).toBe(true);
     expect(MAPS.beach.legend.w.kind).toBe('shoreline');
+    expect(MAPS.beach.npcs).toMatchObject([
+      { id: 'confession_man', tx: 6, ty: 5, dir: 'right' },
+      { id: 'confession_woman', tx: 9, ty: 5, dir: 'left' },
+    ]);
     expect(
       MAPS.beach.warps.filter((warp) => warp.targetMapId === 'town')
     ).toHaveLength(3);
@@ -245,7 +307,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     );
     const state = createInitialGameState();
     expect(MAPS.shrine.layout[0].slice(6, 8)).toBe('DD');
-    expect(shrineDoors.every((warp) => !warp.requireEnter)).toBe(true);
+    expect(shrineDoors.every((warp) => warp.requireEnter)).toBe(true);
     expect(shrineDoors.every((warp) => warp.canWarp?.(state) === false)).toBe(true);
     state.surpriseParty.celebrationSeen = true;
     state.confession.reactionSeen = true;
@@ -253,6 +315,11 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(MAPS.control_room.warps.some((warp) => warp.targetMapId === 'shrine')).toBe(
       true
     );
+    expect(
+      Object.values(MAPS)
+        .flatMap((map) => map.warps)
+        .every((warp) => warp.requireEnter)
+    ).toBe(true);
 
     state.hasPC = true;
     state.currentMapId = 'control_room';
@@ -322,6 +389,223 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.svg');
     expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
     expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
+  });
+
+  it('connects the town path to a residential map with multiple visible homes', () => {
+    const town = MAPS.town;
+    const residential = MAPS.residential;
+
+    expect(residential.id).toBe('residential');
+    expect(residential.layout.every((row) => row.length === 18)).toBe(true);
+    expect(residential.layout[11].match(/j/g)).toHaveLength(2);
+    expect(residential.npcs.map((npc) => npc.name)).toEqual([
+      '住民1',
+      '住民2',
+      '住民3',
+    ]);
+    expect(residential.npcs.map((npc) => npc.spriteId)).toEqual([
+      'resident_1',
+      'resident_2',
+      'resident_3',
+    ]);
+    expect(town.layout[13].slice(8, 10)).toBe('RR');
+    expect(residential.layout[0].slice(8, 10)).toBe('RR');
+    expect(town.legend.R).toMatchObject({
+      kind: 'residential_gate',
+      solid: true,
+    });
+    expect(residential.legend.R).toMatchObject({
+      kind: 'residential_gate',
+      solid: true,
+    });
+    const residentialEntrances = town.warps.filter(
+      (warp) => warp.targetMapId === 'residential'
+    );
+    expect(residentialEntrances).toHaveLength(2);
+    expect(
+      residentialEntrances.every(
+        (warp) =>
+          warp.requireEnter &&
+          town.legend[town.layout[warp.ty][warp.tx]].solid &&
+          warp.ty === 13 &&
+          warp.targetTx >= 8 &&
+          warp.targetTx <= 9 &&
+          warp.targetTy === 2 &&
+          !residential.warps.some(
+            (residentialWarp) =>
+              residentialWarp.tx === warp.targetTx &&
+              residentialWarp.ty === warp.targetTy
+          )
+      )
+    ).toBe(true);
+    const residentialExits = residential.warps.filter(
+      (warp) => warp.targetMapId === 'town'
+    );
+    expect(residentialExits).toHaveLength(2);
+    expect(
+      residentialExits.every(
+        (warp) =>
+          warp.requireEnter &&
+          residential.legend[residential.layout[warp.ty][warp.tx]].solid &&
+          warp.targetTy === 11 &&
+          !town.warps.some(
+            (townWarp) =>
+              townWarp.tx === warp.targetTx && townWarp.ty === warp.targetTy
+          )
+      )
+    ).toBe(true);
+    expect(residential.warps.every((warp) => warp.requireEnter)).toBe(true);
+    for (let tx = 0; tx < residential.layout[11].length; tx++) {
+      if (residential.layout[11][tx] !== 'j') continue;
+      const tileBelowDoor = residential.layout[12][tx];
+      expect(residential.legend[tileBelowDoor].kind).toBe('path');
+      expect(residential.legend[tileBelowDoor].solid).toBe(false);
+    }
+  });
+
+  it('keeps the player clear of adjacent auto-warps immediately after map movement', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const engine = new GameEngine(state, {} as Renderer, sound, {
+      onOpenDialogue: vi.fn(),
+      onTogglePC: vi.fn(),
+      onToggleInventory: vi.fn(),
+      onMapChanged: vi.fn(),
+      onToast: vi.fn(),
+      isOverlayActive: () => false,
+    });
+    const isWarpTransitionBlocked = Reflect.get(
+      engine,
+      'isWarpTransitionBlocked'
+    ) as (map: (typeof MAPS)[string]) => boolean;
+    const performWarp = Reflect.get(engine, 'performWarp') as (
+      warp: (typeof MAPS)[string]['warps'][number]
+    ) => void;
+
+    engine.moveToMap('beach', 1, 7, 'right');
+    Reflect.set(engine, 'warpCooldownMs', 0);
+    engine.playerPos.x = 0;
+    expect(isWarpTransitionBlocked.call(engine, MAPS.beach)).toBe(true);
+    const beachExit = MAPS.beach.warps.find(
+      (warp) => warp.tx === 0 && warp.ty === 7
+    )!;
+    const automaticWarp = { ...beachExit, requireEnter: false };
+    performWarp.call(
+      engine,
+      automaticWarp
+    );
+    expect(state.currentMapId).toBe('beach');
+
+    engine.playerPos.x = 3 * 48;
+    performWarp.call(engine, automaticWarp);
+    expect(state.currentMapId).toBe('town');
+    expect(Reflect.get(engine, 'warpExitTile')).toMatchObject({
+      mapId: 'town',
+      tx: 14,
+      ty: 12,
+    });
+  });
+
+  it('uses Enter-facing targets for residential and beach connections', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const engine = new GameEngine(state, {} as Renderer, sound, {
+      onOpenDialogue: vi.fn(),
+      onTogglePC: vi.fn(),
+      onToggleInventory: vi.fn(),
+      onMapChanged: vi.fn(),
+      onToast: vi.fn(),
+      isOverlayActive: () => false,
+    });
+    const findFacingTarget = Reflect.get(engine, 'findFacingTarget') as (
+      map: (typeof MAPS)[string]
+    ) => { tx: number; ty: number; label: string } | null;
+    const checkCollision = Reflect.get(engine, 'checkCollision') as (
+      map: (typeof MAPS)[string],
+      x: number,
+      y: number
+    ) => boolean;
+    const triggerInteraction = Reflect.get(engine, 'triggerInteraction') as () => void;
+
+    engine.moveToMap('town', 8, 12, 'down');
+    expect(checkCollision.call(engine, MAPS.town, 8 * 48, 13 * 48)).toBe(true);
+    expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('residential');
+
+    engine.moveToMap('town', 13, 12, 'down');
+    expect(checkCollision.call(engine, MAPS.town, 13 * 48, 13 * 48)).toBe(true);
+    expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('beach');
+
+    engine.moveToMap('beach', 1, 7, 'left');
+    expect(checkCollision.call(engine, MAPS.beach, 0, 7 * 48)).toBe(true);
+    expect(findFacingTarget.call(engine, MAPS.beach)?.label).toBe('移動する');
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('town');
+  });
+
+  it('reversibly switches residential reactions and reports invalid parameter negation', () => {
+    const state = createInitialGameState();
+    state.hasPC = true;
+    const initialDialogue = DIALOGUES.overreact_residents(state);
+    expect(initialDialogue.lines.map((line) => line.text)).toContain(
+      '見てください！！空が青いんです！！！'
+    );
+    initialDialogue.effect?.(state);
+    expect(state.overreactResidents).toEqual({
+      started: true,
+      fixed: false,
+      reactionSeen: true,
+    });
+
+    const script = EDITABLE_SCRIPTS.find(
+      (candidate) => candidate.id === 'resident_reactions'
+    )!;
+    expect(script.isTutorial).toBe(true);
+    expect(script.unlockedWhen(state)).toBe(true);
+    expect(script.tutorialHint).toContain('react("空が青い", true)');
+    expect(script.tutorialHint).toContain('if (!isExpected)');
+
+    const initialRun = script.execute(script.initialCode, state);
+    expect(initialRun.success).toBe(true);
+    expect(state.overreactResidents.fixed).toBe(false);
+
+    const invalid = script.execute(
+      script.initialCode.replace('event, isExpected', 'event, !isExpected'),
+      state
+    );
+    expect(invalid.success).toBe(false);
+    expect(invalid.errorMessage).toBe(
+      'function reactのカッコ内は情報を受け取る部分なので、変数の前に！を付けることができない。もう一度コードを確認してみよう！'
+    );
+
+    const correctedCode = script.initialCode.replace(
+      'if (isExpected)',
+      'if (!isExpected)'
+    );
+    const correctedRun = script.execute(correctedCode, state);
+    expect(correctedRun.success).toBe(true);
+    expect(state.overreactResidents.fixed).toBe(true);
+    expect(DIALOGUES.overreact_residents(state).lines.map((line) => line.text)).toEqual([
+      '今日も空が青いですね！',
+      '水が透き通っていて綺麗ですね',
+      '（よし、落ち着いたみたいだ）',
+      '再び空から巨大な魚が降ってくる。',
+      'うわああああ！！なんで空から魚が！？',
+      'うん、正常だ。',
+      '……いや、空から魚が降ってくること自体は正常なのか？',
+    ]);
+
+    const restoredRun = script.execute(script.initialCode, state);
+    expect(restoredRun.success).toBe(true);
+    expect(state.overreactResidents.fixed).toBe(false);
+    expect(DIALOGUES.overreact_residents(state).lines[0].text).toBe(
+      'うわあああああ！！'
+    );
   });
 
   it('keeps a held movement key active when Enter triggers an interaction', () => {
