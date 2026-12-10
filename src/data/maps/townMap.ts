@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../types/game';
+import type { GameState, MapDefinition } from '../../types/game';
 
 /**
  * 仮本編マップ1：はじまりの広場
@@ -15,14 +15,14 @@ export const TOWN_MAP: MapDefinition = {
     'T..ff...pp...~~..T',
     'T.####..pp...~~..T',
     'T.#..#..pp.......T',
-    'T.#D##..ppppppp..T',
+    'T.#D##..ppppppp..J',
     'T..p....pp....p..T',
     'T..ppppppp....p..T',
-    'T.......pp..ffp..T',
-    'T..ff...pp..ff...T',
+    'T.......pp..fhhh.T',
+    'T..ff...pp..fhjh.T',
     'T.......pp.......T',
-    'T..ff........ff..T',
-    'TTTTTTTTTTTTTTTTTT',
+    'T..ff...pp...ff..T',
+    'TTTTTTTTRRTTTBBBTT',
   ],
   legend: {
     '#': { kind: 'wall_stone', solid: true },
@@ -33,6 +33,12 @@ export const TOWN_MAP: MapDefinition = {
     'f': { kind: 'flower', solid: false },
     'D': { kind: 'door_room', solid: true },
     'G': { kind: 'gate_north', solid: true },
+    h: { kind: 'house_front', solid: true },
+    j: { kind: 'house_door', solid: true },
+    s: { kind: 'sand', solid: false },
+    R: { kind: 'residential_gate', solid: true },
+    B: { kind: 'beach_gate', solid: true },
+    J: { kind: 'jewelry_gate', solid: true },
   },
   npcs: [
     {
@@ -50,7 +56,7 @@ export const TOWN_MAP: MapDefinition = {
       tx: 14,
       ty: 7,
       dir: 'left',
-      spriteId: 'villager',
+      spriteId: 'allen',
       dialogueId: 'villager_allen',
     },
   ],
@@ -103,30 +109,104 @@ export const TOWN_MAP: MapDefinition = {
       canWarp: () => true,
     },
     {
+      id: 'town_to_party_house',
+      tx: 14,
+      ty: 10,
+      targetMapId: 'party_house',
+      targetTx: 7,
+      targetTy: 10,
+      targetDir: 'down',
+      requireEnter: true,
+    },
+    {
+      id: 'town_to_jewelry_shop',
+      tx: 17,
+      ty: 6,
+      targetMapId: 'jewelry_shop',
+      targetTx: 1,
+      targetTy: 6,
+      targetDir: 'left',
+      requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、宝石店へ向かおう。',
+    },
+    {
+      id: 'town_to_residential_left',
+      tx: 8,
+      ty: 13,
+      targetMapId: 'residential',
+      targetTx: 8,
+      targetTy: 2,
+      targetDir: 'down',
+      requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、住宅街へ向かおう。',
+    },
+    {
+      id: 'town_to_residential_right',
+      tx: 9,
+      ty: 13,
+      targetMapId: 'residential',
+      targetTx: 9,
+      targetTy: 2,
+      targetDir: 'down',
+      requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、住宅街へ向かおう。',
+    },
+    ...[13, 14, 15].map((tx, index) => ({
+      id: `town_to_beach_${index}`,
+      tx,
+      ty: 13,
+      targetMapId: 'beach',
+      targetTx: 1 + index,
+      targetTy: 5,
+      targetDir: 'right' as const,
+      requireEnter: true,
+      canWarp: (state: GameState) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、浜辺へ向かおう。',
+    })),
+    {
       id: 'town_north_gate_left',
       tx: 8,
       ty: 0,
-      targetMapId: 'shrine',
+      targetMapId: 'control_room',
       targetTx: 6,
-      targetTy: 10,
-      targetDir: 'up',
-      requireEnter: false,
-      canWarp: (state) => state.gate.northOpen,
+      targetTy: 1,
+      targetDir: 'down',
+      requireEnter: true,
+      canWarp: (state) =>
+        state.gate.northOpen &&
+        state.surpriseParty.phase === 'completed' &&
+        state.confession.reactionSeen &&
+        state.overreactResidents.fixed &&
+        state.kindGuard.fixed &&
+        state.kindGuard.reactionSeen,
       blockedMessage:
-        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
     {
       id: 'town_north_gate_right',
       tx: 9,
       ty: 0,
-      targetMapId: 'shrine',
+      targetMapId: 'control_room',
       targetTx: 7,
-      targetTy: 10,
-      targetDir: 'up',
-      requireEnter: false,
-      canWarp: (state) => state.gate.northOpen,
+      targetTy: 1,
+      targetDir: 'down',
+      requireEnter: true,
+      canWarp: (state) =>
+        state.gate.northOpen &&
+        state.surpriseParty.phase === 'completed' &&
+        state.confession.reactionSeen &&
+        state.overreactResidents.fixed &&
+        state.kindGuard.fixed &&
+        state.kindGuard.reactionSeen,
       blockedMessage:
-        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
   ],
 };

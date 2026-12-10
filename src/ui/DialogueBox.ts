@@ -8,7 +8,7 @@ import type {
 import { PORTRAITS, SPEAKER_DEFAULT_PORTRAITS } from '../data/portraits';
 
 export interface DialogueCallbacks {
-  onClose: () => void;
+  onClose: (result: InteractionResult) => void;
   onTriggerEnding: (endingId: string) => void;
 }
 
@@ -18,6 +18,7 @@ interface PortraitSlot {
   image: HTMLImageElement;
   speaker?: string;
   portraitId?: string;
+  loadToken: number;
 }
 
 /**
@@ -31,6 +32,7 @@ export class DialogueBox {
   private choicesEl: HTMLElement;
   private promptEl: HTMLElement;
   private portraitSlots: Record<PortraitPosition, PortraitSlot>;
+  private portraitAvailability = new Map<string, Promise<boolean>>();
   private activePortraitPosition?: PortraitPosition;
 
   private activeResult: InteractionResult | null = null;
@@ -49,13 +51,13 @@ export class DialogueBox {
     const portraitStage = document.createElement('div');
     portraitStage.className = 'portrait-stage';
     const portraitSlots = {} as Record<PortraitPosition, PortraitSlot>;
-    (['left', 'center', 'right'] as const).forEach((position) => {
+    (['left', 'right'] as const).forEach((position) => {
       const image = document.createElement('img');
       image.className = `portrait-slot portrait-slot-${position}`;
       image.alt = '';
       image.hidden = true;
       image.setAttribute('aria-hidden', 'true');
-      portraitSlots[position] = { image };
+      portraitSlots[position] = { image, loadToken: 0 };
       portraitStage.appendChild(image);
     });
     this.portraitSlots = portraitSlots;
@@ -176,7 +178,7 @@ export class DialogueBox {
     this.isOpen = false;
     this.activeResult = null;
     this.root.classList.add('hidden');
-    this.callbacks.onClose();
+    this.callbacks.onClose(result);
 
     if (endingId) {
       this.callbacks.onTriggerEnding(endingId);
@@ -196,6 +198,10 @@ export class DialogueBox {
     } else {
       this.speakerEl.classList.add('hidden');
     }
+    this.speakerEl.classList.toggle(
+      'is-senior',
+      line.speaker === '先輩プログラマー'
+    );
 
     this.textEl.textContent = line.text;
 
@@ -220,89 +226,108 @@ export class DialogueBox {
     const portraitId =
       line.portraitId ??
       (line.speaker ? SPEAKER_DEFAULT_PORTRAITS[line.speaker] : undefined);
-    let activePosition: PortraitPosition | undefined;
-
-    if (portraitId) {
-      const existingPosition = (['left', 'center', 'right'] as const).find(
-        (position) => {
-          const slot = this.portraitSlots[position];
-          return (
-            (line.speaker !== undefined && slot.speaker === line.speaker) ||
-            slot.portraitId === portraitId
-          );
-        }
-      );
-      const position =
-        line.portraitPos ??
-        existingPosition ??
-        this.getNextPortraitPosition();
-
-      if (line.portraitPos) {
-        (['left', 'center', 'right'] as const).forEach((slotPosition) => {
-          if (
-            slotPosition !== position &&
-            line.speaker !== undefined &&
-            this.portraitSlots[slotPosition].speaker === line.speaker
-          ) {
-            this.clearPortraitSlot(slotPosition);
-          }
-        });
-      }
-
-      const slot = this.portraitSlots[position];
-      const url = PORTRAITS[portraitId];
-      this.clearPortraitSlot(position);
-      if (url) {
-        slot.speaker = line.speaker;
-        slot.portraitId = portraitId;
-        slot.image.onerror = () => {
-          if (slot.image.getAttribute('src') === url) {
-            this.clearPortraitSlot(position);
-          }
-        };
-        slot.image.setAttribute('src', url);
-        slot.image.hidden = false;
-        activePosition = position;
-      }
+    if (!portraitId) {
+      this.clearPortraits();
+      return;
     }
 
-    this.activePortraitPosition = activePosition;
-    (['left', 'center', 'right'] as const).forEach((position) => {
-      const { image, portraitId: slotPortraitId } = this.portraitSlots[position];
-      image.classList.toggle(
-        'is-speaking',
-        position === activePosition && slotPortraitId !== undefined
-      );
-      image.classList.toggle(
-        'is-previous',
-        position !== activePosition && slotPortraitId !== undefined
+    const existingPosition = (['left', 'right'] as const).find((position) => {
+      const slot = this.portraitSlots[position];
+      return (
+        (line.speaker !== undefined && slot.speaker === line.speaker) ||
+        slot.portraitId === portraitId
       );
     });
+    const position =
+      line.portraitPos ?? existingPosition ?? this.getNextPortraitPosition();
+    const url = PORTRAITS[portraitId];
+
+    (['left', 'right'] as const).forEach((slotPosition) => {
+      if (slotPosition !== position) {
+        this.clearPortraitSlot(slotPosition);
+      }
+    });
+
+    const slot = this.portraitSlots[position];
+    this.clearPortraitSlot(position);
+    this.activePortraitPosition = url ? position : undefined;
+    if (url) {
+      slot.speaker = line.speaker;
+      slot.portraitId = portraitId;
+      slot.image.classList.add('is-speaking');
+      void this.loadPortrait(position, portraitId, url, slot.loadToken);
+    }
   }
 
   private getNextPortraitPosition(): PortraitPosition {
-    const positions = ['center', 'right', 'left'] as const;
-    return (
-      positions.find(
-        (position) => this.portraitSlots[position].portraitId === undefined
-      ) ??
-      positions.find((position) => position !== this.activePortraitPosition) ??
-      'center'
-    );
+    return this.activePortraitPosition === 'left' ? 'right' : 'left';
   }
 
   private clearPortraitSlot(position: PortraitPosition): void {
     const slot = this.portraitSlots[position];
+    slot.loadToken++;
     slot.image.onerror = null;
     slot.image.removeAttribute('src');
     slot.image.hidden = true;
-    slot.image.classList.remove('is-speaking', 'is-previous');
+    slot.image.classList.remove('is-speaking');
     slot.speaker = undefined;
     slot.portraitId = undefined;
   }
 
+  private async loadPortrait(
+    position: PortraitPosition,
+    portraitId: string,
+    url: string,
+    loadToken: number
+  ): Promise<void> {
+    const available = await this.isPortraitAvailable(url);
+    const slot = this.portraitSlots[position];
+    if (slot.loadToken !== loadToken || slot.portraitId !== portraitId) return;
+    if (!available) {
+      this.clearPortraitSlot(position);
+      return;
+    }
+
+    slot.image.onerror = () => {
+      if (slot.loadToken === loadToken) {
+        this.clearPortraitSlot(position);
+      }
+    };
+    slot.image.src = url;
+    slot.image.hidden = false;
+  }
+
+  private isPortraitAvailable(url: string): Promise<boolean> {
+    const cached = this.portraitAvailability.get(url);
+    if (cached) return cached;
+
+    const availability = (async () => {
+      try {
+        const response = await fetch(url, {
+          method: 'HEAD',
+          cache: 'no-store',
+        });
+        const contentType = response.headers.get('content-type');
+        return (
+          response.ok &&
+          (contentType === null || contentType.startsWith('image/'))
+        );
+      } catch {
+        return false;
+      }
+    })();
+
+    this.portraitAvailability.set(url, availability);
+    void availability.then((available) => {
+      if (!available && this.portraitAvailability.get(url) === availability) {
+        this.portraitAvailability.delete(url);
+      }
+    });
+    return availability;
+  }
+
   private clearPortraits(): void {
-    (['left', 'center', 'right'] as const).forEach((position) => {
+    (['left', 'right'] as const).forEach((position) => {
       this.clearPortraitSlot(position);
     });
     this.activePortraitPosition = undefined;

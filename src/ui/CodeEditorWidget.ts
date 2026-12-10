@@ -149,7 +149,7 @@ export class CodeEditorWidget {
     this.currentScript = script;
     this.textareaEl.value = code;
 
-    if (script.isTutorial && script.tutorialHint) {
+    if (script.tutorialHint) {
       this.bannerEl.textContent = `★ ${script.tutorialHint}`;
       this.bannerEl.classList.remove('hidden');
     } else {
@@ -175,7 +175,7 @@ export class CodeEditorWidget {
   private syncRender(): void {
     const lines = this.textareaEl.value.split('\n');
     const highlightSet = new Set(
-      this.currentScript?.isTutorial
+      this.currentScript?.isTutorial && this.currentScript.tutorialHint
         ? (this.currentScript.tutorialHighlightLines ?? [])
         : []
     );

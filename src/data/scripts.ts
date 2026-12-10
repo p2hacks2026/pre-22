@@ -1,5 +1,17 @@
 import { runCodeInSandbox } from '../engine/CodeSandbox';
-import type { EditableScriptDefinition, GameState } from '../types/game';
+import type {
+  EditableScriptDefinition,
+  GameState,
+  SystemDiagnosticRow,
+  SystemDiagnosticsReport,
+} from '../types/game';
+
+const SYSTEM_DIAGNOSTIC_TARGETS = [
+  { systemName: '住民の行動プログラム', total: 128, normalItems: 26 },
+  { systemName: '感情制御プログラム', total: 256, normalItems: 25 },
+  { systemName: 'マップ管理プログラム', total: 32, normalItems: 32 },
+  { systemName: 'システム整合性', total: 128, normalItems: 31 },
+] as const;
 
 /**
  * ゲーム内でプレイヤーが書き換えることができる全プログラム定義。
@@ -10,19 +22,16 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   {
     id: 'intro_boot',
     fileName: 'boot_sequence.js',
-    title: 'リリース前 最終動作確認',
-    description: '現実世界の作業用IDEで開かれている起動スクリプト。',
-    isTutorial: true,
-    tutorialHighlightLines: [6, 8],
-    tutorialHint:
-      'チュートリアル目印：6行目の false を true（または !false）にするか、8行目の「==」を「!=」に書き換えて実行しよう！',
+    title: 'デバッグモード起動',
+    description: '開発中ゲームの動作確認を行うための起動スクリプト。',
+    isTutorial: false,
     unlockedWhen: () => false, // イントロ専用画面で直接使用
     initialCode: [
-      '// [PRE-RELEASE CHECK] boot_sequence.js',
-      '// リリース前 最終動作確認スクリプト',
+      '// [DEBUG MODE] boot_sequence.js',
+      '// 開発中ゲームの動作確認用起動スクリプト',
       'const developer = { name: "綾人", age: 30 };',
       '',
-      '// ★ 目印: 世界に入る条件を成立させて実行しよう',
+      '// ★ 目印: デバッグモードでゲーム世界に入る条件を成立させて実行しよう',
       'const enterWorld = false;',
       '',
       'if (enterWorld == true) {',
@@ -84,10 +93,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     fileName: 'room_door.js',
     title: '自室ドア制御',
     description: 'チュートリアル：自室の出入口ロックを制御するプログラム。',
-    isTutorial: true,
-    tutorialHighlightLines: [5],
-    tutorialHint:
-      'チュートリアル目印：5行目の「==」を「!=」に書き換えて「ビルド＆適用」を押してみよう！',
+    isTutorial: false,
     unlockedWhen: (state) => state.hasPC,
     initialCode: [
       '// [TUTORIAL] room_door.js - 自室のドア制御',
@@ -271,59 +277,45 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
-    id: 'world_core',
-    fileName: 'world_core.js',
-    title: '世界コア最終プロトコル',
-    description: '世界の祠に存在する中枢制御プログラム。',
-    isTutorial: false, // 本編のため目印なし
+    id: 'surprise_party',
+    fileName: 'surprise_party.js',
+    title: 'サプライズパーティー反応判定',
+    description: 'サプライズパーティーで少女が驚くかどうかを判定するプログラム。',
+    isTutorial: true,
+    tutorialHighlightLines: [8],
+    tutorialHint:
+      '==は『等しい』、 !=は『等しくない』という意味を表すよ！人が驚くのは、予想していたことと実際に起きたことがどんな関係にあるときだろう。',
     unlockedWhen: (state) =>
-      state.hasPC &&
-      state.tutorialCompleted &&
-      (state.currentMapId === 'shrine' || state.gate.northOpen),
+      state.hasPC && state.surpriseParty.phase !== 'not_started',
     initialCode: [
-      '// world_core.js - 世界のコア最終プロトコル (仮本編)',
-      '// 変更を適用後、祠の中央端末を調べて確定してください。',
+      '// 予想していた出来事',
+      'const expected = "いつも通りの日常";',
       '',
-      '// 1. 緊急脱出プロトコル',
-      'if (world.escapeGateReady == true) {',
-      '  core.returnToReality = true;',
-      '} else {',
-      '  core.returnToReality = false;',
-      '}',
+      '// 実際に起きた出来事',
+      'const actual = "サプライズパーティー";',
       '',
-      '// 2. 世界修復パッチ',
-      'if (world.stabilityPatch != false) {',
-      '  core.worldSaved = true;',
+      '// 少女の反応',
+      'if (expected == actual) {',
+      '  surprise();',
       '} else {',
-      '  core.worldSaved = false;',
-      '}',
-      '',
-      '// 3. 安全装置 (SYSTEM GUARD)',
-      'if (world.safetyLock == true) {',
-      '  core.collapseTriggered = false;',
-      '} else {',
-      '  core.collapseTriggered = true;',
+      '  stayCalm();',
       '}',
     ].join('\n'),
     execute: (userCode: string, state: GameState) => {
-      const coreOut = {
-        returnToReality: state.core.returnToReality,
-        worldSaved: state.core.worldSaved,
-        collapseTriggered: state.core.collapseTriggered,
-      };
+      let surprised = false;
+      let stayedCalm = false;
 
       const result = runCodeInSandbox({
         code: userCode,
-        readonlyContext: {
-          world: {
-            escapeGateReady: state.worldFlags.escapeGateReady,
-            stabilityPatch: state.worldFlags.stabilityPatch,
-            safetyLock: state.core.safetyLock,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: () => {
+            surprised = true;
           },
-          player: { ...state.playerStats },
-        },
-        mutableContext: {
-          core: coreOut,
+          stayCalm: () => {
+            stayedCalm = true;
+          },
         },
       });
 
@@ -336,30 +328,538 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
-      state.core.returnToReality = Boolean(coreOut.returnToReality);
-      state.core.worldSaved = Boolean(coreOut.worldSaved);
-      state.core.collapseTriggered = Boolean(coreOut.collapseTriggered);
-
       const notices: string[] = [];
-      if (state.core.collapseTriggered) {
-        notices.push('⚠ 警告: 安全装置が解除された！祠のコアが危険な赤色に明滅している…');
-      } else if (state.core.returnToReality && state.core.worldSaved) {
-        notices.push('脱出ゲートと世界修復パッチの両方が有効になった！祠のコアを確認しよう。');
-      } else if (state.core.returnToReality) {
-        notices.push('現実世界への緊急脱出プロトコルが起動準備に入った！');
-      } else if (state.core.worldSaved) {
-        notices.push('世界修復パッチが有効化された！祠のコアが穏やかな光を放っている。');
+      if (surprised) {
+        state.surpriseParty.girlSurprised = true;
+        state.surpriseParty.phase = 'fixed';
+        notices.push('少女がサプライズに驚いた！パーティーは大成功だ！');
+      } else if (stayedCalm) {
+        state.surpriseParty.girlSurprised = false;
+        if (state.surpriseParty.started) {
+          state.surpriseParty.phase = 'party_started';
+        }
       }
 
       return {
         success: true,
         logs: [
           ...result.logs,
-          `[CORE] returnToReality = ${state.core.returnToReality}`,
-          `[CORE] worldSaved = ${state.core.worldSaved}`,
-          `[CORE] collapseTriggered = ${state.core.collapseTriggered}`,
+          `[PARTY] girlSurprised = ${state.surpriseParty.girlSurprised}`,
         ],
         worldChangeNotices: notices,
+      };
+    },
+  },
+
+  {
+    id: 'confession_event',
+    fileName: 'confession_reaction.js',
+    title: '告白の反応判定',
+    description: '告白されることを予想していたかを判定し、女性の反応を切り替えるプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) => state.hasPC && state.confession.started,
+    initialCode: [
+      '// 告白されることを予想していたか',
+      'const isExpected = false;',
+      '',
+      '// 女性の反応',
+      'if (isExpected) {',
+      '  surprise();',
+      '} else {',
+      '  stayCalm();',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let surprised = false;
+      let stayedCalm = false;
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: () => {
+            surprised = true;
+          },
+          stayCalm: () => {
+            stayedCalm = true;
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasSurprised = state.confession.surprised;
+      if (surprised) {
+        state.confession.surprised = true;
+      } else if (stayedCalm) {
+        state.confession.surprised = false;
+      }
+      const worldChangeNotices: string[] = [];
+      if (!wasSurprised && state.confession.surprised) {
+        worldChangeNotices.push('告白される女性が初めての告白に驚いた！');
+      } else if (wasSurprised && !state.confession.surprised) {
+        worldChangeNotices.push('告白される女性の反応が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[CONFESSION] surprised = ${state.confession.surprised}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
+    id: 'resident_reactions',
+    fileName: 'resident_reactions.js',
+    title: '住民の反応判定',
+    description: '出来事が予想通りかどうかで住宅街の住民の反応を決めるプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) => state.hasPC && state.overreactResidents.started,
+    initialCode: [
+      '// 住民の反応を決める関数',
+      'function react(event, isExpected) {',
+      '  if (isExpected) {',
+      '    surprise(event);',
+      '  } else {',
+      '    stayCalm(event);',
+      '  }',
+      '}',
+      '',
+      '// 各出来事に対する住民の反応',
+      'react("空が青い", true);',
+      'react("水が透明", true);',
+      'react("地面がある", true);',
+      'react("魚が降ってくる", false);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      if (/function\s+react\s*\(\s*event\s*,\s*!\s*isExpected\s*\)/.test(userCode)) {
+        return {
+          success: false,
+          logs: [],
+          errorMessage:
+            'function reactのカッコ内は情報を受け取る部分なので、変数の前に！を付けることができない。もう一度コードを確認してみよう！',
+          worldChangeNotices: [],
+        };
+      }
+
+      const reactions = { ...state.overreactResidents.reactions };
+      const setReaction = (event: unknown, surprised: boolean): void => {
+        switch (event) {
+          case '空が青い':
+            reactions.skyBlue = surprised;
+            break;
+          case '水が透明':
+            reactions.waterTransparent = surprised;
+            break;
+          case '地面がある':
+            reactions.groundExists = surprised;
+            break;
+          case '魚が降ってくる':
+            reactions.fishRaining = surprised;
+            break;
+        }
+      };
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: (event: unknown) => setReaction(event, true),
+          stayCalm: (event: unknown) => setReaction(event, false),
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasFixed = state.overreactResidents.fixed;
+      const previousReactions = state.overreactResidents.reactions;
+      const reactionsChanged =
+        reactions.skyBlue !== previousReactions.skyBlue ||
+        reactions.waterTransparent !== previousReactions.waterTransparent ||
+        reactions.groundExists !== previousReactions.groundExists ||
+        reactions.fishRaining !== previousReactions.fishRaining;
+      state.overreactResidents.reactions = reactions;
+      state.overreactResidents.fixed =
+        !reactions.skyBlue &&
+        !reactions.waterTransparent &&
+        !reactions.groundExists &&
+        reactions.fishRaining;
+      const worldChangeNotices: string[] = [];
+      if (!wasFixed && state.overreactResidents.fixed) {
+        worldChangeNotices.push('住宅街の住民が、予想外の出来事に驚くようになった！');
+      } else if (wasFixed && !state.overreactResidents.fixed) {
+        worldChangeNotices.push('住宅街の住民の反応が元に戻った。');
+      } else if (reactionsChanged) {
+        worldChangeNotices.push('住宅街の住民の反応が変化した！');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[RESIDENTS] fixed = ${state.overreactResidents.fixed}`,
+          `[RESIDENTS] reactions = ${JSON.stringify(reactions)}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
+    id: 'kind_guard',
+    fileName: 'guard_check.js',
+    title: '宝石店の警備判定',
+    description: '警備員が泥棒と一般客を見分ける条件を確認するプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) => state.hasPC && state.kindGuard.initialDialogueSeen,
+    initialCode: [
+      '// 警備員の行動を決める関数',
+      'function checkCustomer(person, isThief) {',
+      '    if (isThief == false) {',
+      '        arrest(person);',
+      '    } else {',
+      '        letPass(person);',
+      '    }',
+      '}',
+      '',
+      '// 各人物に対する警備員の行動',
+      'checkCustomer("泥棒", true);',
+      'checkCustomer("一般客", false);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const arrested: unknown[] = [];
+      const passed: unknown[] = [];
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          arrest: (person: unknown) => {
+            arrested.push(person);
+          },
+          letPass: (person: unknown) => {
+            passed.push(person);
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const fixed = arrested.includes('泥棒') && passed.includes('一般客');
+      const wasFixed = state.kindGuard.fixed;
+      state.kindGuard.fixed = fixed;
+      if (wasFixed !== fixed) state.kindGuard.reactionSeen = false;
+
+      const worldChangeNotices: string[] = [];
+      if (!wasFixed && fixed) {
+        worldChangeNotices.push('宝石店の警備員が泥棒を捕まえ、一般客を通すようになった！');
+      } else if (wasFixed && !fixed) {
+        worldChangeNotices.push('宝石店の警備員の判定が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[KIND GUARD] fixed = ${state.kindGuard.fixed}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
+    id: 'system_diagnostics',
+    fileName: 'system_diagnostics.js',
+    title: 'エラー検知システム',
+    description: '全システムを走査し、異常数を集計する診断プログラム。',
+    isTutorial: false,
+    tutorialHint:
+      'このコードには、2ヵ所直すべきところがあるよ！本来はシステム内の異常を検出するコードだけど、今は調査項目が正常な場合に count が増えているよ。さらに、その後の処理では count が0の場合に異常システムとして数えられている。本来、どの条件でエラー件数や異常システム数を増やすべきか考えてみよう！',
+    unlockedWhen: (state) =>
+      state.hasPC &&
+      state.currentMapId === 'control_room' &&
+      state.controlRoom.diagnosticsStarted &&
+      !state.controlRoom.managementLogSeen,
+    initialCode: [
+      'let errorCount = 0;        // 全システムのエラー総件数',
+      'let abnormalSystems = 0;  // 異常が発生しているシステムの数',
+      '',
+      '// 各システムの診断を行う関数',
+      '// system：調査するシステムの名前',
+      '// total：そのシステム内の調査項目数',
+      'function checkSystem(system, total) {',
+      '',
+      '    let count = 0;  // 現在調査しているシステムのエラー件数',
+      '',
+      '    // totalの回数だけ処理を繰り返す',
+      '    for (let i = 0; i < total; i++) {',
+      '',
+      '        // i番目の調査項目が正常かどうかを確認',
+      '        // isNormalは正常ならtrue、異常ならfalseを返す',
+      '        if (isNormal(system, i)) {',
+      '            count++;  // countの値を1増やす',
+      '        }',
+      '    }',
+      '',
+      '    // 調査結果に応じて異常を報告する',
+      '    if (count == 0) {',
+      '        abnormalSystems++;   // 異常システム数を1増やす',
+      '        errorCount += count; // エラー総件数にcountを加算',
+      '    }',
+      '}',
+      '',
+      '// 各システムの調査（システム名, 調査項目数）',
+      'checkSystem("住民の行動プログラム", 128);',
+      'checkSystem("感情制御プログラム", 256);',
+      'checkSystem("マップ管理プログラム", 32);',
+      'checkSystem("システム整合性", 128);',
+      '',
+      '// 異常システム数とエラー総件数を表示',
+      'showResult(abnormalSystems, errorCount);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const itemCondition = userCode.match(
+        /\bif\s*\(\s*(!\s*)?isNormal\s*\(\s*system\s*,\s*i\s*\)\s*\)/
+      );
+      const aggregateCondition = userCode.match(
+        /\bif\s*\(\s*count\s*(!==|!=|===|==)\s*0\s*\)/
+      );
+      if (!itemCondition || !aggregateCondition) {
+        return {
+          success: false,
+          logs: [],
+          errorMessage:
+            '各調査項目の条件と、異常システムを判定する条件を確認してください。',
+          worldChangeNotices: [],
+        };
+      }
+
+      const checks = new Map<
+        string,
+        { scanned: number; errors: number; normal: number }
+      >(
+        SYSTEM_DIAGNOSTIC_TARGETS.map(({ systemName }) => [
+          systemName,
+          { scanned: 0, errors: 0, normal: 0 },
+        ])
+      );
+      const resultCapture = new Map<
+        string,
+        { abnormalSystems: number; errorCount: number }
+      >();
+
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          isNormal: (system: unknown, index: unknown) => {
+            const target = SYSTEM_DIAGNOSTIC_TARGETS.find(
+              (entry) => entry.systemName === system
+            );
+            if (
+              !target ||
+              typeof index !== 'number' ||
+              !Number.isInteger(index) ||
+              index < 0 ||
+              index >= target.total
+            ) {
+              throw new Error('不明なシステム名、または調査項目です。');
+            }
+
+            const normal = index >= target.total - target.normalItems;
+            const systemChecks = checks.get(target.systemName)!;
+            systemChecks.scanned++;
+            systemChecks[normal ? 'normal' : 'errors']++;
+            return normal;
+          },
+          showResult: (abnormalSystems: unknown, errorCount: unknown) => {
+            if (
+              typeof abnormalSystems !== 'number' ||
+              !Number.isInteger(abnormalSystems) ||
+              typeof errorCount !== 'number' ||
+              !Number.isInteger(errorCount)
+            ) {
+              throw new Error('診断結果の集計値が正しくありません。');
+            }
+            resultCapture.set('summary', { abnormalSystems, errorCount });
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+      const shownResult = resultCapture.get('summary');
+      if (!shownResult) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: 'showResult() が呼び出されていません。',
+          worldChangeNotices: [],
+        };
+      }
+
+      const countsErrors = Boolean(itemCondition[1]);
+      const reportsNonzero = aggregateCondition[1].startsWith('!');
+      const rows: SystemDiagnosticRow[] = SYSTEM_DIAGNOSTIC_TARGETS.map(
+        ({ systemName, total }) => {
+          const systemChecks = checks.get(systemName)!;
+          const count = countsErrors
+            ? systemChecks.errors
+            : systemChecks.normal;
+          const abnormal = reportsNonzero ? count !== 0 : count === 0;
+          const errorCount = abnormal ? count : 0;
+          return {
+            systemName,
+            scanned: systemChecks.scanned,
+            total,
+            errorCount,
+            normalCount: total - errorCount,
+            status: abnormal ? 'ERROR' : 'NORMAL',
+          };
+        }
+      );
+      const report: SystemDiagnosticsReport = {
+        rows,
+        scannedItems: rows.reduce((total, row) => total + row.scanned, 0),
+        totalItems: SYSTEM_DIAGNOSTIC_TARGETS.reduce(
+          (total, system) => total + system.total,
+          0
+        ),
+        abnormalSystems: shownResult.abnormalSystems,
+        errorCount: shownResult.errorCount,
+      };
+      const passed =
+        report.abnormalSystems === 3 && report.errorCount === 430;
+      const wasComplete = state.controlRoom.diagnosticsComplete;
+      state.controlRoom.lastDiagnostics = report;
+      state.controlRoom.diagnosticsRunCount++;
+      state.controlRoom.diagnosticsComplete ||= passed;
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[DIAGNOSTICS] abnormalSystems = ${report.abnormalSystems}`,
+          `[DIAGNOSTICS] errorCount = ${report.errorCount}`,
+        ],
+        worldChangeNotices: [
+          passed && !wasComplete
+            ? '大規模なシステム異常を検出した。管理ログを確認しよう。'
+            : 'システム診断が完了した。',
+        ],
+        systemDiagnostics: report,
+      };
+    },
+  },
+
+  {
+    id: 'senior_reaction',
+    fileName: 'senior_reaction.js',
+    title: '先輩の反応判定',
+    description: '予想と実際の状況を比較し、先輩の反応を切り替えるプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) =>
+      state.hasPC &&
+      state.currentMapId === 'control_room' &&
+      state.controlRoom.seniorCodeUnlocked,
+    initialCode: [
+      '// 予想していた状況',
+      'const expected = "正常に動作するゲーム";',
+      '',
+      '// 実際の状況',
+      'const actual = "430件のエラーが発生したゲーム";',
+      '',
+      '// 先輩の反応',
+      'if (expected == actual) {',
+      '    surprise();',
+      '} else {',
+      '    stayCalm();',
+      '}',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      let reaction: 'surprised' | 'calm' | null = null;
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          surprise: () => {
+            reaction = 'surprised';
+          },
+          stayCalm: () => {
+            reaction = 'calm';
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+      if (reaction === null) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage:
+            '先輩の反応を surprise() または stayCalm() で決定してください。',
+          worldChangeNotices: [],
+        };
+      }
+
+      const wasSurprised = state.controlRoom.seniorSurprised;
+      state.controlRoom.seniorSurprised = reaction === 'surprised';
+      const worldChangeNotices: string[] = [];
+      if (!wasSurprised && state.controlRoom.seniorSurprised) {
+        worldChangeNotices.push('先輩の反応プログラムが修正された！');
+      } else if (wasSurprised && !state.controlRoom.seniorSurprised) {
+        worldChangeNotices.push('先輩の反応が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[SENIOR] surprised = ${state.controlRoom.seniorSurprised}`,
+        ],
+        worldChangeNotices,
       };
     },
   },

@@ -1,4 +1,5 @@
 import { ITEMS } from '../data/items';
+import type { SoundManager } from '../engine/SoundManager';
 import type { GameState } from '../types/game';
 
 /**
@@ -15,6 +16,7 @@ export class InventoryModal {
 
   constructor(
     private state: GameState,
+    private sound: SoundManager,
     private onClose: () => void
   ) {
     this.root = document.createElement('div');
@@ -72,6 +74,33 @@ export class InventoryModal {
     this.isOpen = false;
     this.root.classList.add('hidden');
     this.onClose();
+  }
+
+  public handleKeyDown(e: KeyboardEvent): void {
+    const direction =
+      e.code === 'KeyW' || e.code === 'ArrowUp'
+        ? -1
+        : e.code === 'KeyS' || e.code === 'ArrowDown'
+          ? 1
+          : 0;
+    if (direction === 0) return;
+
+    e.preventDefault();
+    const itemIds = this.state.inventory.filter((id) => ITEMS[id]);
+    if (itemIds.length === 0) return;
+
+    const currentIndex = this.selectedItemId
+      ? itemIds.indexOf(this.selectedItemId)
+      : -1;
+    const nextIndex = Math.max(
+      0,
+      Math.min(itemIds.length - 1, (currentIndex < 0 ? 0 : currentIndex) + direction)
+    );
+    if (nextIndex === currentIndex) return;
+
+    this.selectedItemId = itemIds[nextIndex];
+    this.sound.play('talk');
+    this.render();
   }
 
   private render(): void {

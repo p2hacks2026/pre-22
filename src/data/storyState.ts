@@ -42,12 +42,45 @@ export function createInitialGameState(): GameState {
       allenCanSpeak: false,
       allenThanked: false,
     },
-
-    core: {
-      safetyLock: true,
-      returnToReality: false,
-      worldSaved: false,
-      collapseTriggered: false,
+    surpriseParty: {
+      phase: 'not_started',
+      started: false,
+      girlSurprised: false,
+      celebrationSeen: false,
+      pcOpenedForParty: false,
+    },
+    confession: {
+      started: false,
+      surprised: false,
+      reactionSeen: false,
+    },
+    overreactResidents: {
+      started: false,
+      fixed: false,
+      reactionSeen: false,
+      reactions: {
+        skyBlue: true,
+        waterTransparent: true,
+        groundExists: true,
+        fishRaining: false,
+      },
+    },
+    kindGuard: {
+      started: false,
+      fixed: false,
+      initialDialogueSeen: false,
+      reactionSeen: false,
+    },
+    controlRoom: {
+      diagnosticsStarted: false,
+      diagnosticsRunCount: 0,
+      lastDiagnostics: null,
+      diagnosticsComplete: false,
+      managementLogSeen: false,
+      seniorAvailable: false,
+      seniorCodeUnlocked: false,
+      seniorScriptOpened: false,
+      seniorSurprised: false,
     },
 
     activeEndingId: null,

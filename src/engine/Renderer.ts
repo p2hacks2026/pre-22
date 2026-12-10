@@ -145,12 +145,6 @@ export class Renderer {
 
     ctx.restore();
 
-    // 5. 崩壊フラグが立っている時の危険ビネット演出
-    if (map.id === 'shrine' && state.core.collapseTriggered) {
-      const alarm = 0.12 + 0.08 * Math.sin(timeMs / 140);
-      ctx.fillStyle = `rgba(239, 68, 68, ${alarm})`;
-      ctx.fillRect(0, 0, viewW, viewH);
-    }
   }
 
   private drawTile(
@@ -274,6 +268,54 @@ export class Renderer {
         ctx.fillRect(x + 20, y + 30, 14, 3);
         break;
       }
+      case 'sand': {
+        ctx.fillStyle = checker ? TILE_COLORS.sand_a : TILE_COLORS.sand_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(x + 9, y + 12, 3, 3);
+        ctx.fillRect(x + 33, y + 31, 2, 2);
+        break;
+      }
+      case 'residential_gate': {
+        ctx.fillStyle = TILE_COLORS.residential_gate;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(x + 5, y + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+        ctx.fillStyle = '#4a2c18';
+        ctx.fillRect(x + 10, y + 10, TILE_SIZE - 20, TILE_SIZE - 20);
+        break;
+      }
+      case 'beach_gate': {
+        ctx.fillStyle = TILE_COLORS.beach_gate;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5eead4';
+        ctx.fillRect(x + 5, y + 5, TILE_SIZE - 10, 5);
+        ctx.fillRect(x + 5, y + TILE_SIZE - 10, TILE_SIZE - 10, 5);
+        ctx.fillStyle = '#134e4a';
+        ctx.fillRect(x + 14, y + 10, TILE_SIZE - 28, TILE_SIZE - 20);
+        break;
+      }
+      case 'jewelry_gate': {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x + 9, y + 9, TILE_SIZE - 18, TILE_SIZE - 18);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x + TILE_SIZE - 16, y + 22, 4, 4);
+        break;
+      }
+      case 'shoreline': {
+        ctx.fillStyle = TILE_COLORS.sand_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = TILE_COLORS.shoreline;
+        ctx.fillRect(x, y + 4, TILE_SIZE, 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fillRect(x + 7, y + 2, 13, 2);
+        ctx.fillRect(x + 29, y + 8, 11, 2);
+        break;
+      }
       case 'tree': {
         ctx.fillStyle = TILE_COLORS.grass_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -314,40 +356,83 @@ export class Renderer {
         }
         break;
       }
-      case 'shrine_floor': {
+      case 'control_floor': {
         ctx.fillStyle = checker
-          ? TILE_COLORS.shrine_floor_a
-          : TILE_COLORS.shrine_floor_b;
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         break;
       }
-      case 'shrine_pillar': {
-        ctx.fillStyle = TILE_COLORS.shrine_floor_a;
+      case 'table': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(x + 10, y + 4, TILE_SIZE - 20, TILE_SIZE - 8);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(x + 8, y + 4, TILE_SIZE - 16, 8);
-        ctx.fillRect(x + 8, y + TILE_SIZE - 12, TILE_SIZE - 16, 8);
+        ctx.fillStyle = '#4b2e1b';
+        ctx.fillRect(x + 8, y + 9, 32, 32);
+        ctx.fillStyle = '#b77945';
+        ctx.fillRect(x + 5, y + 5, 38, 28);
+        ctx.fillStyle = '#d6a36d';
+        ctx.fillRect(x + 8, y + 8, 32, 3);
         break;
       }
-      case 'core_pedestal': {
-        ctx.fillStyle = TILE_COLORS.shrine_floor_b;
+      case 'potted_plant': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        let coreColor = '#38bdf8';
-        if (state.core.collapseTriggered) coreColor = '#ef4444';
-        else if (state.core.returnToReality && state.core.worldSaved)
-          coreColor = '#a855f7';
-        else if (state.core.worldSaved) coreColor = '#34d399';
-        else if (state.core.returnToReality) coreColor = '#fbbf24';
-
-        const glow = 0.65 + 0.35 * Math.sin(timeMs / 200);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
-        ctx.fillStyle = coreColor;
-        ctx.globalAlpha = glow;
-        ctx.fillRect(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24);
-        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(x + 13, y + 29, 22, 12);
+        ctx.fillStyle = '#c2410c';
+        ctx.fillRect(x + 11, y + 27, 26, 4);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 18, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(x + 13, y + 15, 8, 8);
+        ctx.fillRect(x + 27, y + 9, 8, 8);
+        break;
+      }
+      case 'birthday_cake': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x + 8, y + 31, 32, 5);
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fillRect(x + 12, y + 17, 24, 15);
+        ctx.fillStyle = '#fff1f2';
+        ctx.fillRect(x + 10, y + 14, 28, 6);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + 16, y + 7, 3, 8);
+        ctx.fillRect(x + 23, y + 5, 3, 10);
+        ctx.fillRect(x + 30, y + 7, 3, 8);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(x + 16, y + 5, 3, 3);
+        ctx.fillRect(x + 23, y + 3, 3, 3);
+        ctx.fillRect(x + 30, y + 5, 3, 3);
+        break;
+      }
+      case 'house_front': {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(x, y + 4, TILE_SIZE, 9);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(x + 3, y + 13, TILE_SIZE - 6, 5);
+        ctx.fillStyle = '#d6b98c';
+        ctx.fillRect(x + 3, y + 20, TILE_SIZE - 6, 26);
+        ctx.strokeStyle = '#92400e';
+        ctx.strokeRect(x + 3, y + 20, TILE_SIZE - 6, 26);
+        break;
+      }
+      case 'house_door': {
+        ctx.fillStyle = TILE_COLORS.path_a;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(x + 3, y, TILE_SIZE - 6, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + 9, y + 6, TILE_SIZE - 18, TILE_SIZE - 6);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(x + 13, y + 10, TILE_SIZE - 26, TILE_SIZE - 10);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + 31, y + 27, 4, 4);
         break;
       }
       default: {
@@ -378,6 +463,8 @@ export class Renderer {
     const cx = x + 12;
     const cy = y + 6 + bob;
 
+    const partyGirl = paletteId === 'party_girl';
+
     // 脚
     ctx.fillStyle = p.pants;
     const stepOffset = isMoving ? Math.sin(timeMs / 80) * 3 : 0;
@@ -387,8 +474,87 @@ export class Renderer {
     // 胴体（パーカー/服）
     ctx.fillStyle = p.shirt;
     ctx.fillRect(cx + 2, cy + 16, 20, 14);
-    ctx.fillStyle = p.accent;
-    ctx.fillRect(cx + 10, cy + 17, 4, 11);
+    if (paletteId === 'confession_woman') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 6, 12);
+      ctx.fillRect(cx + 15, cy + 17, 6, 12);
+      ctx.fillRect(cx + 9, cy + 17, 6, 4);
+      ctx.fillStyle = '#b59a43';
+      ctx.fillRect(cx + 7, cy + 25, 10, 1);
+      ctx.fillRect(cx + 10, cy + 22, 1, 7);
+      ctx.fillRect(cx + 13, cy + 22, 1, 7);
+    } else {
+      if (paletteId === 'player') {
+        ctx.fillStyle = '#cbd0df';
+        ctx.fillRect(cx + 7, cy + 16, 10, 12);
+      }
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 10, cy + 17, 4, 11);
+    }
+
+    if (partyGirl) {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy + 24);
+      ctx.lineTo(cx + 22, cy + 24);
+      ctx.lineTo(cx + 25, cy + 33);
+      ctx.lineTo(cx - 1, cy + 33);
+      ctx.closePath();
+      ctx.fill();
+    } else if (paletteId === 'confession_woman') {
+      ctx.fillStyle = p.pants;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy + 27);
+      ctx.lineTo(cx + 22, cy + 27);
+      ctx.lineTo(cx + 25, cy + 39);
+      ctx.lineTo(cx - 1, cy + 39);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#b59a43';
+      ctx.fillRect(cx + 1, cy + 28, 22, 1);
+    } else if (paletteId === 'party_friend') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 5, cy + 16, 14, 4);
+      ctx.fillRect(cx + 16, cy + 18, 4, 8);
+    } else if (paletteId === 'party_guest') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 5, 11);
+      ctx.fillRect(cx + 16, cy + 17, 5, 11);
+      ctx.fillRect(cx + 10, cy + 17, 4, 4);
+    } else if (paletteId === 'resident_1') {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy + 17);
+      ctx.lineTo(cx + 14, cy + 17);
+      ctx.lineTo(cx + 15, cy + 27);
+      ctx.lineTo(cx + 12, cy + 25);
+      ctx.lineTo(cx + 9, cy + 27);
+      ctx.closePath();
+      ctx.fill();
+    } else if (paletteId === 'resident_2') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 25, 18, 4);
+    } else if (paletteId === 'resident_3') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 8, cy + 17, 8, 3);
+    } else if (paletteId === 'confession_man') {
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy + 17);
+      ctx.lineTo(cx + 14, cy + 17);
+      ctx.lineTo(cx + 13, cy + 25);
+      ctx.lineTo(cx + 12, cy + 27);
+      ctx.lineTo(cx + 11, cy + 25);
+      ctx.closePath();
+      ctx.fill();
+    } else if (paletteId === 'jewelry_guard') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 5, 5);
+    } else if (paletteId === 'jewelry_thief') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 16, 5, 12);
+      ctx.fillRect(cx + 16, cy + 16, 5, 12);
+    }
 
     // 頭部
     ctx.fillStyle = p.skin;
@@ -405,22 +571,85 @@ export class Renderer {
       ctx.fillRect(cx + 3, cy + 4, 7, 9);
     }
 
+    if (partyGirl) {
+      ctx.fillRect(cx + 1, cy + 5, 4, 18);
+      ctx.fillRect(cx + 19, cy + 5, 4, 18);
+      ctx.fillRect(cx + 1, cy + 18, 6, 5);
+      ctx.fillRect(cx + 17, cy + 18, 6, 5);
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 18, cy - 1, 5, 3);
+      ctx.fillRect(cx + 20, cy - 3, 3, 7);
+    } else if (paletteId === 'party_friend') {
+      ctx.fillRect(cx + 3, cy - 2, 8, 3);
+      ctx.fillRect(cx + 3, cy + 4, 4, 8);
+    } else if (paletteId === 'party_guest') {
+      ctx.fillRect(cx + 7, cy - 3, 10, 4);
+      ctx.fillRect(cx + 4, cy + 4, 4, 7);
+    } else if (paletteId === 'senior') {
+      ctx.fillRect(cx + 3, cy + 3, 4, 7);
+      ctx.fillRect(cx + 17, cy + 3, 4, 7);
+      ctx.fillRect(cx + 3, cy - 2, 18, 3);
+    } else if (paletteId === 'confession_woman') {
+      ctx.fillRect(cx + 1, cy + 4, 5, 21);
+      ctx.fillRect(cx + 18, cy + 4, 5, 21);
+      ctx.fillRect(cx + 1, cy + 21, 6, 5);
+      ctx.fillRect(cx + 17, cy + 21, 6, 5);
+      ctx.fillStyle = '#315f91';
+      ctx.fillRect(cx + 2, cy + 22, 3, 2);
+      ctx.fillRect(cx + 19, cy + 22, 3, 2);
+    } else if (paletteId === 'confession_man') {
+      ctx.fillRect(cx + 3, cy + 3, 5, 5);
+    } else if (paletteId === 'jewelry_guard') {
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(cx + 2, cy - 3, 20, 4);
+      ctx.fillRect(cx + 6, cy - 6, 12, 4);
+    } else if (paletteId === 'jewelry_thief') {
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cx + 5, cy + 8, 14, 4);
+    } else if (paletteId === 'jewelry_customer') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 18, cy + 22, 5, 9);
+      ctx.fillRect(cx + 17, cy + 21, 7, 2);
+    }
+
     // 目・眼鏡（上向き以外）
     if (dir !== 'up') {
       ctx.fillStyle = '#0f172a';
       if (dir === 'down') {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);
-        if (paletteId === 'player') {
-          ctx.strokeStyle = '#94a3b8';
+        if (paletteId === 'player' || paletteId === 'senior') {
+          ctx.strokeStyle = paletteId === 'senior' ? p.accent : '#94a3b8';
           ctx.lineWidth = 1;
           ctx.strokeRect(cx + 6, cy + 7, 5, 5);
           ctx.strokeRect(cx + 13, cy + 7, 5, 5);
+          if (paletteId === 'senior') {
+            ctx.beginPath();
+            ctx.moveTo(cx + 11, cy + 9);
+            ctx.lineTo(cx + 13, cy + 9);
+            ctx.stroke();
+          }
         }
       } else if (dir === 'left') {
         ctx.fillRect(cx + 6, cy + 8, 3, 3);
       } else {
         ctx.fillRect(cx + 15, cy + 8, 3, 3);
+      }
+
+      if (paletteId === 'party_guest') {
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 1;
+        if (dir === 'down') {
+          ctx.strokeRect(cx + 6, cy + 7, 6, 5);
+          ctx.strokeRect(cx + 13, cy + 7, 6, 5);
+          ctx.beginPath();
+          ctx.moveTo(cx + 12, cy + 9);
+          ctx.lineTo(cx + 13, cy + 9);
+          ctx.stroke();
+        } else {
+          const eyeX = dir === 'left' ? cx + 5 : cx + 14;
+          ctx.strokeRect(eyeX, cy + 7, 6, 5);
+        }
       }
     }
   }

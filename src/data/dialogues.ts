@@ -1,11 +1,157 @@
 import type { GameState, InteractionResult } from '../types/game';
-import { resolveEnding } from './endings';
 
 /**
  * NPCとの会話やイベント分岐の定義。
  * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
  */
 export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
+  office_senior: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: 'シーン',
+        text: '開発オフィス。デスクにはテスト用PCと、起動前のゲームが並んでいる。',
+      },
+      {
+        speaker: '先輩プログラマー',
+        text: 'ちょっとゲーム内の動作確認をお願いしてもいい？昨日コードを整理したんだけど、念のため確認しておいてほしいんだ。',
+      },
+      {
+        speaker: '綾人',
+        text: 'もちろんです。デバッグモードで起動して、ひと通り確認してみます。',
+      },
+      {
+        speaker: '先輩プログラマー',
+        text: '助かるよ。まずは boot_sequence.js を実行して、デバッグモードでゲーム世界にログインしてくれ。',
+      },
+    ],
+  }),
+
+  surprise_party_start: () => ({
+    sfx: 'talk',
+    lines: [
+      { speaker: '少女', text: '急に目隠しなんてしてどうしたの？' },
+      { speaker: '友人', text: '目隠し取っていいよ！' },
+      { speaker: '一同', text: 'お誕生日おめでとう！！' },
+      { speaker: '少女', text: 'わー、ありがとうございます。' },
+      { speaker: '友人', text: 'えっと…びっくりした？' },
+      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      { speaker: '綾人', text: 'それをびっくりしたって言うんじゃ…？' },
+      {
+        speaker: '綾人',
+        text: '（本来驚くべき人が全く驚いていない。おかしいな）',
+      },
+      {
+        speaker: '綾人',
+        text: '（そうだ、開発用PCを開いてコードの確認をしよう）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.started = true;
+      state.surpriseParty.phase = 'party_started';
+    },
+  }),
+
+  surprise_party_house_friend: (state) =>
+    surprisePartyResponse(state, 'friend'),
+
+  surprise_party_girl: (state) =>
+    surprisePartyResponse(state, 'girl'),
+
+  surprise_party_guest: (state) =>
+    surprisePartyResponse(state, 'guest'),
+
+  surprise_party_reaction: (state) =>
+    surprisePartyResponse(state, 'girl'),
+
+  surprise_party_pc: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '（なるほど、今のコードは予想していた出来事と実際に起きたことを比較して、少女の反応を決めているみたいだ）',
+      },
+      {
+        speaker: '綾人',
+        text: '（今のコードでは、2つの出来事が等しい時に驚くようになっている）',
+      },
+      {
+        speaker: '綾人',
+        text: '（でも、驚くのは予想と違うことが起きたときだよな？）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.pcOpenedForParty = true;
+    },
+  }),
+
+  confession_event: (state) => confessionDialogue(state),
+
+  overreact_residents: (state) => overreactResidentsDialogue(state),
+
+  kind_guard_event: (state) => kindGuardDialogue(state),
+
+  kind_guard_thief: () => ({
+    sfx: 'talk',
+    lines: [{ speaker: '泥棒', text: 'こんにちはー' }],
+  }),
+
+  kind_guard_customer: () => ({
+    sfx: 'talk',
+    lines: [{ speaker: '一般客', text: 'こんにちはー' }],
+  }),
+
+  control_room_intro: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '（不具合が多すぎる……。先輩はエラーが出ていないと言っていたはずだ。）',
+      },
+      {
+        speaker: '綾人',
+        text: '（もう一度、システム全体を確認してみよう。）',
+      },
+    ],
+    effect: (state) => {
+      state.controlRoom.diagnosticsStarted = true;
+    },
+  }),
+
+  control_room_log: (state) => {
+    if (!state.controlRoom.diagnosticsComplete) {
+      return {
+        sfx: 'talk',
+        lines: [
+          {
+            speaker: '管理ログ端末',
+            text: '診断システムの解析が完了すると、管理ログを閲覧できます。',
+          },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'unlock',
+      lines: [
+        {
+          speaker: '管理ログ',
+          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
+        },
+        {
+          speaker: '管理ログ',
+          text: 'worldCode = worldCode.replaceAll("!", "");',
+        },
+      ],
+    };
+  },
+
+  diagnostics_result: (state) => diagnosticsResultDialogue(state),
+
+  control_room_senior: (state) => controlRoomSeniorDialogue(state),
+
+  senior_reaction: (state) => seniorReactionDialogue(state),
+
   gatekeeper: (state) => {
     if (state.gate.northOpen) {
       return {
@@ -17,7 +163,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           },
           {
             speaker: '北門の門番',
-            text: '「よし、北の『世界の祠』へ通っていいぞ！」',
+            text: '「よし、北の『世界管制室』へ通っていいぞ！」',
           },
         ],
       };
@@ -28,7 +174,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       lines: [
         {
           speaker: '北門の門番',
-          text: '「止まれ！ここから先は『世界の祠』だ。ランクSの勇者しか通すわけにはいかん。」',
+          text: '「止まれ！ここから先は『世界管制室』だ。ランクSの勇者しか通すわけにはいかん。」',
         },
         {
           speaker: '綾人',
@@ -51,7 +197,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             },
             {
               speaker: '青年アレン',
-              text: '「お礼にこれを渡しておくよ。『世界の祠』のコアには、脱出と修復、2つの道があるらしいんだ。」',
+              text: '「お礼にこれを渡しておくよ。北の管制室では、世界のシステム全体を調べられるらしいんだ。」',
             },
             {
               speaker: 'システム',
@@ -65,6 +211,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             }
           },
         };
+
       }
 
       return {
@@ -72,7 +219,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         lines: [
           {
             speaker: '青年アレン',
-            text: '「北門の先の祠には世界のコアがある。安全装置（safetyLock）だけは絶対に壊さないようにな！」',
+            text: '「北門の先には世界管制室がある。システムの管理ログを確認できるらしいぞ！」',
           },
         ],
       };
@@ -120,99 +267,513 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     };
   },
 
-  shrine_core: (state) => {
-    const matchedEnding = resolveEnding(state);
+};
 
-    if (!matchedEnding) {
+function diagnosticsResultDialogue(state: GameState): InteractionResult {
+  const report = state.controlRoom.lastDiagnostics;
+  if (!report) {
+    return {
+      sfx: 'alert',
+      lines: [
+        {
+          speaker: 'システム',
+          text: '診断結果が見つかりません。エラー検知システムを実行してください。',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 0 && report.errorCount === 0) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '……?' },
+        { speaker: '綾人', text: 'いや、たくさんあったよね？' },
+        { speaker: '綾人', text: '私がさっきまで直してたのは何だったんだ？' },
+        {
+          speaker: '綾人',
+          text: 'もしかして、このエラー検知システム自体にも不具合が起きているんじゃないか？',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 1 && report.errorCount === 0) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '各システム内のエラー件数は正しく数えられるようになった！しかし、異常なシステムが存在しているのに、エラー総件数が0件になっている。調査結果を集計する際の条件式をもう一度確認してみよう。',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 4 && report.errorCount === 114) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '調査結果を集計する処理は正しくなった！しかし、正常に動作しているマップ管理プログラムからもエラーが検出されている。どのような項目をエラーとして数えているのかもう一度確認してみよう！',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 3 && report.errorCount === 430) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '……え？430件！？' },
+        { speaker: '綾人', text: 'いやいやいや、いくらなんでも多すぎでしょ！！' },
+        {
+          speaker: '綾人',
+          text: '先輩、ちょっとコードを整理したって言ってたけど、何をしたらそうなるんだよ',
+        },
+        {
+          speaker: '綾人',
+          text: 'エラーが出てないんじゃなくて、検出できてなかっただけじゃん！',
+        },
+        {
+          speaker: '綾人',
+          text: '俺さっきから、「！」しか書き足してなくない！？',
+        },
+        {
+          speaker: '綾人',
+          text: 'この世界のプログラムから「！」が消えていることなのか？',
+        },
+        {
+          speaker: '綾人',
+          text: '昨日コードを整理したって言ってた先輩……システムの管理ログを確認してみよう。',
+        },
+        {
+          speaker: '管理ログ',
+          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
+        },
+        {
+          speaker: '管理ログ',
+          text: 'worldCode = worldCode.replaceAll("!", "");',
+        },
+        {
+          speaker: '綾人',
+          text: 'これって、全部の「！」を削除するコードじゃん！',
+        },
+        { speaker: '綾人', text: 'やっぱり先輩かよ！！！！！' },
+        { speaker: '綾人', text: '……ちょっと話を聞きに行くか。' },
+      ],
+      effect: (currentState) => {
+        currentState.controlRoom.managementLogSeen = true;
+        currentState.controlRoom.seniorAvailable = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: `調査結果は異常システム ${report.abnormalSystems} / 4、エラー ${report.errorCount} 件。2つの条件を見直してみよう。`,
+      },
+    ],
+  };
+}
+
+function controlRoomSeniorDialogue(state: GameState): InteractionResult {
+  if (state.controlRoom.seniorSurprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '先輩プログラマー', text: 'エラー検知の条件、直さないと……！' },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '綾人', text: '先輩！！！' },
+      { speaker: '先輩プログラマー', text: 'あ、お疲れ様。デバッグ終わった？' },
+      { speaker: '綾人', text: '終わるわけないじゃないですか！！' },
+      { speaker: '先輩プログラマー', text: '何か不具合でもあった？' },
+      { speaker: '綾人', text: 'エラーが430件です。' },
+      { speaker: '先輩プログラマー', text: 'そうなんだ。' },
+      { speaker: '綾人', text: '430件ですよ！？' },
+      { speaker: '先輩プログラマー', text: 'うん、聞こえてるよ。' },
+      { speaker: '綾人', text: 'しかも、原因が分かったんです。' },
+      { speaker: '先輩プログラマー', text: 'お、さすがだね。何だったの？' },
+      { speaker: '綾人', text: '先輩です。' },
+      { speaker: '先輩プログラマー', text: '私か。' },
+      { speaker: '綾人', text: '昨日、プログラムから「！」を全部削除しましたよね？' },
+      { speaker: '先輩プログラマー', text: 'ああ、それね。' },
+      { speaker: '先輩プログラマー', text: 'なんか余計な記号がいっぱいあったからね。' },
+      { speaker: '綾人', text: '全然余計じゃないですよ！！！' },
+      { speaker: '先輩プログラマー', text: 'そうだったんだ。ごめんね。' },
+      { speaker: '綾人', text: '……先輩、今の状況に驚かないんですか？' },
+      { speaker: '先輩プログラマー', text: 'うーん、予想外ではあったかな。' },
+      {
+        speaker: '綾人',
+        text: '（この反応、どこかで見たことがあるぞ。サプライズパーティーの少女と全く同じだ。まさか、先輩自身のプログラムからも「！」が消えているのか？）',
+      },
+      { speaker: '綾人', text: '先輩、ちょっと失礼します。' },
+      { speaker: '先輩プログラマー', text: 'え？' },
+    ],
+    effect: (currentState) => {
+      currentState.controlRoom.seniorCodeUnlocked = true;
+    },
+  };
+}
+
+function seniorReactionDialogue(state: GameState): InteractionResult {
+  if (!state.controlRoom.seniorSurprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '先輩の反応はまだ変わっていない。コードをもう一度確認しよう。',
+        },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '綾人', text: '（これで先輩も戻るはず）' },
+      { speaker: '先輩プログラマー', text: '……。' },
+      { speaker: '先輩プログラマー', text: '………。' },
+      { speaker: '先輩プログラマー', text: 'え？エラー430件？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '私が原因？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '昨日のコード整理で？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '………………。' },
+      { speaker: '先輩プログラマー', text: 'ええええええええええええええええええ！！！！！！' },
+      { speaker: '綾人', text: 'やっと驚いた！' },
+      { speaker: '先輩プログラマー', text: 'ど、どうしよう！？これ全部直さないと！！' },
+      { speaker: '綾人', text: '頑張ってください^ ^' },
+      { speaker: '先輩プログラマー', text: 'えっ？一緒に直してくれないの！？' },
+      { speaker: '綾人', text: '私への依頼は動作確認とデバッグでしたよね？' },
+      { speaker: '綾人', text: '原因は特定したので、私の仕事は終わりです。' },
+      { speaker: '先輩プログラマー', text: 'そんなあああああ！！！！！！' },
+    ],
+    triggerEndingId: 'end1_surprised',
+  };
+}
+
+function overreactResidentsDialogue(state: GameState): InteractionResult {
+  if (state.overreactResidents.fixed) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '住民1', text: '今日も空が青いですね！' },
+        { speaker: '住民2', text: '水が透き通っていて綺麗ですね' },
+        { speaker: '綾人', text: '（よし、落ち着いたみたいだ）' },
+        { speaker: 'シーン', text: '再び空から巨大な魚が降ってくる。' },
+        { speaker: '住民たち', text: 'うわああああ！！なんで空から魚が！？' },
+        { speaker: '綾人', text: 'うん、正常だ。' },
+        { speaker: '綾人', text: '……いや、空から魚が降ってくること自体は正常なのか？' },
+      ],
+      effect: (s) => {
+        s.overreactResidents.reactionSeen = true;
+      },
+    };
+  }
+
+  const { skyBlue, waterTransparent, groundExists, fishRaining } =
+    state.overreactResidents.reactions;
+  if (
+    skyBlue &&
+    waterTransparent &&
+    groundExists &&
+    !fishRaining
+  ) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '住民1', text: 'うわあああああ！！' },
+        { speaker: '綾人', text: 'どうしました！？何かあったんですか！？' },
+        { speaker: '住民1', text: '見てください！！空が青いんです！！！' },
+        { speaker: '綾人', text: '…え？' },
+        { speaker: '住民2', text: 'うわああああ！！水が透明だぞー！' },
+        { speaker: '住民3', text: 'うわああああ！！今日も地面がある！！' },
+        { speaker: '綾人', text: '（この人たち、当たり前のことに驚きすぎじゃないか…？）' },
+        { speaker: 'シーン', text: '突然、空から巨大な魚が降ってくる。' },
+        { speaker: '綾人', text: 'うわああああ！！' },
+        { speaker: '住民たち', text: 'あ、魚ですね。' },
+        { speaker: '綾人', text: 'そこは驚くところでしょ！？' },
+        { speaker: '綾人', text: '（今までは驚くべき場面で驚かない人が多かったけど、この人は当たり前のことに驚いている）' },
+        { speaker: '綾人', text: '（もしかして驚く条件そのものがおかしくなっているのか？）' },
+      ],
+      effect: (s) => {
+        s.overreactResidents.started = true;
+        s.overreactResidents.reactionSeen = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '住民1',
+        text: skyBlue ? 'うわああああ！！空が青いんです！！！' : '今日も空が青いですね！',
+      },
+      {
+        speaker: '住民2',
+        text: waterTransparent
+          ? 'うわああああ！！水が透明だぞー！'
+          : '水が透き通っていて綺麗ですね',
+      },
+      {
+        speaker: '住民3',
+        text: groundExists
+          ? 'うわああああ！！今日も地面がある！！'
+          : '今日も地面がありますね。',
+      },
+      { speaker: 'シーン', text: '空から巨大な魚が降ってくる。' },
+      {
+        speaker: '住民たち',
+        text: fishRaining
+          ? 'うわああああ！！なんで空から魚が！？'
+          : 'あ、魚ですね。',
+      },
+    ],
+    effect: (s) => {
+      s.overreactResidents.started = true;
+      s.overreactResidents.reactionSeen = true;
+    },
+  };
+}
+
+function kindGuardDialogue(state: GameState): InteractionResult {
+  if (state.kindGuard.fixed) {
+    if (state.kindGuard.reactionSeen) {
       return {
         sfx: 'talk',
         lines: [
-          {
-            speaker: '世界のコア端末',
-            text: '【STATUS】returnToReality: false / worldSaved: false / collapseTriggered: false',
-          },
-          {
-            speaker: '綾人',
-            text: '（まだどの結末条件も満たしていないようだ。[Space]キーでPCを開き、`world_core.js` の条件を書き換えよう。）',
-          },
-        ],
-      };
-    }
-
-    if (state.core.collapseTriggered) {
-      return {
-        sfx: 'glitch',
-        lines: [
-          {
-            speaker: '世界のコア端末',
-            text: '【⚠ DANGER】safetyLock が無効化され、collapseTriggered = true になっています！',
-          },
-        ],
-        choices: [
-          {
-            label: 'このままコアを起動する（崩壊エンドへ）',
-            action: () => ({
-              sfx: 'glitch',
-              lines: [
-                {
-                  speaker: 'システム',
-                  text: '世界のコアが激しく点滅し、視界がノイズに飲み込まれていく……！',
-                },
-              ],
-              triggerEndingId: matchedEnding.id,
-            }),
-          },
-          {
-            label: 'やめてコードを書き直す',
-            action: () => ({
-              sfx: 'talk',
-              lines: [
-                {
-                  speaker: '綾人',
-                  text: '（危ないところだった……。[Space]で `world_core.js` を確認しよう。）',
-                },
-              ],
-            }),
-          },
+          { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
+          { speaker: '綾人', text: '（警備員の判定は正常になったようだ）' },
         ],
       };
     }
 
     return {
-      sfx: 'unlock',
+      sfx: 'talk',
       lines: [
-        {
-          speaker: '世界のコア端末',
-          text: `【READY】起動可能なプロトコルを検知しました →「${matchedEnding.title}」`,
-        },
+        { speaker: '泥棒', text: 'また来ましたー' },
+        { speaker: '泥棒', text: '次はこれもらっていきますね' },
+        { speaker: '警備員', text: 'まてええええええ！泥棒！' },
+        { speaker: '泥棒', text: 'ええっ！今までは何も言わなかったじゃないですか！！' },
+        { speaker: '綾人', text: '残念ですが、その不具合は修正しました' },
+        { speaker: 'シーン', text: '泥棒が連行される。' },
+        { speaker: '一般客2', text: 'こんにちはー' },
+        { speaker: '警備員', text: 'いらっしゃいませ' },
+        { speaker: '一般客2', text: '…え？' },
+        { speaker: '警備員', text: 'ごゆっくりご覧ください' },
+        { speaker: '一般客2', text: 'すごい！！このお店、買い物できるようになってる！！' },
+        { speaker: '綾人', text: 'それが本来の用途だからね' },
+        { speaker: 'シーン', text: '一般客2が店内に入る。' },
+        { speaker: '警備員', text: 'ありがとうございます！これでもう店主に怒られずに済みそうです！' },
+        { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
+        { speaker: '綾人', text: 'じゃあ今まで何を守ってたんですか！' },
+        { speaker: '警備員', text: '規則です' },
+        { speaker: '綾人', text: '……。' },
       ],
-      choices: [
-        {
-          label: 'プロトコルを確定して実行する',
-          action: () => ({
-            sfx: 'unlock',
-            lines: [
-              {
-                speaker: '世界のコア端末',
-                text: '最終プロトコルを実行します。さようなら、そしておつかれさま——。',
-              },
-            ],
-            triggerEndingId: matchedEnding.id,
-          }),
-        },
-        {
-          label: 'まだ探索・コード編集を続ける',
-          action: () => ({
-            sfx: 'talk',
-            lines: [
-              {
-                speaker: '綾人',
-                text: '（別の演算パターンも試せそうだ。もう少し考えてみよう。）',
-              },
-            ],
-          }),
-        },
+      effect: (s) => {
+        s.kindGuard.reactionSeen = true;
+      },
+    };
+  }
+
+  if (state.kindGuard.initialDialogueSeen) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
+        { speaker: '綾人', text: '（警備員のコードを確認しよう）' },
       ],
     };
-  },
-};
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '警備員', text: 'すみません、少し相談に乗っていただけませんか？' },
+      { speaker: '綾人', text: 'どうしました？' },
+      { speaker: '警備員', text: '私は毎日真面目に働いているのですが、最近店主から怒られてばかりなんです' },
+      { speaker: '綾人', text: '何か心当たりはないんですか？' },
+      { speaker: '警備員', text: 'ありません。昨日も10人ほど逮捕しました。' },
+      { speaker: '綾人', text: 'この街そんなに治安が悪いんですか！？' },
+      { speaker: '警備員', text: 'しかし、店主からは『お客さんが減るからやめてくれ』と言われまして…' },
+      { speaker: '綾人', text: '………ん？' },
+      { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
+      { speaker: '綾人', text: 'いいですよ' },
+      { speaker: '泥棒', text: 'こんにちはー' },
+      { speaker: '泥棒', text: '今日はこの宝石とこの宝石、いただいていきますね' },
+      { speaker: '警備員', text: 'いつもご利用ありがとうございます' },
+      { speaker: '警備員', text: 'お気を付けてお帰りください' },
+      { speaker: '一般客1', text: 'こんにちはー' },
+      { speaker: '警備員', text: '何者だ！逮捕する！！' },
+      { speaker: '一般客', text: 'えっ！？何でですか！' },
+      { speaker: '警備員', text: 'このように、日々真面目に仕事をしております' },
+      { speaker: '綾人', text: '問題しかないですね' },
+      { speaker: '綾人', text: '（どういう条件で逮捕する人を決めているんだ…？）' },
+      { speaker: '綾人', text: '（警備員のコードを確認しよう）' },
+    ],
+    effect: (s) => {
+      s.kindGuard.initialDialogueSeen = true;
+    },
+  };
+}
+
+function confessionDialogue(state: GameState): InteractionResult {
+  if (state.confession.surprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '告白される女性',
+          text: 'えっ！？ちょっ、ちょっと待って！心の準備が…！！',
+          portraitId: 'kokuhakugirl_reaction',
+          portraitPos: 'right',
+        },
+        { speaker: '告白する男性', text: 'えっ！じゃあまだ可能性はある…ってこと！？' },
+        {
+          speaker: '告白される女性',
+          text: 'そ、そういうわけじゃ…！！',
+          portraitId: 'kokuhakugirl_reaction',
+          portraitPos: 'right',
+        },
+        { speaker: '綾人', text: '（あとは二人に任せておこう）' },
+        { speaker: '綾人', text: '（それにしてもまた驚くことに関する不具合か）' },
+        { speaker: '綾人', text: '（これは偶然なのか？）' },
+        { speaker: '綾人', text: '（もう少し他のイベントも確認しておこう）' },
+      ],
+      effect: (s) => {
+        s.confession.reactionSeen = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
+      { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
+      { speaker: '綾人', text: 'もちろんいいですよ！' },
+      { speaker: '告白する男性', text: 'いきなり呼び出してごめんね。' },
+      {
+        speaker: '告白される女性',
+        text: 'いえ、暇だったので大丈夫です。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'right',
+      },
+      { speaker: '告白する男性', text: 'そのー…ずっと前から好きでした！付き合ってください！' },
+      {
+        speaker: '告白される女性',
+        text: 'そうだったんですね。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'right',
+      },
+      { speaker: '告白する男性', text: '…えっと、突然でごめんね？' },
+      {
+        speaker: '告白される女性',
+        text: '確かに突然ですね。',
+        portraitId: 'kokuhakugirl_normal',
+        portraitPos: 'right',
+      },
+      { speaker: '告白する男性', text: '僕はフラれたのか…' },
+      { speaker: '綾人', text: '（俺もこういう経験あるけど、この反応は明らかにおかしい）' },
+      { speaker: '綾人', text: '（さっきのサプライズパーティーと同じみたいだな）' },
+      { speaker: '綾人', text: '（この女性のコードもどこかが変になっているのか？）' },
+    ],
+    effect: (s) => {
+      s.confession.started = true;
+    },
+  };
+}
+
+type PartySpeaker = 'girl' | 'friend' | 'guest';
+
+function surprisePartyResponse(
+  state: GameState,
+  speaker: PartySpeaker
+): InteractionResult {
+  const { started, girlSurprised, celebrationSeen } = state.surpriseParty;
+
+  if (started && girlSurprised && !celebrationSeen) {
+    return surprisePartyCelebrationDialogue();
+  }
+
+  if (started && girlSurprised) {
+    const happyLines = {
+      girl: [
+        {
+          speaker: '少女',
+          text: 'えへへ、みんなに祝ってもらえて本当にうれしい！',
+        },
+      ],
+      friend: [
+        {
+          speaker: '友人',
+          text: '少女もとても喜んでいました！サプライズ大成功ですね！',
+        },
+      ],
+      guest: [
+        {
+          speaker: '友人B',
+          text: '少女が喜んでくれてよかった！サプライズ大成功だね！',
+        },
+      ],
+    } satisfies Record<PartySpeaker, InteractionResult['lines']>;
+    return { sfx: 'talk', lines: happyLines[speaker] };
+  }
+
+  const calmLines = {
+    girl: [
+      {
+        speaker: '少女',
+        text: 'ありがとうございます。でも、全く予想していなかったけど驚かなかったな。',
+      },
+    ],
+    friend: [
+      { speaker: '友人', text: 'えっと…びっくりした？' },
+      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      { speaker: '綾人', text: '（やっぱり驚いていないな……。）' },
+    ],
+    guest: [
+      {
+        speaker: '友人B',
+        text: '予想していなかったみたいだけど、少女は驚いていないようだね。',
+      },
+    ],
+  } satisfies Record<PartySpeaker, InteractionResult['lines']>;
+  return { sfx: 'talk', lines: calmLines[speaker] };
+}
+
+function surprisePartyCelebrationDialogue(): InteractionResult {
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '少女', text: 'ええっ！！私のために準備してくれたの！？ありがとう！！' },
+      { speaker: '友人', text: 'そうだよ！サプライズ大成功だね！' },
+      { speaker: '友人', text: 'お兄さん！パーティーに参加してくれてありがとうございました！' },
+      { speaker: '綾人', text: '（よし、これで正常に動作するようになったな）' },
+      { speaker: '綾人', text: '（先輩は特に問題ないって言ってたけど…）' },
+      { speaker: '綾人', text: '（他のイベントも確認しておいた方がよさそうだな）' },
+      {
+        speaker: '綾人',
+        text: '（もう少し街を歩いて、他の住民にも話しかけてみよう）',
+      },
+    ],
+    effect: (state) => {
+      state.surpriseParty.celebrationSeen = true;
+      state.surpriseParty.phase = 'completed';
+    },
+  };
+}

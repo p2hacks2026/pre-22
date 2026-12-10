@@ -4,15 +4,17 @@ import type { GameState } from '../types/game';
 import { CodeEditorWidget } from './CodeEditorWidget';
 
 /**
- * オープニング（現実世界でのリリース前最終チェック）画面。
- * 30歳のプログラマーである主人公が「世界に入る」コードを書き換えて実行すると、
- * ゲーム世界へ吸い込まれます。
+ * オープニング（開発中ゲームのデバッグ依頼）画面。
+ * 主人公が起動スクリプトを実行して、デバッグモードでゲーム世界へ入ります。
  */
 export class IntroScreen {
   public readonly root: HTMLElement;
+  private card: HTMLElement;
   private editor: CodeEditorWidget;
   private logEl: HTMLElement;
   private warpOverlay: HTMLElement;
+  private storyTextEl: HTMLElement;
+  private runBtn: HTMLButtonElement;
   private introScript = EDITABLE_SCRIPTS.find((s) => s.id === 'intro_boot')!;
 
   constructor(
@@ -23,19 +25,17 @@ export class IntroScreen {
     this.root = document.createElement('div');
     this.root.className = 'intro-screen hidden';
 
-    const card = document.createElement('div');
-    card.className = 'intro-card';
+    this.card = document.createElement('div');
+    this.card.className = 'intro-card';
 
     const storyHeader = document.createElement('div');
     storyHeader.className = 'intro-story-header';
     storyHeader.innerHTML = `
-      <div class="intro-badge">PROLOGUE // 現実世界・AM 02:40</div>
-      <h2>リリース前 最終動作確認</h2>
-      <p>
-        30歳のプログラマー・綾人は、個人制作RPGのリリース直前チェックを行っていた。<br />
-        動作確認のため、下の起動スクリプトを書き換えて実行してみよう。
-      </p>
+      <div class="intro-badge">SCENE 00：デバッグの依頼</div>
+      <h2>SCENE 00：デバッグの依頼</h2>
+      <p></p>
     `;
+    this.storyTextEl = storyHeader.querySelector('p')!;
 
     this.editor = new CodeEditorWidget({
       onRun: () => this.runIntroCode(),
@@ -48,37 +48,50 @@ export class IntroScreen {
     this.logEl.className = 'intro-log';
     this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
 
-    const runBtn = document.createElement('button');
-    runBtn.type = 'button';
-    runBtn.className = 'btn btn-primary';
-    runBtn.textContent = '▶ 実行する (Ctrl+Enter)';
-    runBtn.addEventListener('click', () => this.runIntroCode());
+    this.runBtn = document.createElement('button');
+    this.runBtn.type = 'button';
+    this.runBtn.className = 'btn btn-primary';
+    this.runBtn.addEventListener('click', () => this.handleIntroAction());
 
-    footer.append(this.logEl, runBtn);
-    card.append(storyHeader, this.editor.root, footer);
+    footer.append(this.logEl, this.runBtn);
+    this.card.append(storyHeader, this.editor.root, footer);
 
     this.warpOverlay = document.createElement('div');
     this.warpOverlay.className = 'warp-overlay hidden';
     this.warpOverlay.innerHTML = `
       <div class="warp-message">
-        <div class="warp-glitch">FATAL EXCEPTION: REALITY_BOUNDARY_INVERTED</div>
-        <p>モニターの強烈な光が、綾人の意識をゲームの世界へと引きずり込む……！</p>
+        <div class="warp-glitch">DEBUG MODE: WORLD LOGIN</div>
+        <p>デバッグモードを起動し、ゲーム世界へログインしています……。</p>
       </div>
     `;
 
-    this.root.append(card, this.warpOverlay);
+    this.root.append(this.card, this.warpOverlay);
   }
 
   public show(): void {
-    this.root.classList.remove('hidden');
+    this.root.classList.add('hidden');
     this.warpOverlay.classList.add('hidden');
+    this.card.classList.add('hidden');
     this.editor.setScript(this.introScript, this.introScript.initialCode);
+  }
+
+  public beginBootSequence(): void {
+    this.root.classList.remove('hidden');
+    this.card.classList.remove('hidden');
+    this.storyTextEl.textContent =
+      '先輩との動作確認の会話は終わった。boot_sequence.js を実行してゲームを起動しよう。';
+    this.editor.root.classList.remove('hidden');
+    this.runBtn.textContent = '▶ 実行する (Ctrl+Enter)';
     this.logEl.className = 'intro-log';
-    this.logEl.textContent = '> 待機中：コードを書き換えて「実行」を押してください。';
+    this.logEl.textContent = '> boot_sequence.js を書き換えてデバッグ起動しよう。';
   }
 
   public hide(): void {
     this.root.classList.add('hidden');
+  }
+
+  private handleIntroAction(): void {
+    this.runIntroCode();
   }
 
   private runIntroCode(): void {

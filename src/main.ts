@@ -1,4 +1,5 @@
 import { createInitialGameState } from './data/storyState';
+import { DIALOGUES } from './data/dialogues';
 import { GameEngine } from './engine/GameEngine';
 import { Renderer } from './engine/Renderer';
 import { SoundManager } from './engine/SoundManager';
@@ -10,6 +11,7 @@ import { EndingTransition } from './ui/EndingTransition';
 import { IntroScreen } from './ui/IntroScreen';
 import { InventoryModal } from './ui/InventoryModal';
 import { PCEditorModal } from './ui/PCEditorModal';
+import { SystemDiagnosticsModal } from './ui/SystemDiagnosticsModal';
 import { TitleScreen } from './ui/TitleScreen';
 
 class AppController {
@@ -35,6 +37,8 @@ class AppController {
   private inventoryModal: InventoryModal;
   private endingScreen: EndingScreen;
   private endingTransition: EndingTransition;
+  private diagnosticsModal: SystemDiagnosticsModal;
+  private pendingConfessionReaction = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -74,16 +78,74 @@ class AppController {
 
     this.dialogueBox = new DialogueBox(this.state, this.sound, {
       onClose: () => {
+        if (this.screenMode === 'intro') {
+          this.dialogueBox.root.style.zIndex = '';
+          this.introScreen.beginBootSequence();
+          return;
+        }
         this.refreshHud();
+        if (
+          this.state.controlRoom.seniorCodeUnlocked &&
+          !this.state.controlRoom.seniorScriptOpened
+        ) {
+          this.state.controlRoom.seniorScriptOpened = true;
+          this.pcModal.open(undefined, 'senior_reaction');
+          return;
+        }
+        if (this.pendingConfessionReaction) {
+          this.pendingConfessionReaction = false;
+          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
+        }
       },
       onTriggerEnding: (endingId) => {
         this.showEnding(endingId);
       },
     });
 
+    this.diagnosticsModal = new SystemDiagnosticsModal();
     this.pcModal = new PCEditorModal(this.state, this.sound, {
-      onClose: () => {
+      onClose: (
+        girlBecameSurprised,
+        confessionBecameSurprised,
+        residentsReactionsChanged,
+        kindGuardBecameFixed,
+        diagnosticsRan,
+        seniorBecameSurprised
+      ) => {
         this.refreshHud();
+        if (
+          kindGuardBecameFixed &&
+          this.state.currentMapId === 'jewelry_shop' &&
+          !this.state.kindGuard.reactionSeen
+        ) {
+          this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
+          return;
+        }
+        if (residentsReactionsChanged) {
+          this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
+          return;
+        }
+        if (diagnosticsRan && this.state.controlRoom.lastDiagnostics) {
+          this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
+          return;
+        }
+        if (
+          girlBecameSurprised &&
+          !this.state.surpriseParty.celebrationSeen
+        ) {
+          const reaction = DIALOGUES.surprise_party_reaction(this.state);
+          this.state.surpriseParty.celebrationSeen = true;
+          this.pendingConfessionReaction = confessionBecameSurprised;
+          this.dialogueBox.show(reaction);
+          return;
+        }
+        if (confessionBecameSurprised) {
+          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
+          return;
+        }
+        if (seniorBecameSurprised) {
+          this.dialogueBox.show(DIALOGUES.senior_reaction(this.state));
+        }
       },
       onWorldChanged: (notices) => {
         for (const msg of notices) {
@@ -91,21 +153,37 @@ class AppController {
         }
         this.refreshHud();
       },
+      onSystemDiagnostics: (report) => this.diagnosticsModal.open(report),
     });
 
-    this.inventoryModal = new InventoryModal(this.state, () => {
+    this.inventoryModal = new InventoryModal(this.state, this.sound, () => {
       this.refreshHud();
     });
 
     this.engine = new GameEngine(this.state, this.renderer, this.sound, {
       onOpenDialogue: (result) => this.dialogueBox.show(result),
-      onTogglePC: () => this.pcModal.open(),
+      onTogglePC: () => this.openPC(),
       onToggleInventory: () => this.inventoryModal.open(),
-      onMapChanged: (map) => this.updateAreaHud(map),
+      onMapChanged: (map) => {
+        this.updateAreaHud(map);
+        if (map.id === 'jewelry_shop') {
+          this.state.kindGuard.started = true;
+        }
+        if (map.id === 'party_house' && !this.state.surpriseParty.started) {
+          this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
+        }
+        if (
+          map.id === 'control_room' &&
+          !this.state.controlRoom.diagnosticsStarted
+        ) {
+          this.dialogueBox.show(DIALOGUES.control_room_intro(this.state));
+        }
+      },
       onToast: (msg) => this.showToast(msg),
       isOverlayActive: () =>
         this.screenMode !== 'playing' ||
         this.dialogueBox.openState ||
+        this.diagnosticsModal.openState ||
         this.pcModal.openState ||
         this.inventoryModal.openState,
     });
@@ -123,6 +201,7 @@ class AppController {
       this.toastContainerEl,
       this.dialogueBox.root,
       this.pcModal.root,
+      this.diagnosticsModal.root,
       this.inventoryModal.root,
       this.titleScreen.root,
       this.introScreen.root,
@@ -148,7 +227,19 @@ class AppController {
       return;
     }
 
+    if (this.screenMode === 'intro' && this.dialogueBox.openState) {
+      this.dialogueBox.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
+
     if (this.screenMode !== 'playing') return;
+
+    if (this.diagnosticsModal.openState) {
+      this.diagnosticsModal.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
 
     if (this.dialogueBox.openState) {
       this.dialogueBox.handleKeyDown(e);
@@ -167,6 +258,14 @@ class AppController {
         e.stopImmediatePropagation();
         this.sound.play('open_pc');
         this.pcModal.close();
+      } else if (
+        (isEnter || e.code === 'NumpadEnter') &&
+        !e.repeat &&
+        !inEditor &&
+        this.pcModal.advanceMonologue()
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
       }
       return;
     }
@@ -177,6 +276,9 @@ class AppController {
         e.stopImmediatePropagation();
         this.sound.play('talk');
         this.inventoryModal.close();
+      } else {
+        this.inventoryModal.handleKeyDown(e);
+        e.stopImmediatePropagation();
       }
     }
   };
@@ -185,7 +287,31 @@ class AppController {
     this.sound.play('open_pc');
     this.titleScreen.hide();
     this.screenMode = 'intro';
+    this.engine.moveToMap('office', 5, 7, 'right');
     this.introScreen.show();
+    this.dialogueBox.root.style.zIndex = '60';
+    this.dialogueBox.show(DIALOGUES.office_senior(this.state));
+    this.sound.play('talk');
+  }
+
+  private openPC(): void {
+    if (
+      this.state.surpriseParty.phase === 'party_started' &&
+      !this.state.surpriseParty.pcOpenedForParty
+    ) {
+      this.pcModal.open(DIALOGUES.surprise_party_pc(this.state));
+      return;
+    }
+    if (this.state.currentMapId === 'control_room') {
+      const preferredScriptId = this.state.controlRoom.seniorCodeUnlocked
+        ? 'senior_reaction'
+        : this.state.controlRoom.diagnosticsStarted
+          ? 'system_diagnostics'
+          : undefined;
+      this.pcModal.open(undefined, preferredScriptId);
+      return;
+    }
+    this.pcModal.open();
   }
 
   private enterRpgWorld(): void {
@@ -199,11 +325,11 @@ class AppController {
       lines: [
         {
           speaker: '綾人',
-          text: '「うっ……目が眩む光の後、気づいたらベッドの上にいた……。」',
+          text: '「デバッグモードでゲームを起動したら、本当にゲーム世界に入れたみたいだ……。」',
         },
         {
           speaker: '綾人',
-          text: '「ここは……俺がリリース前にテストしていたゲームの世界！？ まずは机の上を調べてみよう。」',
+          text: '「ここが開発中のゲームの世界か。先輩に頼まれた通り、まずは動作確認を始めよう。机の上のPCを調べてみるか。」',
         },
         {
           speaker: '操作ガイド',
