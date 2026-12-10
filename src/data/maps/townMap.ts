@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../types/game';
+import type { GameState, MapDefinition } from '../../types/game';
 
 /**
  * 仮本編マップ1：はじまりの広場
@@ -127,6 +127,9 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 6,
       targetDir: 'left',
       requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、宝石店へ向かおう。',
     },
     {
       id: 'town_to_residential_left',
@@ -137,6 +140,9 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 2,
       targetDir: 'down',
       requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、住宅街へ向かおう。',
     },
     {
       id: 'town_to_residential_right',
@@ -147,6 +153,9 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 2,
       targetDir: 'down',
       requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、住宅街へ向かおう。',
     },
     ...[13, 14, 15].map((tx, index) => ({
       id: `town_to_beach_${index}`,
@@ -157,6 +166,9 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 5,
       targetDir: 'right' as const,
       requireEnter: true,
+      canWarp: (state: GameState) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、浜辺へ向かおう。',
     })),
     {
       id: 'town_north_gate_left',

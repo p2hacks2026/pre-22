@@ -531,6 +531,10 @@ export class Renderer {
       ctx.fillRect(cx + 10, cy + 22, 1, 7);
       ctx.fillRect(cx + 13, cy + 22, 1, 7);
     } else {
+      if (paletteId === 'player') {
+        ctx.fillStyle = '#cbd0df';
+        ctx.fillRect(cx + 7, cy + 16, 10, 12);
+      }
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 10, cy + 17, 4, 11);
     }

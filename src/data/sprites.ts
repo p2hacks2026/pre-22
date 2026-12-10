@@ -13,11 +13,11 @@ export interface CharacterPalette {
 
 export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
   player: {
-    skin: '#f6cfa6',
-    hair: '#1e293b', // 30歳プログラマー：黒髪＋眼鏡/パーカー風
-    shirt: '#2563eb',
-    pants: '#334155',
-    accent: '#38bdf8',
+    skin: '#f8e6d9',
+    hair: '#24212f',
+    shirt: '#343442',
+    pants: '#493a36',
+    accent: '#30427f',
   },
   guard: {
     skin: '#d9a875',

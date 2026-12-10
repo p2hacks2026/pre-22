@@ -4,6 +4,7 @@ import { DIALOGUES } from '../../data/dialogues';
 import { MAPS } from '../../data/maps';
 import { ROOM_MAP } from '../../data/maps/roomMap';
 import { PORTRAITS, SPEAKER_DEFAULT_PORTRAITS } from '../../data/portraits';
+import { CHARACTER_PALETTES } from '../../data/sprites';
 import { EDITABLE_SCRIPTS } from '../../data/scripts';
 import { createInitialGameState } from '../../data/storyState';
 import { GameEngine } from '../GameEngine';
@@ -567,7 +568,14 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(PORTRAITS.kokuhakugirl_reaction).toBe(
       '/portraits/kokuhakugirl-reaction.png'
     );
-    expect(PORTRAITS.ayato_normal).toBe('/portraits/ayato_normal.svg');
+    expect(PORTRAITS.ayato_normal).toBe('/portraits/ayato_normal.png');
+    expect(CHARACTER_PALETTES.player).toEqual({
+      skin: '#f8e6d9',
+      hair: '#24212f',
+      shirt: '#343442',
+      pants: '#493a36',
+      accent: '#30427f',
+    });
     expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.svg');
     expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
     expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
@@ -716,6 +724,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     const triggerInteraction = Reflect.get(engine, 'triggerInteraction') as () => void;
 
     engine.moveToMap('town', 8, 12, 'down');
+    state.surpriseParty.celebrationSeen = true;
     expect(checkCollision.call(engine, MAPS.town, 8 * 48, 13 * 48)).toBe(true);
     expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
     triggerInteraction.call(engine);
@@ -732,6 +741,67 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(findFacingTarget.call(engine, MAPS.beach)?.label).toBe('移動する');
     triggerInteraction.call(engine);
     expect(state.currentMapId).toBe('town');
+  });
+
+  it('gates town routes to residential, beach, and the jewelry shop until the celebration', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const onOpenDialogue = vi.fn();
+    const engine = new GameEngine(state, {} as Renderer, sound, {
+      onOpenDialogue,
+      onTogglePC: vi.fn(),
+      onToggleInventory: vi.fn(),
+      onMapChanged: vi.fn(),
+      onToast: vi.fn(),
+      isOverlayActive: () => false,
+    });
+    const findFacingTarget = Reflect.get(engine, 'findFacingTarget') as (
+      map: (typeof MAPS)[string]
+    ) => { tx: number; ty: number; label: string } | null;
+    const triggerInteraction = Reflect.get(engine, 'triggerInteraction') as () => void;
+    const townRoutes = MAPS.town.warps.filter((warp) =>
+      ['residential', 'beach', 'jewelry_shop'].includes(warp.targetMapId)
+    );
+
+    expect(townRoutes).toHaveLength(6);
+    for (const warp of townRoutes) {
+      expect(warp.canWarp?.(state)).toBe(false);
+      expect(warp.blockedMessage).toBeTruthy();
+      const isJewelry = warp.targetMapId === 'jewelry_shop';
+      engine.moveToMap(
+        'town',
+        isJewelry ? 16 : warp.tx,
+        isJewelry ? 6 : 12,
+        isJewelry ? 'right' : 'down'
+      );
+      expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('調べる');
+      triggerInteraction.call(engine);
+      expect(state.currentMapId).toBe('town');
+      expect(onOpenDialogue.mock.lastCall?.[0].lines[0].text).toBe(
+        warp.blockedMessage
+      );
+    }
+
+    state.surpriseParty.celebrationSeen = true;
+    expect(townRoutes.every((warp) => warp.canWarp?.(state) === true)).toBe(true);
+    const destinationWarps = [
+      townRoutes.find((warp) => warp.targetMapId === 'residential')!,
+      townRoutes.find((warp) => warp.targetMapId === 'beach')!,
+      townRoutes.find((warp) => warp.targetMapId === 'jewelry_shop')!,
+    ];
+    for (const warp of destinationWarps) {
+      const isJewelry = warp.targetMapId === 'jewelry_shop';
+      engine.moveToMap(
+        'town',
+        isJewelry ? 16 : warp.tx,
+        isJewelry ? 6 : 12,
+        isJewelry ? 'right' : 'down'
+      );
+      expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
+      triggerInteraction.call(engine);
+      expect(state.currentMapId).toBe(warp.targetMapId);
+    }
   });
 
   it('reversibly switches residential reactions and reports invalid parameter negation', () => {
@@ -759,6 +829,9 @@ describe('CodeSandbox & Script Mechanics', () => {
     const initialRun = script.execute(script.initialCode, state);
     expect(initialRun.success).toBe(true);
     expect(state.overreactResidents.fixed).toBe(false);
+    expect(DIALOGUES.overreact_residents(state).lines[2].text).toBe(
+      '見てください！！空が青いんです！！！'
+    );
 
     const invalid = script.execute(
       script.initialCode.replace('event, isExpected', 'event, !isExpected'),

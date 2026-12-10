@@ -108,7 +108,7 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
           return;
         }
-        if (residentsBecameFixed) {
+        if (residentsBecameFixed && this.state.overreactResidents.fixed) {
           this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
           return;
         }
