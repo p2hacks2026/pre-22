@@ -15,7 +15,7 @@ export const TOWN_MAP: MapDefinition = {
     'T..ff...pp...~~..T',
     'T.####..pp...~~..T',
     'T.#..#..pp.......T',
-    'T.#D##..ppppppp..T',
+    'T.#D##..ppppppp..J',
     'T..p....pp....p..T',
     'T..ppppppp....p..T',
     'T.......pp..fhhh.T',
@@ -38,6 +38,7 @@ export const TOWN_MAP: MapDefinition = {
     s: { kind: 'sand', solid: false },
     R: { kind: 'residential_gate', solid: true },
     B: { kind: 'beach_gate', solid: true },
+    J: { kind: 'jewelry_gate', solid: true },
   },
   npcs: [
     {
@@ -115,6 +116,16 @@ export const TOWN_MAP: MapDefinition = {
       targetTx: 7,
       targetTy: 10,
       targetDir: 'down',
+      requireEnter: true,
+    },
+    {
+      id: 'town_to_jewelry_shop',
+      tx: 17,
+      ty: 6,
+      targetMapId: 'jewelry_shop',
+      targetTx: 1,
+      targetTy: 6,
+      targetDir: 'left',
       requireEnter: true,
     },
     {

@@ -11,7 +11,8 @@ export interface PCEditorCallbacks {
   onClose: (
     girlBecameSurprised: boolean,
     confessionBecameSurprised: boolean,
-    residentsBecameFixed: boolean
+    residentsBecameFixed: boolean,
+    kindGuardBecameFixed: boolean
   ) => void;
   onWorldChanged: (notices: string[]) => void;
 }
@@ -34,6 +35,7 @@ export class PCEditorModal {
   private girlSurprisedWhenOpened = false;
   private confessionSurprisedWhenOpened = false;
   private residentsFixedWhenOpened = false;
+  private kindGuardFixedWhenOpened = false;
   private activeMonologue: InteractionResult | null = null;
   private monologueLineIndex = 0;
 
@@ -147,6 +149,7 @@ export class PCEditorModal {
     this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
     this.confessionSurprisedWhenOpened = this.state.confession.surprised;
     this.residentsFixedWhenOpened = this.state.overreactResidents.fixed;
+    this.kindGuardFixedWhenOpened = this.state.kindGuard.fixed;
     this.isOpen = true;
     this.root.classList.remove('hidden');
     this.refreshScripts();
@@ -187,7 +190,8 @@ export class PCEditorModal {
     this.callbacks.onClose(
       !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised,
       !this.confessionSurprisedWhenOpened && this.state.confession.surprised,
-      !this.residentsFixedWhenOpened && this.state.overreactResidents.fixed
+      !this.residentsFixedWhenOpened && this.state.overreactResidents.fixed,
+      !this.kindGuardFixedWhenOpened && this.state.kindGuard.fixed
     );
   }
 

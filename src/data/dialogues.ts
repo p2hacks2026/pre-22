@@ -90,6 +90,18 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   overreact_residents: (state) => overreactResidentsDialogue(state),
 
+  kind_guard_event: (state) => kindGuardDialogue(state),
+
+  kind_guard_thief: () => ({
+    sfx: 'talk',
+    lines: [{ speaker: '泥棒', text: 'こんにちはー' }],
+  }),
+
+  kind_guard_customer: () => ({
+    sfx: 'talk',
+    lines: [{ speaker: '一般客', text: 'こんにちはー' }],
+  }),
+
   control_room_terminal: (state) => {
     if (!state.controlRoom.auditComplete) {
       return {
@@ -373,6 +385,87 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
     effect: (s) => {
       s.overreactResidents.started = true;
       s.overreactResidents.reactionSeen = true;
+    },
+  };
+}
+
+function kindGuardDialogue(state: GameState): InteractionResult {
+  if (state.kindGuard.fixed) {
+    if (state.kindGuard.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
+          { speaker: '綾人', text: '（警備員の判定は正常になったようだ）' },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '泥棒', text: 'また来ましたー' },
+        { speaker: '泥棒', text: '次はこれもらっていきますね' },
+        { speaker: '警備員', text: 'まてええええええ！泥棒！' },
+        { speaker: '泥棒', text: 'ええっ！今までは何も言わなかったじゃないですか！！' },
+        { speaker: '綾人', text: '残念ですが、その不具合は修正しました' },
+        { speaker: 'シーン', text: '泥棒が連行される。' },
+        { speaker: '一般客2', text: 'こんにちはー' },
+        { speaker: '警備員', text: 'いらっしゃいませ' },
+        { speaker: '一般客2', text: '…え？' },
+        { speaker: '警備員', text: 'ごゆっくりご覧ください' },
+        { speaker: '一般客2', text: 'すごい！！このお店、買い物できるようになってる！！' },
+        { speaker: '綾人', text: 'それが本来の用途だからね' },
+        { speaker: 'シーン', text: '一般客2が店内に入る。' },
+        { speaker: '警備員', text: 'ありがとうございます！これでもう店主に怒られずに済みそうです！' },
+        { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
+        { speaker: '綾人', text: 'じゃあ今まで何を守ってたんですか！' },
+        { speaker: '警備員', text: '規則です' },
+        { speaker: '綾人', text: '……。' },
+      ],
+      effect: (s) => {
+        s.kindGuard.reactionSeen = true;
+      },
+    };
+  }
+
+  if (state.kindGuard.initialDialogueSeen) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
+        { speaker: '綾人', text: '（警備員のコードを確認しよう）' },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '警備員', text: 'すみません、少し相談に乗っていただけませんか？' },
+      { speaker: '綾人', text: 'どうしました？' },
+      { speaker: '警備員', text: '私は毎日真面目に働いているのですが、最近店主から怒られてばかりなんです' },
+      { speaker: '綾人', text: '何か心当たりはないんですか？' },
+      { speaker: '警備員', text: 'ありません。昨日も10人ほど逮捕しました。' },
+      { speaker: '綾人', text: 'この街そんなに治安が悪いんですか！？' },
+      { speaker: '警備員', text: 'しかし、店主からは『お客さんが減るからやめてくれ』と言われまして…' },
+      { speaker: '綾人', text: '………ん？' },
+      { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
+      { speaker: '綾人', text: 'いいですよ' },
+      { speaker: '泥棒', text: 'こんにちはー' },
+      { speaker: '泥棒', text: '今日はこの宝石とこの宝石、いただいていきますね' },
+      { speaker: '警備員', text: 'いつもご利用ありがとうございます' },
+      { speaker: '警備員', text: 'お気を付けてお帰りください' },
+      { speaker: '一般客1', text: 'こんにちはー' },
+      { speaker: '警備員', text: '何者だ！逮捕する！！' },
+      { speaker: '一般客', text: 'えっ！？何でですか！' },
+      { speaker: '警備員', text: 'このように、日々真面目に仕事をしております' },
+      { speaker: '綾人', text: '問題しかないですね' },
+      { speaker: '綾人', text: '（どういう条件で逮捕する人を決めているんだ…？）' },
+      { speaker: '綾人', text: '（警備員のコードを確認しよう）' },
+    ],
+    effect: (s) => {
+      s.kindGuard.initialDialogueSeen = true;
     },
   };
 }

@@ -301,6 +301,17 @@ export class Renderer {
         ctx.fillRect(x + 14, y + 10, TILE_SIZE - 28, TILE_SIZE - 20);
         break;
       }
+      case 'jewelry_gate': {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x + 9, y + 9, TILE_SIZE - 18, TILE_SIZE - 18);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x + TILE_SIZE - 16, y + 22, 4, 4);
+        break;
+      }
       case 'shoreline': {
         ctx.fillStyle = TILE_COLORS.sand_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -579,6 +590,13 @@ export class Renderer {
       ctx.lineTo(cx + 11, cy + 25);
       ctx.closePath();
       ctx.fill();
+    } else if (paletteId === 'jewelry_guard') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 17, 5, 5);
+    } else if (paletteId === 'jewelry_thief') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 3, cy + 16, 5, 12);
+      ctx.fillRect(cx + 16, cy + 16, 5, 12);
     }
 
     // 頭部
@@ -624,6 +642,17 @@ export class Renderer {
       ctx.fillRect(cx + 19, cy + 22, 3, 2);
     } else if (paletteId === 'confession_man') {
       ctx.fillRect(cx + 3, cy + 3, 5, 5);
+    } else if (paletteId === 'jewelry_guard') {
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(cx + 2, cy - 3, 20, 4);
+      ctx.fillRect(cx + 6, cy - 6, 12, 4);
+    } else if (paletteId === 'jewelry_thief') {
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cx + 5, cy + 8, 14, 4);
+    } else if (paletteId === 'jewelry_customer') {
+      ctx.fillStyle = p.accent;
+      ctx.fillRect(cx + 18, cy + 22, 5, 9);
+      ctx.fillRect(cx + 17, cy + 21, 7, 2);
     }
 
     // 目・眼鏡（上向き以外）

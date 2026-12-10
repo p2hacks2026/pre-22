@@ -59,6 +59,12 @@ export function createInitialGameState(): GameState {
       fixed: false,
       reactionSeen: false,
     },
+    kindGuard: {
+      started: false,
+      fixed: false,
+      initialDialogueSeen: false,
+      reactionSeen: false,
+    },
     controlRoom: {
       auditComplete: false,
     },

@@ -487,6 +487,76 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    id: 'kind_guard',
+    fileName: 'guard_check.js',
+    title: '宝石店の警備判定',
+    description: '警備員が泥棒と一般客を見分ける条件を確認するプログラム。',
+    isTutorial: false,
+    unlockedWhen: (state) => state.hasPC && state.kindGuard.started,
+    initialCode: [
+      '// 警備員の行動を決める関数',
+      'function checkCustomer(person, isThief) {',
+      '    if (isThief == false) {',
+      '        arrest(person);',
+      '    } else {',
+      '        letPass(person);',
+      '    }',
+      '}',
+      '',
+      '// 各人物に対する警備員の行動',
+      'checkCustomer("泥棒", true);',
+      'checkCustomer("一般客", false);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const arrested: unknown[] = [];
+      const passed: unknown[] = [];
+      const result = runCodeInSandbox({
+        code: userCode,
+        readonlyContext: {},
+        mutableContext: {},
+        apis: {
+          arrest: (person: unknown) => {
+            arrested.push(person);
+          },
+          letPass: (person: unknown) => {
+            passed.push(person);
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const fixed = arrested.includes('泥棒') && passed.includes('一般客');
+      const wasFixed = state.kindGuard.fixed;
+      state.kindGuard.fixed = fixed;
+      if (wasFixed !== fixed) state.kindGuard.reactionSeen = false;
+
+      const worldChangeNotices: string[] = [];
+      if (!wasFixed && fixed) {
+        worldChangeNotices.push('宝石店の警備員が泥棒を捕まえ、一般客を通すようになった！');
+      } else if (wasFixed && !fixed) {
+        worldChangeNotices.push('宝石店の警備員の判定が元に戻った。');
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[KIND GUARD] fixed = ${state.kindGuard.fixed}`,
+        ],
+        worldChangeNotices,
+      };
+    },
+  },
+
+  {
     id: 'final_audit',
     fileName: 'final_audit.js',
     title: '世界の最終監査',

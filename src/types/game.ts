@@ -81,6 +81,12 @@ export interface GameState {
     fixed: boolean;
     reactionSeen: boolean;
   };
+  kindGuard: {
+    started: boolean;
+    fixed: boolean;
+    initialDialogueSeen: boolean;
+    reactionSeen: boolean;
+  };
   controlRoom: {
     auditComplete: boolean;
   };
@@ -138,6 +144,7 @@ export type TileKind =
   | 'shoreline'
   | 'residential_gate'
   | 'beach_gate'
+  | 'jewelry_gate'
   | 'control_door';
 
 export interface TileLegendEntry {

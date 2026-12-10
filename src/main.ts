@@ -96,9 +96,18 @@ class AppController {
       onClose: (
         girlBecameSurprised,
         confessionBecameSurprised,
-        residentsBecameFixed
+        residentsBecameFixed,
+        kindGuardBecameFixed
       ) => {
         this.refreshHud();
+        if (
+          kindGuardBecameFixed &&
+          this.state.currentMapId === 'jewelry_shop' &&
+          !this.state.kindGuard.reactionSeen
+        ) {
+          this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
+          return;
+        }
         if (residentsBecameFixed) {
           this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
           return;
@@ -135,6 +144,9 @@ class AppController {
       onToggleInventory: () => this.inventoryModal.open(),
       onMapChanged: (map) => {
         this.updateAreaHud(map);
+        if (map.id === 'jewelry_shop') {
+          this.state.kindGuard.started = true;
+        }
         if (map.id === 'party_house' && !this.state.surpriseParty.started) {
           this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
         }

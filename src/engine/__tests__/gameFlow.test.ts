@@ -92,6 +92,47 @@ describe('CodeSandbox & Script Mechanics', () => {
     }
   });
 
+  it('fixes the jewelry guard decision and can restore its original behavior', () => {
+    const state = createInitialGameState();
+    const guardScript = EDITABLE_SCRIPTS.find(
+      (script) => script.id === 'kind_guard'
+    )!;
+
+    expect(state.kindGuard).toEqual({
+      started: false,
+      fixed: false,
+      initialDialogueSeen: false,
+      reactionSeen: false,
+    });
+    expect(guardScript.isTutorial).toBe(false);
+    expect(guardScript.tutorialHighlightLines).toBeUndefined();
+    expect(guardScript.tutorialHint).toBeUndefined();
+    expect(guardScript.unlockedWhen(state)).toBe(false);
+
+    state.hasPC = true;
+    state.kindGuard.started = true;
+    expect(guardScript.unlockedWhen(state)).toBe(true);
+
+    const unchanged = guardScript.execute(guardScript.initialCode, state);
+    expect(unchanged.success).toBe(true);
+    expect(state.kindGuard.fixed).toBe(false);
+
+    const correctedCode = guardScript.initialCode.replace(
+      'isThief == false',
+      'isThief != false'
+    );
+    const corrected = guardScript.execute(correctedCode, state);
+    expect(corrected.success).toBe(true);
+    expect(state.kindGuard.fixed).toBe(true);
+    expect(corrected.logs).toContain('[KIND GUARD] fixed = true');
+
+    state.kindGuard.reactionSeen = true;
+    const restored = guardScript.execute(guardScript.initialCode, state);
+    expect(restored.success).toBe(true);
+    expect(state.kindGuard.fixed).toBe(false);
+    expect(state.kindGuard.reactionSeen).toBe(false);
+  });
+
   it('town_gate opens when == is rewritten to !=', () => {
     const state = createInitialGameState();
     const gate = EDITABLE_SCRIPTS.find((s) => s.id === 'town_gate')!;
@@ -345,6 +386,134 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.controlRoom.auditComplete).toBe(true);
     expect(DIALOGUES.control_room_terminal(state).lines[0].text).toContain(
       'AUDIT COMPLETE'
+    );
+  });
+
+  it('connects the jewelry shop through solid, enter-only side doors', () => {
+    const town = MAPS.town;
+    const shop = MAPS.jewelry_shop;
+    expect(shop.id).toBe('jewelry_shop');
+    expect(shop.layout.every((row) => row.length === shop.layout[0].length)).toBe(
+      true
+    );
+    expect(town.layout[6][17]).toBe('J');
+    expect(shop.layout[6][0]).toBe('J');
+    expect(town.legend.J).toMatchObject({
+      kind: 'jewelry_gate',
+      solid: true,
+    });
+    expect(shop.legend.J).toMatchObject({
+      kind: 'jewelry_gate',
+      solid: true,
+    });
+
+    const townEntrance = town.warps.find(
+      (warp) => warp.id === 'town_to_jewelry_shop'
+    )!;
+    const shopExit = shop.warps.find(
+      (warp) => warp.id === 'jewelry_shop_to_town'
+    )!;
+    expect(townEntrance).toMatchObject({
+      tx: 17,
+      ty: 6,
+      targetMapId: 'jewelry_shop',
+      targetTx: 1,
+      targetTy: 6,
+      targetDir: 'left',
+      requireEnter: true,
+    });
+    expect(shopExit).toMatchObject({
+      tx: 0,
+      ty: 6,
+      targetMapId: 'town',
+      targetTx: 16,
+      targetTy: 6,
+      targetDir: 'right',
+      requireEnter: true,
+    });
+    expect(town.legend[town.layout[townEntrance.ty][townEntrance.tx]].solid).toBe(
+      true
+    );
+    expect(shop.legend[shop.layout[shopExit.ty][shopExit.tx]].solid).toBe(true);
+    expect(
+      shop.warps.some(
+        (warp) => warp.tx === townEntrance.targetTx && warp.ty === townEntrance.targetTy
+      )
+    ).toBe(false);
+    expect(
+      shop.legend[shop.layout[townEntrance.targetTy][townEntrance.targetTx]].solid
+    ).toBe(false);
+    expect(
+      town.warps.some(
+        (warp) => warp.tx === shopExit.targetTx && warp.ty === shopExit.targetTy
+      )
+    ).toBe(false);
+    expect(
+      town.legend[town.layout[shopExit.targetTy][shopExit.targetTx]].solid
+    ).toBe(false);
+    expect(shop.npcs.map((npc) => npc.spriteId)).toEqual([
+      'jewelry_guard',
+      'jewelry_thief',
+      'jewelry_customer',
+    ]);
+  });
+
+  it('shows the guard scene before and after the code fix', () => {
+    const state = createInitialGameState();
+    state.kindGuard.started = true;
+    const initial = DIALOGUES.kind_guard_event(state);
+    expect(initial.lines.map((line) => line.text)).toEqual([
+      'すみません、少し相談に乗っていただけませんか？',
+      'どうしました？',
+      '私は毎日真面目に働いているのですが、最近店主から怒られてばかりなんです',
+      '何か心当たりはないんですか？',
+      'ありません。昨日も10人ほど逮捕しました。',
+      'この街そんなに治安が悪いんですか！？',
+      'しかし、店主からは『お客さんが減るからやめてくれ』と言われまして…',
+      '………ん？',
+      '私の働きぶりを見て、何がダメなのか教えていただけませんか？',
+      'いいですよ',
+      'こんにちはー',
+      '今日はこの宝石とこの宝石、いただいていきますね',
+      'いつもご利用ありがとうございます',
+      'お気を付けてお帰りください',
+      'こんにちはー',
+      '何者だ！逮捕する！！',
+      'えっ！？何でですか！',
+      'このように、日々真面目に仕事をしております',
+      '問題しかないですね',
+      '（どういう条件で逮捕する人を決めているんだ…？）',
+      '（警備員のコードを確認しよう）',
+    ]);
+    initial.effect?.(state);
+    expect(state.kindGuard.initialDialogueSeen).toBe(true);
+
+    state.kindGuard.fixed = true;
+    const fixed = DIALOGUES.kind_guard_event(state);
+    expect(fixed.lines.map((line) => line.text)).toEqual([
+      'また来ましたー',
+      '次はこれもらっていきますね',
+      'まてええええええ！泥棒！',
+      'ええっ！今までは何も言わなかったじゃないですか！！',
+      '残念ですが、その不具合は修正しました',
+      '泥棒が連行される。',
+      'こんにちはー',
+      'いらっしゃいませ',
+      '…え？',
+      'ごゆっくりご覧ください',
+      'すごい！！このお店、買い物できるようになってる！！',
+      'それが本来の用途だからね',
+      '一般客2が店内に入る。',
+      'ありがとうございます！これでもう店主に怒られずに済みそうです！',
+      'これからはしっかりとお店を守っていきます！',
+      'じゃあ今まで何を守ってたんですか！',
+      '規則です',
+      '……。',
+    ]);
+    fixed.effect?.(state);
+    expect(state.kindGuard.reactionSeen).toBe(true);
+    expect(DIALOGUES.kind_guard_event(state).lines[0].text).toContain(
+      'しっかりとお店を守って'
     );
   });
 

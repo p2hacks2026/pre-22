@@ -26,6 +26,27 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     pants: '#334155',
     accent: '#fbbf24',
   },
+  jewelry_guard: {
+    skin: '#d9a875',
+    hair: '#334155',
+    shirt: '#1d4ed8',
+    pants: '#1e293b',
+    accent: '#facc15',
+  },
+  jewelry_thief: {
+    skin: '#e9b98f',
+    hair: '#1f2937',
+    shirt: '#475569',
+    pants: '#1e293b',
+    accent: '#111827',
+  },
+  jewelry_customer: {
+    skin: '#f6cfa6',
+    hair: '#7c2d12',
+    shirt: '#be123c',
+    pants: '#44403c',
+    accent: '#fbbf24',
+  },
   villager: {
     skin: '#f6cfa6',
     hair: '#a16207',
