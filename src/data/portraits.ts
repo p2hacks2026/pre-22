@@ -1,6 +1,6 @@
 export const PORTRAITS: Record<string, string> = {
   ayato_normal: '/portraits/ayato_normal.png',
-  senior_normal: '/portraits/senior_normal.svg',
+  senior_normal: '/portraits/senior_normal.png',
   // TODO(portrait): Add public/portraits/allen_normal.png to enable this portrait.
   allen_normal: '/portraits/allen_normal.png',
   // TODO(portrait): Add public/portraits/gatekeeper_normal.png to enable this portrait.

@@ -58,6 +58,12 @@ export function createInitialGameState(): GameState {
       started: false,
       fixed: false,
       reactionSeen: false,
+      reactions: {
+        skyBlue: true,
+        waterTransparent: true,
+        groundExists: true,
+        fishRaining: false,
+      },
     },
     kindGuard: {
       started: false,

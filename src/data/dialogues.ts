@@ -365,22 +365,64 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
     };
   }
 
+  const { skyBlue, waterTransparent, groundExists, fishRaining } =
+    state.overreactResidents.reactions;
+  if (
+    skyBlue &&
+    waterTransparent &&
+    groundExists &&
+    !fishRaining
+  ) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '住民1', text: 'うわあああああ！！' },
+        { speaker: '綾人', text: 'どうしました！？何かあったんですか！？' },
+        { speaker: '住民1', text: '見てください！！空が青いんです！！！' },
+        { speaker: '綾人', text: '…え？' },
+        { speaker: '住民2', text: 'うわああああ！！水が透明だぞー！' },
+        { speaker: '住民3', text: 'うわああああ！！今日も地面がある！！' },
+        { speaker: '綾人', text: '（この人たち、当たり前のことに驚きすぎじゃないか…？）' },
+        { speaker: 'シーン', text: '突然、空から巨大な魚が降ってくる。' },
+        { speaker: '綾人', text: 'うわああああ！！' },
+        { speaker: '住民たち', text: 'あ、魚ですね。' },
+        { speaker: '綾人', text: 'そこは驚くところでしょ！？' },
+        { speaker: '綾人', text: '（今までは驚くべき場面で驚かない人が多かったけど、この人は当たり前のことに驚いている）' },
+        { speaker: '綾人', text: '（もしかして驚く条件そのものがおかしくなっているのか？）' },
+      ],
+      effect: (s) => {
+        s.overreactResidents.started = true;
+        s.overreactResidents.reactionSeen = true;
+      },
+    };
+  }
+
   return {
     sfx: 'talk',
     lines: [
-      { speaker: '住民1', text: 'うわあああああ！！' },
-      { speaker: '綾人', text: 'どうしました！？何かあったんですか！？' },
-      { speaker: '住民1', text: '見てください！！空が青いんです！！！' },
-      { speaker: '綾人', text: '…え？' },
-      { speaker: '住民2', text: 'うわああああ！！水が透明だぞー！' },
-      { speaker: '住民3', text: 'うわああああ！！今日も地面がある！！' },
-      { speaker: '綾人', text: '（この人たち、当たり前のことに驚きすぎじゃないか…？）' },
-      { speaker: 'シーン', text: '突然、空から巨大な魚が降ってくる。' },
-      { speaker: '綾人', text: 'うわああああ！！' },
-      { speaker: '住民たち', text: 'あ、魚ですね。' },
-      { speaker: '綾人', text: 'そこは驚くところでしょ！？' },
-      { speaker: '綾人', text: '（今までは驚くべき場面で驚かない人が多かったけど、この人は当たり前のことに驚いている）' },
-      { speaker: '綾人', text: '（もしかして驚く条件そのものがおかしくなっているのか？）' },
+      {
+        speaker: '住民1',
+        text: skyBlue ? 'うわああああ！！空が青いんです！！！' : '今日も空が青いですね！',
+      },
+      {
+        speaker: '住民2',
+        text: waterTransparent
+          ? 'うわああああ！！水が透明だぞー！'
+          : '水が透き通っていて綺麗ですね',
+      },
+      {
+        speaker: '住民3',
+        text: groundExists
+          ? 'うわああああ！！今日も地面がある！！'
+          : '今日も地面がありますね。',
+      },
+      { speaker: 'シーン', text: '空から巨大な魚が降ってくる。' },
+      {
+        speaker: '住民たち',
+        text: fishRaining
+          ? 'うわああああ！！なんで空から魚が！？'
+          : 'あ、魚ですね。',
+      },
     ],
     effect: (s) => {
       s.overreactResidents.started = true;

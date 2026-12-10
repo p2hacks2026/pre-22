@@ -80,6 +80,12 @@ export interface GameState {
     started: boolean;
     fixed: boolean;
     reactionSeen: boolean;
+    reactions: {
+      skyBlue: boolean;
+      waterTransparent: boolean;
+      groundExists: boolean;
+      fishRaining: boolean;
+    };
   };
   kindGuard: {
     started: boolean;

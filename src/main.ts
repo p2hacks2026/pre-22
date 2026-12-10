@@ -96,7 +96,7 @@ class AppController {
       onClose: (
         girlBecameSurprised,
         confessionBecameSurprised,
-        residentsBecameFixed,
+        residentsReactionsChanged,
         kindGuardBecameFixed
       ) => {
         this.refreshHud();
@@ -108,7 +108,7 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
           return;
         }
-        if (residentsBecameFixed && this.state.overreactResidents.fixed) {
+        if (residentsReactionsChanged) {
           this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
           return;
         }

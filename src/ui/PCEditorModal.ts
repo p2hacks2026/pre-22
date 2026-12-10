@@ -11,7 +11,7 @@ export interface PCEditorCallbacks {
   onClose: (
     girlBecameSurprised: boolean,
     confessionBecameSurprised: boolean,
-    residentsBecameFixed: boolean,
+    residentsReactionsChanged: boolean,
     kindGuardBecameFixed: boolean
   ) => void;
   onWorldChanged: (notices: string[]) => void;
@@ -34,7 +34,7 @@ export class PCEditorModal {
   private isOpen = false;
   private girlSurprisedWhenOpened = false;
   private confessionSurprisedWhenOpened = false;
-  private residentsFixedWhenOpened = false;
+  private residentsReactionsWhenOpened!: GameState['overreactResidents']['reactions'];
   private kindGuardFixedWhenOpened = false;
   private activeMonologue: InteractionResult | null = null;
   private monologueLineIndex = 0;
@@ -148,7 +148,9 @@ export class PCEditorModal {
   public open(initialMonologue?: InteractionResult): void {
     this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
     this.confessionSurprisedWhenOpened = this.state.confession.surprised;
-    this.residentsFixedWhenOpened = this.state.overreactResidents.fixed;
+    this.residentsReactionsWhenOpened = {
+      ...this.state.overreactResidents.reactions,
+    };
     this.kindGuardFixedWhenOpened = this.state.kindGuard.fixed;
     this.isOpen = true;
     this.root.classList.remove('hidden');
@@ -190,7 +192,14 @@ export class PCEditorModal {
     this.callbacks.onClose(
       !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised,
       !this.confessionSurprisedWhenOpened && this.state.confession.surprised,
-      !this.residentsFixedWhenOpened && this.state.overreactResidents.fixed,
+      this.state.overreactResidents.reactions.skyBlue !==
+        this.residentsReactionsWhenOpened.skyBlue ||
+        this.state.overreactResidents.reactions.waterTransparent !==
+          this.residentsReactionsWhenOpened.waterTransparent ||
+        this.state.overreactResidents.reactions.groundExists !==
+          this.residentsReactionsWhenOpened.groundExists ||
+        this.state.overreactResidents.reactions.fishRaining !==
+          this.residentsReactionsWhenOpened.fishRaining,
       !this.kindGuardFixedWhenOpened && this.state.kindGuard.fixed
     );
   }

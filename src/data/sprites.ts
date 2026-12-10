@@ -64,9 +64,9 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
   senior: {
     skin: '#eac4a1',
     hair: '#94a3b8',
-    shirt: '#7c3aed',
+    shirt: '#334155',
     pants: '#1e293b',
-    accent: '#facc15',
+    accent: '#38bdf8',
   },
   confession_man: {
     skin: '#f1c7a5',

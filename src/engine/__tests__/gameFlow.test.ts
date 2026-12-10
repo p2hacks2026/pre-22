@@ -112,6 +112,8 @@ describe('CodeSandbox & Script Mechanics', () => {
 
     state.hasPC = true;
     state.kindGuard.started = true;
+    expect(guardScript.unlockedWhen(state)).toBe(false);
+    state.kindGuard.initialDialogueSeen = true;
     expect(guardScript.unlockedWhen(state)).toBe(true);
 
     const unchanged = guardScript.execute(guardScript.initialCode, state);
@@ -576,7 +578,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       pants: '#493a36',
       accent: '#30427f',
     });
-    expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.svg');
+    expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.png');
     expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
     expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
   });
@@ -811,11 +813,18 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(initialDialogue.lines.map((line) => line.text)).toContain(
       '見てください！！空が青いんです！！！'
     );
+
     initialDialogue.effect?.(state);
     expect(state.overreactResidents).toEqual({
       started: true,
       fixed: false,
       reactionSeen: true,
+      reactions: {
+        skyBlue: true,
+        waterTransparent: true,
+        groundExists: true,
+        fishRaining: false,
+      },
     });
 
     const script = EDITABLE_SCRIPTS.find(
@@ -832,6 +841,27 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(DIALOGUES.overreact_residents(state).lines[2].text).toBe(
       '見てください！！空が青いんです！！！'
     );
+
+    const allSurprisedCode = script.initialCode.replace(
+      'react("魚が降ってくる", false);',
+      'react("魚が降ってくる", true);'
+    );
+    const allSurprisedRun = script.execute(allSurprisedCode, state);
+    expect(allSurprisedRun.success).toBe(true);
+    expect(state.overreactResidents.fixed).toBe(false);
+    expect(state.overreactResidents.reactions).toEqual({
+      skyBlue: true,
+      waterTransparent: true,
+      groundExists: true,
+      fishRaining: true,
+    });
+    expect(DIALOGUES.overreact_residents(state).lines.map((line) => line.text)).toEqual([
+      'うわああああ！！空が青いんです！！！',
+      'うわああああ！！水が透明だぞー！',
+      'うわああああ！！今日も地面がある！！',
+      '空から巨大な魚が降ってくる。',
+      'うわああああ！！なんで空から魚が！？',
+    ]);
 
     const invalid = script.execute(
       script.initialCode.replace('event, isExpected', 'event, !isExpected'),

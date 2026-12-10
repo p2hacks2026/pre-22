@@ -666,7 +666,7 @@ export class Renderer {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);
         if (paletteId === 'player' || paletteId === 'senior') {
-          ctx.strokeStyle = '#94a3b8';
+          ctx.strokeStyle = paletteId === 'senior' ? p.accent : '#94a3b8';
           ctx.lineWidth = 1;
           ctx.strokeRect(cx + 6, cy + 7, 5, 5);
           ctx.strokeRect(cx + 13, cy + 7, 5, 5);

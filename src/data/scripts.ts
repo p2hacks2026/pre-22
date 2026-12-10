@@ -442,18 +442,30 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
-      let unexpectedEventSurprised = false;
+      const reactions = { ...state.overreactResidents.reactions };
+      const setReaction = (event: unknown, surprised: boolean): void => {
+        switch (event) {
+          case '空が青い':
+            reactions.skyBlue = surprised;
+            break;
+          case '水が透明':
+            reactions.waterTransparent = surprised;
+            break;
+          case '地面がある':
+            reactions.groundExists = surprised;
+            break;
+          case '魚が降ってくる':
+            reactions.fishRaining = surprised;
+            break;
+        }
+      };
       const result = runCodeInSandbox({
         code: userCode,
         readonlyContext: {},
         mutableContext: {},
         apis: {
-          surprise: (event: unknown) => {
-            if (event === '魚が降ってくる') {
-              unexpectedEventSurprised = true;
-            }
-          },
-          stayCalm: () => {},
+          surprise: (event: unknown) => setReaction(event, true),
+          stayCalm: (event: unknown) => setReaction(event, false),
         },
       });
 
@@ -467,12 +479,25 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
       }
 
       const wasFixed = state.overreactResidents.fixed;
-      state.overreactResidents.fixed = unexpectedEventSurprised;
+      const previousReactions = state.overreactResidents.reactions;
+      const reactionsChanged =
+        reactions.skyBlue !== previousReactions.skyBlue ||
+        reactions.waterTransparent !== previousReactions.waterTransparent ||
+        reactions.groundExists !== previousReactions.groundExists ||
+        reactions.fishRaining !== previousReactions.fishRaining;
+      state.overreactResidents.reactions = reactions;
+      state.overreactResidents.fixed =
+        !reactions.skyBlue &&
+        !reactions.waterTransparent &&
+        !reactions.groundExists &&
+        reactions.fishRaining;
       const worldChangeNotices: string[] = [];
       if (!wasFixed && state.overreactResidents.fixed) {
         worldChangeNotices.push('住宅街の住民が、予想外の出来事に驚くようになった！');
       } else if (wasFixed && !state.overreactResidents.fixed) {
         worldChangeNotices.push('住宅街の住民の反応が元に戻った。');
+      } else if (reactionsChanged) {
+        worldChangeNotices.push('住宅街の住民の反応が変化した！');
       }
 
       return {
@@ -480,6 +505,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         logs: [
           ...result.logs,
           `[RESIDENTS] fixed = ${state.overreactResidents.fixed}`,
+          `[RESIDENTS] reactions = ${JSON.stringify(reactions)}`,
         ],
         worldChangeNotices,
       };
@@ -492,7 +518,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
     title: '宝石店の警備判定',
     description: '警備員が泥棒と一般客を見分ける条件を確認するプログラム。',
     isTutorial: false,
-    unlockedWhen: (state) => state.hasPC && state.kindGuard.started,
+    unlockedWhen: (state) => state.hasPC && state.kindGuard.initialDialogueSeen,
     initialCode: [
       '// 警備員の行動を決める関数',
       'function checkCustomer(person, isThief) {',

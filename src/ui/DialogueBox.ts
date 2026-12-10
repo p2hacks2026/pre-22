@@ -198,6 +198,10 @@ export class DialogueBox {
     } else {
       this.speakerEl.classList.add('hidden');
     }
+    this.speakerEl.classList.toggle(
+      'is-senior',
+      line.speaker === '先輩プログラマー'
+    );
 
     this.textEl.textContent = line.text;
 
