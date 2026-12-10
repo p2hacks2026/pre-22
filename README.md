@@ -48,5 +48,13 @@
 - ここには利用したフレームワークやライブラリを書きます。
 
 ### その他開発に使用したツール・サービス
-- ここにはその他開発に使用したツールやサービスを書きます。
-- 例: GitHub, Figma, Canva, ChatGPT など
+- GitHub
+- GitHub copilot
+- figma
+- Canva
+- Discode
+- Google Antigravity
+- ChatGPT
+- Gemini
+- OpenCode
+- ibisPaint X
