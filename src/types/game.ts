@@ -50,7 +50,7 @@ export interface GameState {
     roomLocked: boolean;
   };
 
-  // === 本編（仮ストーリー：はじまりの広場〜世界の祠） ===
+  // === 本編（はじまりの広場〜世界管制室） ===
   gate: {
     northOpen: boolean;
   };
@@ -94,13 +94,15 @@ export interface GameState {
     reactionSeen: boolean;
   };
   controlRoom: {
-    auditComplete: boolean;
-  };
-  core: {
-    safetyLock: boolean;
-    returnToReality: boolean;
-    worldSaved: boolean;
-    collapseTriggered: boolean;
+    diagnosticsStarted: boolean;
+    diagnosticsRunCount: number;
+    lastDiagnostics: SystemDiagnosticsReport | null;
+    diagnosticsComplete: boolean;
+    managementLogSeen: boolean;
+    seniorAvailable: boolean;
+    seniorCodeUnlocked: boolean;
+    seniorScriptOpened: boolean;
+    seniorSurprised: boolean;
   };
 
   // === エンディング到達状態 ===
@@ -137,9 +139,7 @@ export type TileKind =
   | 'wall_stone'
   | 'gate_north'
   | 'flower'
-  | 'shrine_floor'
-  | 'shrine_pillar'
-  | 'core_pedestal'
+  | 'control_floor'
   | 'signpost'
   | 'table'
   | 'potted_plant'
@@ -150,8 +150,7 @@ export type TileKind =
   | 'shoreline'
   | 'residential_gate'
   | 'beach_gate'
-  | 'jewelry_gate'
-  | 'control_door';
+  | 'jewelry_gate';
 
 export interface TileLegendEntry {
   kind: TileKind;
@@ -281,8 +280,26 @@ export interface ScriptExecutionResult {
   errorMessage?: string;
   /** 変更された重要な変化メッセージ（UI通知用） */
   worldChangeNotices: string[];
+  systemDiagnostics?: SystemDiagnosticsReport;
   /** 即時エンディング発動が必要な場合 */
   triggerEndingId?: string;
+}
+
+export interface SystemDiagnosticRow {
+  systemName: string;
+  scanned: number;
+  total: number;
+  errorCount: number;
+  normalCount: number;
+  status: 'NORMAL' | 'ERROR';
+}
+
+export interface SystemDiagnosticsReport {
+  rows: SystemDiagnosticRow[];
+  scannedItems: number;
+  totalItems: number;
+  abnormalSystems: number;
+  errorCount: number;
 }
 
 /**
@@ -294,6 +311,7 @@ export interface EndingDefinition {
   title: string;
   subtitle: string;
   themeColor: string;
+  portraitId?: string;
   /** どの条件で到達するか（優先度順に評価） */
   condition: (state: GameState) => boolean;
   getEpilogue: (state: GameState) => string[];

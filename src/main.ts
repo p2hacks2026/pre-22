@@ -11,6 +11,7 @@ import { EndingTransition } from './ui/EndingTransition';
 import { IntroScreen } from './ui/IntroScreen';
 import { InventoryModal } from './ui/InventoryModal';
 import { PCEditorModal } from './ui/PCEditorModal';
+import { SystemDiagnosticsModal } from './ui/SystemDiagnosticsModal';
 import { TitleScreen } from './ui/TitleScreen';
 
 class AppController {
@@ -36,6 +37,7 @@ class AppController {
   private inventoryModal: InventoryModal;
   private endingScreen: EndingScreen;
   private endingTransition: EndingTransition;
+  private diagnosticsModal: SystemDiagnosticsModal;
   private pendingConfessionReaction = false;
 
   constructor() {
@@ -82,6 +84,14 @@ class AppController {
           return;
         }
         this.refreshHud();
+        if (
+          this.state.controlRoom.seniorCodeUnlocked &&
+          !this.state.controlRoom.seniorScriptOpened
+        ) {
+          this.state.controlRoom.seniorScriptOpened = true;
+          this.pcModal.open(undefined, 'senior_reaction');
+          return;
+        }
         if (this.pendingConfessionReaction) {
           this.pendingConfessionReaction = false;
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
@@ -92,12 +102,15 @@ class AppController {
       },
     });
 
+    this.diagnosticsModal = new SystemDiagnosticsModal();
     this.pcModal = new PCEditorModal(this.state, this.sound, {
       onClose: (
         girlBecameSurprised,
         confessionBecameSurprised,
         residentsReactionsChanged,
-        kindGuardBecameFixed
+        kindGuardBecameFixed,
+        diagnosticsRan,
+        seniorBecameSurprised
       ) => {
         this.refreshHud();
         if (
@@ -112,6 +125,10 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
           return;
         }
+        if (diagnosticsRan && this.state.controlRoom.lastDiagnostics) {
+          this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
+          return;
+        }
         if (
           girlBecameSurprised &&
           !this.state.surpriseParty.celebrationSeen
@@ -124,6 +141,10 @@ class AppController {
         }
         if (confessionBecameSurprised) {
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
+          return;
+        }
+        if (seniorBecameSurprised) {
+          this.dialogueBox.show(DIALOGUES.senior_reaction(this.state));
         }
       },
       onWorldChanged: (notices) => {
@@ -132,6 +153,7 @@ class AppController {
         }
         this.refreshHud();
       },
+      onSystemDiagnostics: (report) => this.diagnosticsModal.open(report),
     });
 
     this.inventoryModal = new InventoryModal(this.state, this.sound, () => {
@@ -150,11 +172,18 @@ class AppController {
         if (map.id === 'party_house' && !this.state.surpriseParty.started) {
           this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
         }
+        if (
+          map.id === 'control_room' &&
+          !this.state.controlRoom.diagnosticsStarted
+        ) {
+          this.dialogueBox.show(DIALOGUES.control_room_intro(this.state));
+        }
       },
       onToast: (msg) => this.showToast(msg),
       isOverlayActive: () =>
         this.screenMode !== 'playing' ||
         this.dialogueBox.openState ||
+        this.diagnosticsModal.openState ||
         this.pcModal.openState ||
         this.inventoryModal.openState,
     });
@@ -172,6 +201,7 @@ class AppController {
       this.toastContainerEl,
       this.dialogueBox.root,
       this.pcModal.root,
+      this.diagnosticsModal.root,
       this.inventoryModal.root,
       this.titleScreen.root,
       this.introScreen.root,
@@ -204,6 +234,12 @@ class AppController {
     }
 
     if (this.screenMode !== 'playing') return;
+
+    if (this.diagnosticsModal.openState) {
+      this.diagnosticsModal.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
 
     if (this.dialogueBox.openState) {
       this.dialogueBox.handleKeyDown(e);
@@ -264,6 +300,15 @@ class AppController {
       !this.state.surpriseParty.pcOpenedForParty
     ) {
       this.pcModal.open(DIALOGUES.surprise_party_pc(this.state));
+      return;
+    }
+    if (this.state.currentMapId === 'control_room') {
+      const preferredScriptId = this.state.controlRoom.seniorCodeUnlocked
+        ? 'senior_reaction'
+        : this.state.controlRoom.diagnosticsStarted
+          ? 'system_diagnostics'
+          : undefined;
+      this.pcModal.open(undefined, preferredScriptId);
       return;
     }
     this.pcModal.open();

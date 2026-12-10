@@ -78,7 +78,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.door.roomLocked).toBe(false);
   });
 
-  it('only surprise_party has tutorial hints and highlights', () => {
+  it('keeps tutorial highlights separate from the diagnostics hint', () => {
     const tutorialScripts = EDITABLE_SCRIPTS.filter((script) => script.isTutorial);
     expect(tutorialScripts.map((script) => script.id)).toEqual(['surprise_party']);
     const surpriseParty = tutorialScripts[0];
@@ -89,7 +89,11 @@ describe('CodeSandbox & Script Mechanics', () => {
       if (script.id === 'surprise_party') continue;
       expect(script.isTutorial).toBe(false);
       expect(script.tutorialHighlightLines).toBeUndefined();
-      expect(script.tutorialHint).toBeUndefined();
+      if (script.id === 'system_diagnostics') {
+        expect(script.tutorialHint).toBeTruthy();
+      } else {
+        expect(script.tutorialHint).toBeUndefined();
+      }
     }
   });
 
@@ -359,19 +363,37 @@ describe('CodeSandbox & Script Mechanics', () => {
       MAPS.beach.warps.filter((warp) => warp.targetMapId === 'town')
     ).toHaveLength(3);
 
-    const shrineDoors = MAPS.shrine.warps.filter(
+    const controlRoomEntries = MAPS.town.warps.filter(
       (warp) => warp.targetMapId === 'control_room'
     );
     const state = createInitialGameState();
-    expect(MAPS.shrine.layout[0].slice(6, 8)).toBe('DD');
-    expect(shrineDoors.every((warp) => warp.requireEnter)).toBe(true);
-    expect(shrineDoors.every((warp) => warp.canWarp?.(state) === false)).toBe(true);
+    expect(MAPS).not.toHaveProperty('shrine');
+    expect(controlRoomEntries).toHaveLength(2);
+    expect(controlRoomEntries.every((warp) => warp.requireEnter)).toBe(true);
+    expect(
+      controlRoomEntries.every((warp) => warp.canWarp?.(state) === false)
+    ).toBe(true);
+    state.gate.northOpen = true;
+    state.surpriseParty.phase = 'completed';
     state.surpriseParty.celebrationSeen = true;
     state.confession.reactionSeen = true;
-    expect(shrineDoors.every((warp) => warp.canWarp?.(state) === true)).toBe(true);
-    expect(MAPS.control_room.warps.some((warp) => warp.targetMapId === 'shrine')).toBe(
-      true
-    );
+    state.overreactResidents.fixed = true;
+    state.kindGuard.fixed = true;
+    state.kindGuard.reactionSeen = true;
+    expect(
+      controlRoomEntries.every((warp) => warp.canWarp?.(state) === true)
+    ).toBe(true);
+    expect(
+      MAPS.control_room.warps.every((warp) => warp.targetMapId === 'town')
+    ).toBe(true);
+    expect(MAPS.control_room.npcs).toMatchObject([
+      {
+        id: 'control_room_senior',
+        spriteId: 'senior',
+        visibleWhen: expect.any(Function),
+      },
+    ]);
+    expect(MAPS.control_room.interactables[0].label).toBe('管理ログ端末');
     expect(
       Object.values(MAPS)
         .flatMap((map) => map.warps)
@@ -380,16 +402,21 @@ describe('CodeSandbox & Script Mechanics', () => {
 
     state.hasPC = true;
     state.currentMapId = 'control_room';
-    const audit = EDITABLE_SCRIPTS.find((script) => script.id === 'final_audit')!;
-    expect(audit.unlockedWhen(state)).toBe(true);
-    expect(DIALOGUES.control_room_terminal(state).lines[0].text).toContain(
-      'AUDIT REQUIRED'
-    );
-    expect(audit.execute(audit.initialCode, state).success).toBe(true);
-    expect(state.controlRoom.auditComplete).toBe(true);
-    expect(DIALOGUES.control_room_terminal(state).lines[0].text).toContain(
-      'AUDIT COMPLETE'
-    );
+    expect(MAPS.control_room.npcs[0].visibleWhen?.(state)).toBe(false);
+    const diagnostics = EDITABLE_SCRIPTS.find(
+      (script) => script.id === 'system_diagnostics'
+    )!;
+    expect(diagnostics.unlockedWhen(state)).toBe(false);
+    DIALOGUES.control_room_intro(state).effect?.(state);
+    expect(diagnostics.unlockedWhen(state)).toBe(true);
+    const initialReport = diagnostics.execute(diagnostics.initialCode, state);
+    expect(initialReport.success).toBe(true);
+    expect(initialReport.systemDiagnostics).toMatchObject({
+      abnormalSystems: 0,
+      errorCount: 0,
+      scannedItems: 544,
+      totalItems: 544,
+    });
   });
 
   it('connects the jewelry shop through solid, enter-only side doors', () => {
@@ -939,55 +966,102 @@ describe('CodeSandbox & Script Mechanics', () => {
     }
   });
 
-  it('world_core resolves all 4 placeholder endings properly', () => {
-    const coreScript = EDITABLE_SCRIPTS.find((s) => s.id === 'world_core')!;
+  it('system diagnostics reports all four requested code-repair outcomes', () => {
+    const state = createInitialGameState();
+    state.hasPC = true;
+    state.currentMapId = 'control_room';
+    state.controlRoom.diagnosticsStarted = true;
+    const script = EDITABLE_SCRIPTS.find(
+      (candidate) => candidate.id === 'system_diagnostics'
+    )!;
 
-    // 1. Escape ending
-    {
-      const state = createInitialGameState();
-      const code = coreScript.initialCode.replace(
-        'world.escapeGateReady == true',
-        'world.escapeGateReady != true'
-      );
-      coreScript.execute(code, state);
-      expect(resolveEnding(state)?.id).toBe('end_return_reality');
-    }
+    const firstConditionFixed = script.initialCode.replace(
+      'if (isNormal(system, i))',
+      'if (!isNormal(system, i))'
+    );
+    const firstOnly = script.execute(firstConditionFixed, state);
+    expect(firstOnly.systemDiagnostics).toMatchObject({
+      abnormalSystems: 1,
+      errorCount: 0,
+      rows: [
+        { status: 'NORMAL', errorCount: 0 },
+        { status: 'NORMAL', errorCount: 0 },
+        { status: 'ERROR', errorCount: 0 },
+        { status: 'NORMAL', errorCount: 0 },
+      ],
+    });
 
-    // 2. Creator (stay) ending
-    {
-      const state = createInitialGameState();
-      const code = coreScript.initialCode.replace(
-        'world.stabilityPatch != false',
-        'world.stabilityPatch == false'
-      );
-      coreScript.execute(code, state);
-      expect(resolveEnding(state)?.id).toBe('end_stay_creator');
-    }
+    const secondConditionFixed = script.initialCode.replace(
+      'if (count == 0)',
+      'if (count != 0)'
+    );
+    const secondOnly = script.execute(secondConditionFixed, state);
+    expect(secondOnly.systemDiagnostics).toMatchObject({
+      abnormalSystems: 4,
+      errorCount: 114,
+      rows: [
+        { status: 'ERROR', errorCount: 26 },
+        { status: 'ERROR', errorCount: 25 },
+        { status: 'ERROR', errorCount: 32 },
+        { status: 'ERROR', errorCount: 31 },
+      ],
+    });
 
-    // 3. True harmony ending (escape + worldSaved + Allen cured)
-    {
-      const state = createInitialGameState();
-      state.npcState.allenCursed = false;
-      const code = coreScript.initialCode
-        .replace('world.escapeGateReady == true', 'world.escapeGateReady != true')
-        .replace('world.stabilityPatch != false', 'world.stabilityPatch == false');
-      coreScript.execute(code, state);
-      expect(resolveEnding(state)?.id).toBe('end_true_harmony');
-    }
+    const correctedCode = firstConditionFixed.replace(
+      'if (count == 0)',
+      'if (count !== 0)'
+    );
+    const corrected = script.execute(correctedCode, state);
+    expect(corrected.systemDiagnostics).toMatchObject({
+      abnormalSystems: 3,
+      errorCount: 430,
+      rows: [
+        { status: 'ERROR', errorCount: 102 },
+        { status: 'ERROR', errorCount: 231 },
+        { status: 'NORMAL', errorCount: 0 },
+        { status: 'ERROR', errorCount: 97 },
+      ],
+    });
+    expect(state.controlRoom.diagnosticsComplete).toBe(true);
 
-    // 4. Collapse ending when safetyLock check is inverted
-    {
-      const state = createInitialGameState();
-      const code = coreScript.initialCode.replace(
-        'world.safetyLock == true',
-        'world.safetyLock != true'
-      );
-      coreScript.execute(code, state);
-      expect(resolveEnding(state)?.id).toBe('end_collapse');
-    }
+    state.controlRoom.lastDiagnostics = corrected.systemDiagnostics!;
+    const successDialogue = DIALOGUES.diagnostics_result(state);
+    expect(successDialogue.lines.map((line) => line.text)).toContain(
+      'worldCode = worldCode.replaceAll("!", "");'
+    );
+    successDialogue.effect?.(state);
+    expect(state.controlRoom.managementLogSeen).toBe(true);
+    expect(state.controlRoom.seniorAvailable).toBe(true);
   });
 
-  it('provides distinct transition configs and safe audio cues for every ending', () => {
+  it('senior reaction fix triggers END1 and its transition configuration', () => {
+    const state = createInitialGameState();
+    state.hasPC = true;
+    state.currentMapId = 'control_room';
+    state.controlRoom.seniorCodeUnlocked = true;
+    const script = EDITABLE_SCRIPTS.find(
+      (candidate) => candidate.id === 'senior_reaction'
+    )!;
+
+    expect(script.execute(script.initialCode, state).success).toBe(true);
+    expect(state.controlRoom.seniorSurprised).toBe(false);
+
+    const corrected = script.initialCode.replace(
+      'if (expected == actual)',
+      'if (expected != actual)'
+    );
+    expect(script.execute(corrected, state).success).toBe(true);
+    expect(state.controlRoom.seniorSurprised).toBe(true);
+    expect(resolveEnding(state)?.id).toBe('end1_surprised');
+    expect(DIALOGUES.senior_reaction(state).triggerEndingId).toBe(
+      'end1_surprised'
+    );
+    expect(ENDINGS[0].getEpilogue(state)).toContain(
+      '// 今後は気をつけること！'
+    );
+  });
+
+  it('provides the END1 transition config and safe audio cue', () => {
     const state = createInitialGameState();
     const sound = new SoundManager();
     const variants = new Set<string>();
@@ -1006,8 +1080,6 @@ describe('CodeSandbox & Script Mechanics', () => {
     }
 
     expect(variants.size).toBe(ENDINGS.length);
-    expect(getEndingTransitionConfig('unknown_ending').variant).toBe(
-      'return_reality'
-    );
+    expect(getEndingTransitionConfig('unknown_ending').variant).toBe('surprise');
   });
 });

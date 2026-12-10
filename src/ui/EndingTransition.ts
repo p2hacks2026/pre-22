@@ -2,10 +2,7 @@ import { ENDINGS } from '../data/endings';
 import type { GameState } from '../types/game';
 
 export type EndingTransitionVariant =
-  | 'collapse'
-  | 'true_harmony'
-  | 'stay_creator'
-  | 'return_reality';
+  | 'surprise';
 
 export interface EndingTransitionConfig {
   variant: EndingTransitionVariant;
@@ -21,70 +18,21 @@ export interface EndingTransitionConfig {
 
 export const ENDING_TRANSITION_CONFIGS: Record<string, EndingTransitionConfig> =
   {
-    end_collapse: {
-      variant: 'collapse',
-      emblem: '!ERR',
-      accentColor: '#ff4d6d',
-      durationMs: 2450,
-      fadeOutMs: 420,
-      particleTokens: ['!', 'NaN', '0xFF', 'NULL', 'ERR', '//', '???'],
-      particleCount: 24,
-      statusLines: [
-        'FATAL EXCEPTION: safetyLock === false',
-        'MEM_FAULT // REALITY_ENGINE_OVERFLOW',
-        '世界演算プロセスが臨界点を超過……領域崩壊を開始',
-      ],
-      getCaption: (state) =>
-        `${state.playerStats.name}の視界が赤いノイズとコードの残骸に飲み込まれていく……。`,
-    },
-    end_true_harmony: {
-      variant: 'true_harmony',
-      emblem: '!==',
-      accentColor: '#38bdf8',
-      durationMs: 2500,
-      fadeOutMs: 480,
-      particleTokens: ['!==', '✦', '◆', '0', '1', '✧'],
+    end1_surprised: {
+      variant: 'surprise',
+      emblem: '!?!!',
+      accentColor: '#f97316',
+      durationMs: 2400,
+      fadeOutMs: 460,
+      particleTokens: ['!', '!?', 'びっくり', '430', 'ERR'],
       particleCount: 22,
       statusLines: [
-        'PATCH: stabilityPatch ........ APPLIED',
-        'GATE: escapeGateReady .......... READY',
-        'NPC_STATUS: allenCursed ........ FALSE',
-        'BUILD SUCCEEDED — READY FOR RELEASE',
+        'SYSTEM DIAGNOSTICS: 430 ERRORS',
+        'ROOT CAUSE: replaceAll("!", "")',
+        'SENIOR_REACTION: SURPRISED',
       ],
       getCaption: () =>
-        'ふたつの世界が調和し、まばゆい蒼穹の光が現実へと架かる——。',
-    },
-    end_stay_creator: {
-      variant: 'stay_creator',
-      emblem: '{ }',
-      accentColor: '#34d399',
-      durationMs: 2350,
-      fadeOutMs: 480,
-      particleTokens: ['✦', '✧', '•', '❖', '0', '1'],
-      particleCount: 20,
-      statusLines: [
-        'STABILITY_PATCH: APPLIED',
-        'WORLD_CORRUPTION: 0.00%',
-        'WORLD_STATE: STABILIZED',
-      ],
-      getCaption: (state) =>
-        `修復された空に穏やかな光が差し込み、${state.playerStats.name}の世界が静かに息を吹き返す……。`,
-    },
-    end_return_reality: {
-      variant: 'return_reality',
-      emblem: '⟿',
-      accentColor: '#fbbf24',
-      durationMs: 2250,
-      fadeOutMs: 460,
-      particleTokens: ['|', '✦', '»', '0', '1', '◇'],
-      particleCount: 20,
-      statusLines: [
-        'ESCAPE_PROTOCOL: EXECUTED',
-        'DISCONNECTING FROM !WORLD...',
-        'RETURN_VECTOR: REALITY_DESK',
-      ],
-      getCaption: (state) =>
-        `白金の光が${state.playerStats.name}を包み込み、現実世界の深夜へと引き戻す……！`,
+        '原因を突き止め、先輩もようやく驚いた——。',
     },
   };
 
@@ -93,7 +41,7 @@ export function getEndingTransitionConfig(
 ): EndingTransitionConfig {
   return (
     ENDING_TRANSITION_CONFIGS[endingId] ??
-    ENDING_TRANSITION_CONFIGS.end_return_reality
+    ENDING_TRANSITION_CONFIGS.end1_surprised
   );
 }
 

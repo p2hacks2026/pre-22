@@ -147,6 +147,6 @@ export const TILE_COLORS = {
   beach_gate: '#0f766e',
   wall_stone_top: '#334155',
   wall_stone_front: '#475569',
-  shrine_floor_a: '#1e293b',
-  shrine_floor_b: '#273549',
+  control_floor_a: '#1e293b',
+  control_floor_b: '#273549',
 };

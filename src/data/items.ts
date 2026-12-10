@@ -27,7 +27,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '📝',
     category: 'memo',
     description:
-      '開発中ゲームのデバッグメモ。「自室→はじまりの広場→北門→世界の祠」。「!」や「!=」の反転バグに注意すること。',
+      '開発中ゲームのデバッグメモ。「自室→はじまりの広場→北門→世界管制室」。「!」や「!=」の反転バグに注意すること。',
   },
   code_glossary: {
     id: 'code_glossary',
@@ -43,6 +43,6 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '🔮',
     category: 'key_item',
     description:
-      '呪いから解放された青年アレンから託された小さな結晶。世界のコアに刻まれた想いが宿っている。',
+      '呪いから解放された青年アレンから託された小さな結晶。世界のシステムに刻まれた想いが宿っている。',
   },
 };

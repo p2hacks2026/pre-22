@@ -72,14 +72,15 @@ export function createInitialGameState(): GameState {
       reactionSeen: false,
     },
     controlRoom: {
-      auditComplete: false,
-    },
-
-    core: {
-      safetyLock: true,
-      returnToReality: false,
-      worldSaved: false,
-      collapseTriggered: false,
+      diagnosticsStarted: false,
+      diagnosticsRunCount: 0,
+      lastDiagnostics: null,
+      diagnosticsComplete: false,
+      managementLogSeen: false,
+      seniorAvailable: false,
+      seniorCodeUnlocked: false,
+      seniorScriptOpened: false,
+      seniorSurprised: false,
     },
 
     activeEndingId: null,

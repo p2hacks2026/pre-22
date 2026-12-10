@@ -145,12 +145,6 @@ export class Renderer {
 
     ctx.restore();
 
-    // 5. 崩壊フラグが立っている時の危険ビネット演出
-    if (map.id === 'shrine' && state.core.collapseTriggered) {
-      const alarm = 0.12 + 0.08 * Math.sin(timeMs / 140);
-      ctx.fillStyle = `rgba(239, 68, 68, ${alarm})`;
-      ctx.fillRect(0, 0, viewW, viewH);
-    }
   }
 
   private drawTile(
@@ -322,18 +316,6 @@ export class Renderer {
         ctx.fillRect(x + 29, y + 8, 11, 2);
         break;
       }
-      case 'control_door': {
-        const unlocked =
-          state.surpriseParty.celebrationSeen &&
-          state.confession.reactionSeen;
-        ctx.fillStyle = unlocked ? '#14532d' : '#1e293b';
-        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = unlocked ? '#22c55e' : '#64748b';
-        ctx.fillRect(x + 6, y + 4, TILE_SIZE - 12, TILE_SIZE - 4);
-        ctx.fillStyle = unlocked ? '#4ade80' : '#ef4444';
-        ctx.fillRect(x + TILE_SIZE - 14, y + 20, 6, 6);
-        break;
-      }
       case 'tree': {
         ctx.fillStyle = TILE_COLORS.grass_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -374,40 +356,11 @@ export class Renderer {
         }
         break;
       }
-      case 'shrine_floor': {
+      case 'control_floor': {
         ctx.fillStyle = checker
-          ? TILE_COLORS.shrine_floor_a
-          : TILE_COLORS.shrine_floor_b;
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        break;
-      }
-      case 'shrine_pillar': {
-        ctx.fillStyle = TILE_COLORS.shrine_floor_a;
-        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(x + 10, y + 4, TILE_SIZE - 20, TILE_SIZE - 8);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(x + 8, y + 4, TILE_SIZE - 16, 8);
-        ctx.fillRect(x + 8, y + TILE_SIZE - 12, TILE_SIZE - 16, 8);
-        break;
-      }
-      case 'core_pedestal': {
-        ctx.fillStyle = TILE_COLORS.shrine_floor_b;
-        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        let coreColor = '#38bdf8';
-        if (state.core.collapseTriggered) coreColor = '#ef4444';
-        else if (state.core.returnToReality && state.core.worldSaved)
-          coreColor = '#a855f7';
-        else if (state.core.worldSaved) coreColor = '#34d399';
-        else if (state.core.returnToReality) coreColor = '#fbbf24';
-
-        const glow = 0.65 + 0.35 * Math.sin(timeMs / 200);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
-        ctx.fillStyle = coreColor;
-        ctx.globalAlpha = glow;
-        ctx.fillRect(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24);
-        ctx.globalAlpha = 1;
         break;
       }
       case 'table': {

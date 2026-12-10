@@ -174,27 +174,39 @@ export const TOWN_MAP: MapDefinition = {
       id: 'town_north_gate_left',
       tx: 8,
       ty: 0,
-      targetMapId: 'shrine',
+      targetMapId: 'control_room',
       targetTx: 6,
-      targetTy: 10,
-      targetDir: 'up',
+      targetTy: 1,
+      targetDir: 'down',
       requireEnter: true,
-      canWarp: (state) => state.gate.northOpen,
+      canWarp: (state) =>
+        state.gate.northOpen &&
+        state.surpriseParty.phase === 'completed' &&
+        state.confession.reactionSeen &&
+        state.overreactResidents.fixed &&
+        state.kindGuard.fixed &&
+        state.kindGuard.reactionSeen,
       blockedMessage:
-        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
     {
       id: 'town_north_gate_right',
       tx: 9,
       ty: 0,
-      targetMapId: 'shrine',
+      targetMapId: 'control_room',
       targetTx: 7,
-      targetTy: 10,
-      targetDir: 'up',
+      targetTy: 1,
+      targetDir: 'down',
       requireEnter: true,
-      canWarp: (state) => state.gate.northOpen,
+      canWarp: (state) =>
+        state.gate.northOpen &&
+        state.surpriseParty.phase === 'completed' &&
+        state.confession.reactionSeen &&
+        state.overreactResidents.fixed &&
+        state.kindGuard.fixed &&
+        state.kindGuard.reactionSeen,
       blockedMessage:
-        '北門は固く閉じられている。門番の話とPCの `town_gate.js` を読んでみよう。',
+        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
   ],
 };

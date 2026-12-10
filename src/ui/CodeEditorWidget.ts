@@ -149,7 +149,7 @@ export class CodeEditorWidget {
     this.currentScript = script;
     this.textareaEl.value = code;
 
-    if (script.isTutorial && script.tutorialHint) {
+    if (script.tutorialHint) {
       this.bannerEl.textContent = `★ ${script.tutorialHint}`;
       this.bannerEl.classList.remove('hidden');
     } else {

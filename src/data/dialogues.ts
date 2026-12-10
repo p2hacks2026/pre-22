@@ -1,5 +1,4 @@
 import type { GameState, InteractionResult } from '../types/game';
-import { resolveEnding } from './endings';
 
 /**
  * NPCとの会話やイベント分岐の定義。
@@ -102,18 +101,31 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     lines: [{ speaker: '一般客', text: 'こんにちはー' }],
   }),
 
-  control_room_terminal: (state) => {
-    if (!state.controlRoom.auditComplete) {
+  control_room_intro: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '（不具合が多すぎる……。先輩はエラーが出ていないと言っていたはずだ。）',
+      },
+      {
+        speaker: '綾人',
+        text: '（もう一度、システム全体を確認してみよう。）',
+      },
+    ],
+    effect: (state) => {
+      state.controlRoom.diagnosticsStarted = true;
+    },
+  }),
+
+  control_room_log: (state) => {
+    if (!state.controlRoom.diagnosticsComplete) {
       return {
         sfx: 'talk',
         lines: [
           {
-            speaker: '最終監査端末',
-            text: '【AUDIT REQUIRED】街と浜辺のイベント状態を確認してください。',
-          },
-          {
-            speaker: '綾人',
-            text: '（両方の異常は解決した。PCの final_audit.js を実行して、最後の監査を通そう。）',
+            speaker: '管理ログ端末',
+            text: '診断システムの解析が完了すると、管理ログを閲覧できます。',
           },
         ],
       };
@@ -123,16 +135,22 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       sfx: 'unlock',
       lines: [
         {
-          speaker: '最終監査端末',
-          text: '【AUDIT COMPLETE】街と浜辺のイベントは正常に動作しています。',
+          speaker: '管理ログ',
+          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
         },
         {
-          speaker: '綾人',
-            text: '（やっぱり、驚きに関する不具合は偶然じゃなかった。PCで world_core.js を確認して、最後に世界のコアを調べよう。）',
+          speaker: '管理ログ',
+          text: 'worldCode = worldCode.replaceAll("!", "");',
         },
       ],
     };
   },
+
+  diagnostics_result: (state) => diagnosticsResultDialogue(state),
+
+  control_room_senior: (state) => controlRoomSeniorDialogue(state),
+
+  senior_reaction: (state) => seniorReactionDialogue(state),
 
   gatekeeper: (state) => {
     if (state.gate.northOpen) {
@@ -145,7 +163,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           },
           {
             speaker: '北門の門番',
-            text: '「よし、北の『世界の祠』へ通っていいぞ！」',
+            text: '「よし、北の『世界管制室』へ通っていいぞ！」',
           },
         ],
       };
@@ -156,7 +174,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       lines: [
         {
           speaker: '北門の門番',
-          text: '「止まれ！ここから先は『世界の祠』だ。ランクSの勇者しか通すわけにはいかん。」',
+          text: '「止まれ！ここから先は『世界管制室』だ。ランクSの勇者しか通すわけにはいかん。」',
         },
         {
           speaker: '綾人',
@@ -179,7 +197,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
             },
             {
               speaker: '青年アレン',
-              text: '「お礼にこれを渡しておくよ。『世界の祠』のコアには、脱出と修復、2つの道があるらしいんだ。」',
+              text: '「お礼にこれを渡しておくよ。北の管制室では、世界のシステム全体を調べられるらしいんだ。」',
             },
             {
               speaker: 'システム',
@@ -201,7 +219,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         lines: [
           {
             speaker: '青年アレン',
-            text: '「北門の先の祠には世界のコアがある。安全装置（safetyLock）だけは絶対に壊さないようにな！」',
+            text: '「北門の先には世界管制室がある。システムの管理ログを確認できるらしいぞ！」',
           },
         ],
       };
@@ -249,102 +267,203 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     };
   },
 
-  shrine_core: (state) => {
-    const matchedEnding = resolveEnding(state);
+};
 
-    if (!matchedEnding) {
-      return {
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '世界のコア端末',
-            text: '【STATUS】returnToReality: false / worldSaved: false / collapseTriggered: false',
-          },
-          {
-            speaker: '綾人',
-            text: '（まだどの結末条件も満たしていないようだ。[Space]キーでPCを開き、`world_core.js` の条件を書き換えよう。）',
-          },
-        ],
-      };
-    }
-
-    if (state.core.collapseTriggered) {
-      return {
-        sfx: 'glitch',
-        lines: [
-          {
-            speaker: '世界のコア端末',
-            text: '【⚠ DANGER】safetyLock が無効化され、collapseTriggered = true になっています！',
-          },
-        ],
-        choices: [
-          {
-            label: 'このままコアを起動する（崩壊エンドへ）',
-            action: () => ({
-              sfx: 'glitch',
-              lines: [
-                {
-                  speaker: 'システム',
-                  text: '世界のコアが激しく点滅し、視界がノイズに飲み込まれていく……！',
-                },
-              ],
-              triggerEndingId: matchedEnding.id,
-            }),
-          },
-          {
-            label: 'やめてコードを書き直す',
-            action: () => ({
-              sfx: 'talk',
-              lines: [
-                {
-                  speaker: '綾人',
-                  text: '（危ないところだった……。[Space]で `world_core.js` を確認しよう。）',
-                },
-              ],
-            }),
-          },
-        ],
-      };
-    }
-
+function diagnosticsResultDialogue(state: GameState): InteractionResult {
+  const report = state.controlRoom.lastDiagnostics;
+  if (!report) {
     return {
-      sfx: 'unlock',
+      sfx: 'alert',
       lines: [
         {
-          speaker: '世界のコア端末',
-          text: `【READY】起動可能なプロトコルを検知しました →「${matchedEnding.title}」`,
-        },
-      ],
-      choices: [
-        {
-          label: 'プロトコルを確定して実行する',
-          action: () => ({
-            sfx: 'unlock',
-            lines: [
-              {
-                speaker: '世界のコア端末',
-                text: '最終プロトコルを実行します。さようなら、そしておつかれさま——。',
-              },
-            ],
-            triggerEndingId: matchedEnding.id,
-          }),
-        },
-        {
-          label: 'まだ探索・コード編集を続ける',
-          action: () => ({
-            sfx: 'talk',
-            lines: [
-              {
-                speaker: '綾人',
-                text: '（別の演算パターンも試せそうだ。もう少し考えてみよう。）',
-              },
-            ],
-          }),
+          speaker: 'システム',
+          text: '診断結果が見つかりません。エラー検知システムを実行してください。',
         },
       ],
     };
-  },
-};
+  }
+
+  if (report.abnormalSystems === 0 && report.errorCount === 0) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '……?' },
+        { speaker: '綾人', text: 'いや、たくさんあったよね？' },
+        { speaker: '綾人', text: '私がさっきまで直してたのは何だったんだ？' },
+        {
+          speaker: '綾人',
+          text: 'もしかして、このエラー検知システム自体にも不具合が起きているんじゃないか？',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 1 && report.errorCount === 0) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '各システム内のエラー件数は正しく数えられるようになった！しかし、異常なシステムが存在しているのに、エラー総件数が0件になっている。調査結果を集計する際の条件式をもう一度確認してみよう。',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 4 && report.errorCount === 114) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '調査結果を集計する処理は正しくなった！しかし、正常に動作しているマップ管理プログラムからもエラーが検出されている。どのような項目をエラーとして数えているのかもう一度確認してみよう！',
+        },
+      ],
+    };
+  }
+
+  if (report.abnormalSystems === 3 && report.errorCount === 430) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '……え？430件！？' },
+        { speaker: '綾人', text: 'いやいやいや、いくらなんでも多すぎでしょ！！' },
+        {
+          speaker: '綾人',
+          text: '先輩、ちょっとコードを整理したって言ってたけど、何をしたらそうなるんだよ',
+        },
+        {
+          speaker: '綾人',
+          text: 'エラーが出てないんじゃなくて、検出できてなかっただけじゃん！',
+        },
+        {
+          speaker: '綾人',
+          text: '俺さっきから、「！」しか書き足してなくない！？',
+        },
+        {
+          speaker: '綾人',
+          text: 'この世界のプログラムから「！」が消えていることなのか？',
+        },
+        {
+          speaker: '綾人',
+          text: '昨日コードを整理したって言ってた先輩……システムの管理ログを確認してみよう。',
+        },
+        {
+          speaker: '管理ログ',
+          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
+        },
+        {
+          speaker: '管理ログ',
+          text: 'worldCode = worldCode.replaceAll("!", "");',
+        },
+        {
+          speaker: '綾人',
+          text: 'これって、全部の「！」を削除するコードじゃん！',
+        },
+        { speaker: '綾人', text: 'やっぱり先輩かよ！！！！！' },
+        { speaker: '綾人', text: '……ちょっと話を聞きに行くか。' },
+      ],
+      effect: (currentState) => {
+        currentState.controlRoom.managementLogSeen = true;
+        currentState.controlRoom.seniorAvailable = true;
+      },
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: `調査結果は異常システム ${report.abnormalSystems} / 4、エラー ${report.errorCount} 件。2つの条件を見直してみよう。`,
+      },
+    ],
+  };
+}
+
+function controlRoomSeniorDialogue(state: GameState): InteractionResult {
+  if (state.controlRoom.seniorSurprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '先輩プログラマー', text: 'エラー検知の条件、直さないと……！' },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '綾人', text: '先輩！！！' },
+      { speaker: '先輩プログラマー', text: 'あ、お疲れ様。デバッグ終わった？' },
+      { speaker: '綾人', text: '終わるわけないじゃないですか！！' },
+      { speaker: '先輩プログラマー', text: '何か不具合でもあった？' },
+      { speaker: '綾人', text: 'エラーが430件です。' },
+      { speaker: '先輩プログラマー', text: 'そうなんだ。' },
+      { speaker: '綾人', text: '430件ですよ！？' },
+      { speaker: '先輩プログラマー', text: 'うん、聞こえてるよ。' },
+      { speaker: '綾人', text: 'しかも、原因が分かったんです。' },
+      { speaker: '先輩プログラマー', text: 'お、さすがだね。何だったの？' },
+      { speaker: '綾人', text: '先輩です。' },
+      { speaker: '先輩プログラマー', text: '私か。' },
+      { speaker: '綾人', text: '昨日、プログラムから「！」を全部削除しましたよね？' },
+      { speaker: '先輩プログラマー', text: 'ああ、それね。' },
+      { speaker: '先輩プログラマー', text: 'なんか余計な記号がいっぱいあったからね。' },
+      { speaker: '綾人', text: '全然余計じゃないですよ！！！' },
+      { speaker: '先輩プログラマー', text: 'そうだったんだ。ごめんね。' },
+      { speaker: '綾人', text: '……先輩、今の状況に驚かないんですか？' },
+      { speaker: '先輩プログラマー', text: 'うーん、予想外ではあったかな。' },
+      {
+        speaker: '綾人',
+        text: '（この反応、どこかで見たことがあるぞ。サプライズパーティーの少女と全く同じだ。まさか、先輩自身のプログラムからも「！」が消えているのか？）',
+      },
+      { speaker: '綾人', text: '先輩、ちょっと失礼します。' },
+      { speaker: '先輩プログラマー', text: 'え？' },
+    ],
+    effect: (currentState) => {
+      currentState.controlRoom.seniorCodeUnlocked = true;
+    },
+  };
+}
+
+function seniorReactionDialogue(state: GameState): InteractionResult {
+  if (!state.controlRoom.seniorSurprised) {
+    return {
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '先輩の反応はまだ変わっていない。コードをもう一度確認しよう。',
+        },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '綾人', text: '（これで先輩も戻るはず）' },
+      { speaker: '先輩プログラマー', text: '……。' },
+      { speaker: '先輩プログラマー', text: '………。' },
+      { speaker: '先輩プログラマー', text: 'え？エラー430件？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '私が原因？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '昨日のコード整理で？' },
+      { speaker: '綾人', text: 'はい。' },
+      { speaker: '先輩プログラマー', text: '………………。' },
+      { speaker: '先輩プログラマー', text: 'ええええええええええええええええええ！！！！！！' },
+      { speaker: '綾人', text: 'やっと驚いた！' },
+      { speaker: '先輩プログラマー', text: 'ど、どうしよう！？これ全部直さないと！！' },
+      { speaker: '綾人', text: '頑張ってください^ ^' },
+      { speaker: '先輩プログラマー', text: 'えっ？一緒に直してくれないの！？' },
+      { speaker: '綾人', text: '私への依頼は動作確認とデバッグでしたよね？' },
+      { speaker: '綾人', text: '原因は特定したので、私の仕事は終わりです。' },
+      { speaker: '先輩プログラマー', text: 'そんなあああああ！！！！！！' },
+    ],
+    triggerEndingId: 'end1_surprised',
+  };
+}
 
 function overreactResidentsDialogue(state: GameState): InteractionResult {
   if (state.overreactResidents.fixed) {

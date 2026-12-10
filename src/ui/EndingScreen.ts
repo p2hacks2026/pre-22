@@ -1,4 +1,5 @@
 import { ENDINGS } from '../data/endings';
+import { PORTRAITS } from '../data/portraits';
 import type { GameState } from '../types/game';
 
 /**
@@ -11,6 +12,7 @@ export class EndingScreen {
   private titleEl: HTMLElement;
   private subEl: HTMLElement;
   private bodyEl: HTMLElement;
+  private portraitEl: HTMLImageElement;
 
   constructor(onRestart: () => void) {
     this.root = document.createElement('div');
@@ -28,6 +30,11 @@ export class EndingScreen {
     this.titleEl = document.createElement('h2');
     this.titleEl.className = 'ending-title';
 
+    this.portraitEl = document.createElement('img');
+    this.portraitEl.className = 'ending-portrait';
+    this.portraitEl.alt = '';
+    this.portraitEl.hidden = true;
+
     this.bodyEl = document.createElement('div');
     this.bodyEl.className = 'ending-body';
 
@@ -41,6 +48,7 @@ export class EndingScreen {
       this.codeEl,
       this.subEl,
       this.titleEl,
+      this.portraitEl,
       this.bodyEl,
       restartBtn
     );
@@ -55,6 +63,20 @@ export class EndingScreen {
     this.codeEl.style.color = ending.themeColor;
     this.subEl.textContent = ending.subtitle;
     this.titleEl.textContent = ending.title;
+    this.portraitEl.onerror = () => {
+      this.portraitEl.hidden = true;
+      this.portraitEl.removeAttribute('src');
+    };
+    const portraitUrl = ending.portraitId
+      ? PORTRAITS[ending.portraitId]
+      : undefined;
+    if (portraitUrl) {
+      this.portraitEl.src = portraitUrl;
+      this.portraitEl.hidden = false;
+    } else {
+      this.portraitEl.hidden = true;
+      this.portraitEl.removeAttribute('src');
+    }
 
     this.bodyEl.innerHTML = '';
     for (const paragraph of ending.getEpilogue(state)) {
