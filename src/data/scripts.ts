@@ -149,134 +149,6 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
-    id: 'town_gate',
-    fileName: 'town_gate.js',
-    title: '北門セキュリティ',
-    description: 'はじまりの広場・北門の通行許可ロジック。',
-    isTutorial: false, // 本編のため目印なし
-    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
-    initialCode: [
-      '// town_gate.js - はじまりの広場・北門セキュリティ',
-      '// 門番NPCの通行許可ロジック',
-      '',
-      'function evaluateGate(player, gate) {',
-      '  if (player.rank == "S") {',
-      '    gate.northOpen = true;',
-      '  } else {',
-      '    gate.northOpen = false;',
-      '  }',
-      '}',
-      '',
-      'evaluateGate(player, gate);',
-    ].join('\n'),
-    execute: (userCode: string, state: GameState) => {
-      const gateOut = { northOpen: state.gate.northOpen };
-      const prevOpen = state.gate.northOpen;
-
-      const result = runCodeInSandbox({
-        code: userCode,
-        readonlyContext: {
-          player: { ...state.playerStats },
-        },
-        mutableContext: {
-          gate: gateOut,
-        },
-      });
-
-      if (!result.ok) {
-        return {
-          success: false,
-          logs: result.logs,
-          errorMessage: result.error,
-          worldChangeNotices: [],
-        };
-      }
-
-      state.gate.northOpen = Boolean(gateOut.northOpen);
-      const notices: string[] = [];
-      if (!prevOpen && state.gate.northOpen) {
-        notices.push('北門の認証ステータスが「通行許可」に書き換わった！');
-      } else if (prevOpen && !state.gate.northOpen) {
-        notices.push('北門の認証ステータスが「通行禁止」に戻った。');
-      }
-
-      return {
-        success: true,
-        logs: [
-          ...result.logs,
-          `[GATE] gate.northOpen = ${state.gate.northOpen}`,
-        ],
-        worldChangeNotices: notices,
-      };
-    },
-  },
-
-  {
-    id: 'town_villager',
-    fileName: 'town_villager.js',
-    title: '住人ステータス制御',
-    description: '広場にいる青年アレンの状態を管理しているスクリプト。',
-    isTutorial: false, // 本編のため目印なし
-    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
-    initialCode: [
-      '// town_villager.js - 広場NPCステータス管理',
-      '// 住人アレンの状態制御ルーチン',
-      '',
-      'const blessing = world.blessingActive;',
-      'npc.allenCursed = !blessing;',
-      'npc.allenCanSpeak = !npc.allenCursed;',
-    ].join('\n'),
-    execute: (userCode: string, state: GameState) => {
-      const npcOut = {
-        allenCursed: state.npcState.allenCursed,
-        allenCanSpeak: state.npcState.allenCanSpeak,
-      };
-      const wasCursed = state.npcState.allenCursed;
-
-      const result = runCodeInSandbox({
-        code: userCode,
-        readonlyContext: {
-          world: { ...state.worldFlags },
-        },
-        mutableContext: {
-          npc: npcOut,
-        },
-      });
-
-      if (!result.ok) {
-        return {
-          success: false,
-          logs: result.logs,
-          errorMessage: result.error,
-          worldChangeNotices: [],
-        };
-      }
-
-      state.npcState.allenCursed = Boolean(npcOut.allenCursed);
-      state.npcState.allenCanSpeak = Boolean(npcOut.allenCanSpeak);
-
-      const notices: string[] = [];
-      if (wasCursed && !state.npcState.allenCursed) {
-        notices.push('広場の青年アレンを縛っていた呪いのフラグが解除された！');
-      } else if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
-        notices.push('アレンの呪いは解けたが、発話フラグが false のままだ。');
-      } else if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
-        notices.push('アレンは呪われたままだが、声だけは出るようになったようだ。');
-      }
-
-      return {
-        success: true,
-        logs: [
-          ...result.logs,
-          `[NPC] npc.allenCursed = ${state.npcState.allenCursed}`,
-          `[NPC] npc.allenCanSpeak = ${state.npcState.allenCanSpeak}`,
-        ],
-        worldChangeNotices: notices,
-      };
-    },
-  },
-
-  {
     id: 'surprise_party',
     fileName: 'surprise_party.js',
     title: 'サプライズパーティー反応判定',
@@ -846,6 +718,9 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
 
       const wasSurprised = state.controlRoom.seniorSurprised;
       state.controlRoom.seniorSurprised = reaction === 'surprised';
+      state.controlRoom.isSeniorFixed =
+        reaction === 'surprised' &&
+        /\bif\s*\(\s*expected\s*!=\s*actual\s*\)/.test(userCode);
       const worldChangeNotices: string[] = [];
       if (!wasSurprised && state.controlRoom.seniorSurprised) {
         worldChangeNotices.push('先輩の反応プログラムが修正された！');

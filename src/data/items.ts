@@ -35,14 +35,6 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '📖',
     category: 'memo',
     description:
-      'cursed は「呪われた」。allenCursed はアレンが呪われているか、allenCanSpeak は話せるかを表す。blessing は「祝福」で、! は状態を反転させる記号。',
-  },
-  allen_charm: {
-    id: 'allen_charm',
-    name: 'アレンのお守り',
-    icon: '🔮',
-    category: 'key_item',
-    description:
-      '呪いから解放された青年アレンから託された小さな結晶。世界のシステムに刻まれた想いが宿っている。',
+      '! は状態を反転させ、!= は「等しくない」を表す記号。',
   },
 };

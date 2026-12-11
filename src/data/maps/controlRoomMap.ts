@@ -11,7 +11,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
     '#..B......B..#',
     '#............#',
     '#............#',
-    '#............#',
+    '#....C.......#',
     '#............#',
     '#..P......P..#',
     '#............#',
@@ -23,6 +23,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
     p: { kind: 'path', solid: false },
     B: { kind: 'bookshelf', solid: true },
     P: { kind: 'potted_plant', solid: true },
+    C: { kind: 'management_terminal', solid: true },
   },
   npcs: [
     {

@@ -1,4 +1,5 @@
 import type { GameState, InteractionResult } from '../types/game';
+import { isTownAllFixed } from './endings';
 
 /**
  * NPCとの会話やイベント分岐の定義。
@@ -125,9 +126,10 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         lines: [
           {
             speaker: '管理ログ端末',
-            text: '診断システムの解析が完了すると、管理ログを閲覧できます。',
+            text: '管理ログ端末を起動します。エラー検知システムを実行してください。',
           },
         ],
+        eventId: 'open_system_diagnostics',
       };
     }
 
@@ -143,6 +145,10 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           text: 'worldCode = worldCode.replaceAll("!", "");',
         },
       ],
+      effect: (currentState) => {
+        currentState.controlRoom.managementLogSeen = true;
+        currentState.controlRoom.seniorAvailable = true;
+      },
     };
   },
 
@@ -152,120 +158,29 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   senior_reaction: (state) => seniorReactionDialogue(state),
 
-  gatekeeper: (state) => {
-    if (state.gate.northOpen) {
-      return {
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '北門の門番',
-            text: '「おや……端末の通行許可が『true』になっているな。ランクDのようだがシステムが通せと言っている。」',
-          },
-          {
-            speaker: '北門の門番',
-            text: '「よし、北の『世界管制室』へ通っていいぞ！」',
-          },
-        ],
-      };
-    }
+  senior_unfixed_reaction: (state) => seniorUnfixedReactionDialogue(state),
 
-    return {
-      sfx: 'talk',
-      lines: [
-        {
-          speaker: '北門の門番',
-          text: '「止まれ！ここから先は『世界管制室』だ。ランクSの勇者しか通すわけにはいかん。」',
-        },
-        {
-          speaker: '綾人',
-          text: '（俺のテスト用IDはランク "D" ……。[Space]でPCを開いて、門の判定プログラムを読んでみるか。）',
-        },
-      ],
-    };
-  },
-
-  villager_allen: (state) => {
-    // 完全に呪いが解けて、話せる状態
-    if (!state.npcState.allenCursed && state.npcState.allenCanSpeak) {
-      if (!state.npcState.allenThanked) {
-        return {
-          sfx: 'pickup',
-          lines: [
-            {
-              speaker: '青年アレン',
-              text: '「ふぅ……！急に体を縛っていた見えない鎖が消えたよ！君が世界のコードを直してくれたのかい？」',
-            },
-            {
-              speaker: '青年アレン',
-              text: '「お礼にこれを渡しておくよ。北の管制室では、世界のシステム全体を調べられるらしいんだ。」',
-            },
-            {
-              speaker: 'システム',
-              text: '【アレンのお守り】を手に入れた！（[E]キーで確認できます）',
-            },
-          ],
-          effect: (s) => {
-            s.npcState.allenThanked = true;
-            if (!s.inventory.includes('allen_charm')) {
-              s.inventory.push('allen_charm');
-            }
-          },
-        };
-
-      }
-
-      return {
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '青年アレン',
-            text: '「北門の先には世界管制室がある。システムの管理ログを確認できるらしいぞ！」',
-          },
-        ],
-      };
-    }
-
-    // 呪いは残っているが声だけ出るレア状態
-    if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
-      return {
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '青年アレン',
-            text: '「ううっ……声だけは出るようになったけど、体から呪いが抜けない……！呪いフラグ自体を false にしてくれ……！」',
-          },
-        ],
-      };
-    }
-
-    // 呪いが解けたのに発話フラグがfalseの状態
-    if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
-      return {
-        sfx: 'talk',
-        lines: [
-          {
-            speaker: '青年アレン',
-            text: '（呪いの気配は消えているが、口元が動かず話せないようだ…… `allenCanSpeak` も確認してみよう。）',
-          },
-        ],
-      };
-    }
-
-    // 初期状態
-    return {
-      sfx: 'alert',
-      lines: [
-        {
-          speaker: '青年アレン',
-          text: '「…………（呪いのステータスに縛られて動けないようだ）」',
-        },
-        {
-          speaker: '綾人',
-          text: '（体が固まって話せないみたいだ。PCで住人のステータス管理コードを確認してみよう。）',
-        },
-      ],
-    };
-  },
+  senior_editor_instructions: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: 'システム',
+        text: 'これまでと同じように、コードを修正することで先輩の反応を変えることができる。',
+      },
+      {
+        speaker: 'システム',
+        text: 'ただし今回のデバッグはこれまでと違い、必須ではない',
+      },
+      {
+        speaker: 'システム',
+        text: '先輩を修正しないのであれば、コードを修正せずに閉じよう',
+      },
+      {
+        speaker: 'システム',
+        text: '先輩を修正するかどうかはあなた次第',
+      },
+    ],
+  }),
 
 };
 
@@ -346,27 +261,14 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
         },
         {
           speaker: '綾人',
-          text: '昨日コードを整理したって言ってた先輩……システムの管理ログを確認してみよう。',
-        },
-        {
-          speaker: '管理ログ',
-          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
-        },
-        {
-          speaker: '管理ログ',
-          text: 'worldCode = worldCode.replaceAll("!", "");',
+          text: '昨日コードを整理したって言ってた先輩……管理ログ端末を調べてみよう。',
         },
         {
           speaker: '綾人',
           text: 'これって、全部の「！」を削除するコードじゃん！',
         },
         { speaker: '綾人', text: 'やっぱり先輩かよ！！！！！' },
-        { speaker: '綾人', text: '……ちょっと話を聞きに行くか。' },
       ],
-      effect: (currentState) => {
-        currentState.controlRoom.managementLogSeen = true;
-        currentState.controlRoom.seniorAvailable = true;
-      },
     };
   }
 
@@ -439,6 +341,72 @@ function seniorReactionDialogue(state: GameState): InteractionResult {
     };
   }
 
+  if (!isTownAllFixed(state)) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '（これで先輩は戻るはず）' },
+        { speaker: '先輩プログラマー', text: 'エラー430件！？！？' },
+        { speaker: '綾人', text: 'だからそういってるじゃないですか！' },
+        { speaker: '先輩プログラマー', text: 'うーーんそうだねぇ……' },
+        {
+          speaker: '先輩プログラマー',
+          text: '仕方ない。一旦エラーの件はおいておくとして、街の動作確認は終わった？',
+        },
+        { speaker: '綾人', text: 'いえ、まだ一部残ってます' },
+        {
+          speaker: '先輩プログラマー',
+          text: 'そっか、今まで確認した中では、どんな不具合があったの？',
+        },
+        {
+          speaker: '綾人',
+          text: '住民が本来とは違う行動をしたり、反応が変だったりですね',
+        },
+        {
+          speaker: '先輩プログラマー',
+          text: 'それで、住民のお悩みはどうやって解決したの？',
+        },
+        {
+          speaker: '綾人',
+          text: '住民のコードを直接書き換えて、正常に動作するようにしました',
+        },
+        { speaker: '先輩プログラマー', text: 'へぇ、面白そうだね' },
+        { speaker: '綾人', text: '……面白そう？' },
+        {
+          speaker: '先輩プログラマー',
+          text: '実際、デバッグしてて楽しかった？',
+        },
+        { speaker: '綾人', text: 'まあ、それなりには…' },
+        { speaker: '先輩プログラマー', text: 'じゃあこのまま発売しちゃおうか！！' },
+        { speaker: '綾人', text: 'は？？' },
+        {
+          speaker: '先輩プログラマー',
+          text: 'プレイヤー自身がプログラムを書き換えて、住民のお悩みを解決するゲーム！',
+        },
+        {
+          speaker: '先輩プログラマー',
+          text: 'プログラミングの勉強にもなるし、面白そうじゃない？',
+        },
+        { speaker: '綾人', text: 'いや、でも不具合がまだたくさん残ってますよ？' },
+        { speaker: '先輩プログラマー', text: '不具合がないとゲームにならないじゃん' },
+        { speaker: '綾人', text: '……' },
+        {
+          speaker: '先輩プログラマー',
+          text: 'しかもデバッグモードももう実装されてるから、ほとんど完成してるね！！',
+        },
+        { speaker: '先輩プログラマー', text: 'うん！これで行こう！' },
+        {
+          speaker: '綾人',
+          text: 'いや、そもそもデバッグモードは開発者向けですし…',
+        },
+        { speaker: '綾人', text: 'なにより、私は何のためにデバッグしてたんですか？' },
+        { speaker: '先輩プログラマー', text: '動作確認？' },
+        { speaker: '綾人', text: 'そういうことじゃないです！！！！！！' },
+      ],
+      triggerEndingId: 'end3_complete_game',
+    };
+  }
+
   return {
     sfx: 'talk',
     lines: [
@@ -462,6 +430,91 @@ function seniorReactionDialogue(state: GameState): InteractionResult {
       { speaker: '先輩プログラマー', text: 'そんなあああああ！！！！！！' },
     ],
     triggerEndingId: 'end1_surprised',
+  };
+}
+
+function seniorUnfixedReactionDialogue(state: GameState): InteractionResult {
+  if (isTownAllFixed(state)) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '綾人', text: '（……まあ、いっか）' },
+        { speaker: '綾人', text: '（先輩自身のデバッグまでは頼まれてないし）' },
+        { speaker: '先輩プログラマー', text: 'どうかした？' },
+        { speaker: '綾人', text: 'いえ、なんでもないです' },
+        { speaker: '綾人', text: 'それより、430件のエラーはどうするんですか？' },
+        { speaker: '先輩プログラマー', text: 'まあ、一つずつ直していけばいいんじゃない？' },
+        { speaker: '綾人', text: '430件を？' },
+        { speaker: '先輩プログラマー', text: 'うん。そうだね。' },
+        { speaker: '綾人', text: '……頑張ってくださいね' },
+        {
+          speaker: '先輩プログラマー',
+          text: 'あ、そうだ。明日もデバッグお願いしていい？',
+        },
+        { speaker: '綾人', text: '嫌です' },
+        { speaker: '先輩プログラマー', text: 'そっか' },
+        {
+          speaker: '綾人',
+          text: '（即答で断ったのに、全然驚かないな）',
+        },
+        {
+          speaker: '先輩プログラマー',
+          text: 'じゃあ今日はありがとう、お疲れ様',
+        },
+        { speaker: '綾人', text: 'お疲れ様です……' },
+        { speaker: '先輩プログラマー', text: 'あ、そういえば' },
+        {
+          speaker: '先輩プログラマー',
+          text: '今回のコード整理で、結構プログラムがすっきりしたんだよね',
+        },
+        { speaker: '綾人', text: '……はい？' },
+        {
+          speaker: '先輩プログラマー',
+          text: '他にも余計な記号がありそうだから、明日も整理してみようと思ってるんだ',
+        },
+        { speaker: '綾人', text: '…………' },
+        { speaker: '綾人', text: '（…やっぱり直しておけばよかったかもしれない）' },
+      ],
+      triggerEndingId: 'end2_unfazed',
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '綾人', text: '（……まあ、いっか）' },
+      { speaker: '綾人', text: '（先輩自身のデバッグまでは頼まれてないし）' },
+      { speaker: '先輩プログラマー', text: 'どうかした？' },
+      { speaker: '綾人', text: 'いえ、なんでもないです' },
+      { speaker: '先輩プログラマー', text: 'そういえば、街の動作確認は終わった？' },
+      { speaker: '綾人', text: 'いえ、まだ一部残ってます' },
+      { speaker: '先輩プログラマー', text: 'そっか' },
+      { speaker: '先輩プログラマー', text: 'じゃあ残りは明日やろうか' },
+      { speaker: '綾人', text: 'え、エラー430件はどうするんですか？' },
+      { speaker: '綾人', text: '住民たちも正常に動作してないんですよ？' },
+      { speaker: '先輩プログラマー', text: 'うん' },
+      { speaker: '綾人', text: '本当に大丈夫なんですか？' },
+      { speaker: '先輩プログラマー', text: 'まあ、何とかなるでしょう' },
+      { speaker: '綾人', text: '（この人、全然危機感がない……）' },
+      {
+        speaker: '先輩プログラマー',
+        text: 'それにしても、最近住民のお悩みが増えてるんだよね',
+      },
+      { speaker: '綾人', text: 'そりゃそうですよ。エラー430件もあるんですから' },
+      {
+        speaker: '先輩プログラマー',
+        text: 'でも、お悩み解決ゲームだから、お悩みは多い方がいいよね',
+      },
+      { speaker: '綾人', text: '……は？' },
+      { speaker: '先輩プログラマー', text: 'そう考えると、昨日のコード整理は正解だったのかも' },
+      { speaker: '綾人', text: '絶対に違いますよ？' },
+      {
+        speaker: '先輩プログラマー',
+        text: '明日は君にエラー修正をまかせて、私はもう一回コード整理してみようかな',
+      },
+      { speaker: '綾人', text: 'お願いだからもう何もしないでください！！！！！！！！' },
+    ],
+    triggerEndingId: 'end4_unresolved',
   };
 }
 

@@ -77,19 +77,26 @@ class AppController {
     this.renderer = new Renderer(this.canvas);
 
     this.dialogueBox = new DialogueBox(this.state, this.sound, {
-      onClose: () => {
+      onClose: (result) => {
         if (this.screenMode === 'intro') {
           this.dialogueBox.root.style.zIndex = '';
           this.introScreen.beginBootSequence();
           return;
         }
         this.refreshHud();
+        if (result.eventId === 'open_system_diagnostics') {
+          this.pcModal.open(undefined, 'system_diagnostics');
+          return;
+        }
         if (
           this.state.controlRoom.seniorCodeUnlocked &&
           !this.state.controlRoom.seniorScriptOpened
         ) {
           this.state.controlRoom.seniorScriptOpened = true;
-          this.pcModal.open(undefined, 'senior_reaction');
+          this.pcModal.open(
+            DIALOGUES.senior_editor_instructions(this.state),
+            'senior_reaction'
+          );
           return;
         }
         if (this.pendingConfessionReaction) {
@@ -109,10 +116,21 @@ class AppController {
         confessionBecameSurprised,
         residentsReactionsChanged,
         kindGuardBecameFixed,
-        diagnosticsRan,
-        seniorBecameSurprised
+        diagnosticsRan
       ) => {
         this.refreshHud();
+        if (
+          this.state.controlRoom.seniorScriptOpened &&
+          !this.state.controlRoom.seniorDecisionMade
+        ) {
+          this.state.controlRoom.seniorDecisionMade = true;
+          this.dialogueBox.show(
+            this.state.controlRoom.isSeniorFixed
+              ? DIALOGUES.senior_reaction(this.state)
+              : DIALOGUES.senior_unfixed_reaction(this.state)
+          );
+          return;
+        }
         if (
           kindGuardBecameFixed &&
           this.state.currentMapId === 'jewelry_shop' &&
@@ -142,9 +160,6 @@ class AppController {
         if (confessionBecameSurprised) {
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
           return;
-        }
-        if (seniorBecameSurprised) {
-          this.dialogueBox.show(DIALOGUES.senior_reaction(this.state));
         }
       },
       onWorldChanged: (notices) => {

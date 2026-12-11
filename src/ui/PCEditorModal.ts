@@ -14,8 +14,7 @@ export interface PCEditorCallbacks {
     confessionBecameSurprised: boolean,
     residentsReactionsChanged: boolean,
     kindGuardBecameFixed: boolean,
-    diagnosticsRan: boolean,
-    seniorBecameSurprised: boolean
+    diagnosticsRan: boolean
   ) => void;
   onWorldChanged: (notices: string[]) => void;
   onSystemDiagnostics?: (report: SystemDiagnosticsReport) => void;
@@ -41,7 +40,6 @@ export class PCEditorModal {
   private residentsReactionsWhenOpened!: GameState['overreactResidents']['reactions'];
   private kindGuardFixedWhenOpened = false;
   private diagnosticsRunCountWhenOpened = 0;
-  private seniorSurprisedWhenOpened = false;
   private activeMonologue: InteractionResult | null = null;
   private monologueLineIndex = 0;
 
@@ -163,7 +161,6 @@ export class PCEditorModal {
     this.kindGuardFixedWhenOpened = this.state.kindGuard.fixed;
     this.diagnosticsRunCountWhenOpened =
       this.state.controlRoom.diagnosticsRunCount;
-    this.seniorSurprisedWhenOpened = this.state.controlRoom.seniorSurprised;
     if (preferredScriptId) this.activeScriptId = preferredScriptId;
     this.isOpen = true;
     this.root.classList.remove('hidden');
@@ -215,9 +212,7 @@ export class PCEditorModal {
           this.residentsReactionsWhenOpened.fishRaining,
       !this.kindGuardFixedWhenOpened && this.state.kindGuard.fixed,
       this.state.controlRoom.diagnosticsRunCount >
-        this.diagnosticsRunCountWhenOpened,
-      !this.seniorSurprisedWhenOpened &&
-        this.state.controlRoom.seniorSurprised
+        this.diagnosticsRunCountWhenOpened
     );
   }
 

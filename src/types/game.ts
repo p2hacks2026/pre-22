@@ -51,18 +51,9 @@ export interface GameState {
   };
 
   // === 本編（はじまりの広場〜世界管制室） ===
-  gate: {
-    northOpen: boolean;
-  };
   worldFlags: {
-    blessingActive: boolean;
     escapeGateReady: boolean;
     stabilityPatch: boolean;
-  };
-  npcState: {
-    allenCursed: boolean;
-    allenCanSpeak: boolean;
-    allenThanked: boolean;
   };
   surpriseParty: {
     phase: 'not_started' | 'party_started' | 'fixed' | 'completed';
@@ -102,6 +93,8 @@ export interface GameState {
     seniorAvailable: boolean;
     seniorCodeUnlocked: boolean;
     seniorScriptOpened: boolean;
+    seniorDecisionMade: boolean;
+    isSeniorFixed: boolean;
     seniorSurprised: boolean;
   };
 
@@ -138,6 +131,7 @@ export type TileKind =
   | 'tree'
   | 'wall_stone'
   | 'gate_north'
+  | 'management_terminal'
   | 'flower'
   | 'control_floor'
   | 'signpost'

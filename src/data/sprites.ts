@@ -19,13 +19,6 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     pants: '#493a36',
     accent: '#30427f',
   },
-  guard: {
-    skin: '#d9a875',
-    hair: '#cbd5e1',
-    shirt: '#991b1b',
-    pants: '#334155',
-    accent: '#fbbf24',
-  },
   jewelry_guard: {
     skin: '#d9a875',
     hair: '#334155',
@@ -53,13 +46,6 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     shirt: '#16a34a',
     pants: '#3f3f46',
     accent: '#a7f3d0',
-  },
-  allen: {
-    skin: '#e9b98f',
-    hair: '#7c2d12',
-    shirt: '#0f766e',
-    pants: '#292524',
-    accent: '#fbbf24',
   },
   senior: {
     skin: '#eac4a1',

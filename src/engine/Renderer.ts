@@ -92,14 +92,6 @@ export class Renderer {
       const px = npc.tx * TILE_SIZE;
       const py = npc.ty * TILE_SIZE;
       this.drawCharacter(px, py, npc.dir, npc.spriteId, false, timeMs);
-
-      // アレンの呪いオーラ演出
-      if (npc.id === 'npc_allen' && state.npcState.allenCursed) {
-        const pulse = 0.4 + 0.3 * Math.sin(timeMs / 240);
-        ctx.strokeStyle = `rgba(192, 132, 252, ${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-      }
     }
 
     // 3. プレイヤー描画
@@ -341,19 +333,31 @@ export class Renderer {
         break;
       }
       case 'gate_north': {
-        ctx.fillStyle = state.gate.northOpen ? '#064e3b' : '#1e293b';
+        ctx.fillStyle = '#064e3b';
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        if (!state.gate.northOpen) {
-          ctx.fillStyle = '#94a3b8';
-          for (let i = 6; i < TILE_SIZE; i += 10) {
-            ctx.fillRect(x + i, y + 2, 4, TILE_SIZE - 4);
-          }
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(x + 18, y + 18, 12, 10);
-        } else {
-          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
-          ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-        }
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        break;
+      }
+      case 'management_terminal': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 7, y + 5, 34, 25);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x + 10, y + 8, 28, 19);
+        ctx.fillStyle = '#082f49';
+        ctx.fillRect(x + 13, y + 11, 18, 2);
+        ctx.fillRect(x + 13, y + 16, 22, 2);
+        ctx.fillRect(x + 13, y + 21, 14, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 21, y + 30, 6, 8);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + 14, y + 38, 20, 4);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(x + 35, y + 9, 2, 2);
         break;
       }
       case 'control_floor': {

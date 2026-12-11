@@ -27,20 +27,9 @@ export function createInitialGameState(): GameState {
       roomLocked: true,
     },
 
-    gate: {
-      northOpen: false,
-    },
-
     worldFlags: {
-      blessingActive: false,
       escapeGateReady: false,
       stabilityPatch: false,
-    },
-
-    npcState: {
-      allenCursed: true,
-      allenCanSpeak: false,
-      allenThanked: false,
     },
     surpriseParty: {
       phase: 'not_started',
@@ -80,6 +69,8 @@ export function createInitialGameState(): GameState {
       seniorAvailable: false,
       seniorCodeUnlocked: false,
       seniorScriptOpened: false,
+      seniorDecisionMade: false,
+      isSeniorFixed: false,
       seniorSurprised: false,
     },
 

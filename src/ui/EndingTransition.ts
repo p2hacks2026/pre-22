@@ -2,7 +2,10 @@ import { ENDINGS } from '../data/endings';
 import type { GameState } from '../types/game';
 
 export type EndingTransitionVariant =
-  | 'surprise';
+  | 'surprise'
+  | 'quiet'
+  | 'completion'
+  | 'unresolved';
 
 export interface EndingTransitionConfig {
   variant: EndingTransitionVariant;
@@ -33,6 +36,51 @@ export const ENDING_TRANSITION_CONFIGS: Record<string, EndingTransitionConfig> =
       ],
       getCaption: () =>
         '原因を突き止め、先輩もようやく驚いた——。',
+    },
+    end2_unfazed: {
+      variant: 'quiet',
+      emblem: '…',
+      accentColor: '#38bdf8',
+      durationMs: 2200,
+      fadeOutMs: 460,
+      particleTokens: ['…', '430', '==', '平常運転'],
+      particleCount: 18,
+      statusLines: [
+        'TOWN_SYSTEMS: ALL FIXED',
+        'SENIOR_REACTION: CALM',
+        'DEBUG_DECISION: SKIPPED',
+      ],
+      getCaption: () => '先輩は、今日も驚かなかった。',
+    },
+    end3_complete_game: {
+      variant: 'completion',
+      emblem: 'RELEASE',
+      accentColor: '#a78bfa',
+      durationMs: 2300,
+      fadeOutMs: 460,
+      particleTokens: ['BUILD', '430', 'READY', '発売'],
+      particleCount: 20,
+      statusLines: [
+        'SENIOR_REACTION: SURPRISED',
+        'TOWN_SYSTEMS: ISSUES REMAIN',
+        'GAME_STATUS: "COMPLETE"',
+      ],
+      getCaption: () => '不具合は、ゲームの個性になった。',
+    },
+    end4_unresolved: {
+      variant: 'unresolved',
+      emblem: '?!',
+      accentColor: '#f43f5e',
+      durationMs: 2300,
+      fadeOutMs: 460,
+      particleTokens: ['430', 'TODO', 'ERROR', 'お悩み'],
+      particleCount: 20,
+      statusLines: [
+        'TOWN_SYSTEMS: ISSUES REMAIN',
+        'SENIOR_REACTION: CALM',
+        'DEBUG_QUEUE: NOT EMPTY',
+      ],
+      getCaption: () => '街にも、先輩にも、課題が残っている。',
     },
   };
 

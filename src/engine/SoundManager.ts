@@ -93,6 +93,19 @@ export class SoundManager {
         this.playTone(784, 0.12, 'square', 0.05, 0.1);
         this.playTone(1046.5, 0.32, 'triangle', 0.06, 0.2);
         break;
+      case 'end2_unfazed':
+        this.playTone(523.25, 0.12, 'sine', 0.04, 0);
+        this.playTone(523.25, 0.16, 'sine', 0.03, 0.16);
+        break;
+      case 'end3_complete_game':
+        this.playTone(392, 0.12, 'triangle', 0.05, 0);
+        this.playTone(523.25, 0.12, 'triangle', 0.05, 0.12);
+        this.playTone(659.25, 0.24, 'triangle', 0.06, 0.24);
+        break;
+      case 'end4_unresolved':
+        this.playTone(220, 0.12, 'sawtooth', 0.045, 0);
+        this.playTone(196, 0.16, 'sawtooth', 0.04, 0.14);
+        break;
 
       default:
         this.play('unlock');

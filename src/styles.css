@@ -1185,6 +1185,7 @@ kbd {
   font-size: 14.5px;
   line-height: 1.75;
   color: #e2e8f0;
+  white-space: pre-wrap;
 }
 
 .ending-body p:last-child {
@@ -1356,6 +1357,56 @@ kbd {
 
 .ending-transition[data-variant='surprise'] .ending-tx-curtain {
   background: radial-gradient(circle at center, #fff7ed 0%, #fb923c 58%, #7c2d12 100%);
+}
+
+.ending-transition[data-variant='quiet'] .ending-tx-backdrop {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.22), transparent 48%),
+    radial-gradient(circle at center, rgba(8, 47, 73, 0.72), rgba(9, 13, 22, 0.96));
+}
+
+.ending-transition[data-variant='quiet'] .ending-tx-particle {
+  animation: txSurpriseParticle var(--p-dur) var(--p-delay) ease-out infinite;
+}
+
+.ending-transition[data-variant='quiet'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #e0f2fe 0%, #38bdf8 58%, #0c4a6e 100%);
+}
+
+.ending-transition[data-variant='completion'] .ending-tx-backdrop {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(167, 139, 250, 0.3), transparent 48%),
+    radial-gradient(circle at center, rgba(46, 16, 101, 0.75), rgba(9, 13, 22, 0.96));
+}
+
+.ending-transition[data-variant='completion'] .ending-tx-emblem {
+  animation: txSurprisePop 0.7s ease-in-out infinite alternate;
+}
+
+.ending-transition[data-variant='completion'] .ending-tx-particle {
+  animation: txSurpriseParticle var(--p-dur) var(--p-delay) ease-out infinite;
+}
+
+.ending-transition[data-variant='completion'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #ede9fe 0%, #8b5cf6 58%, #4c1d95 100%);
+}
+
+.ending-transition[data-variant='unresolved'] .ending-tx-backdrop {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.26), transparent 48%),
+    radial-gradient(circle at center, rgba(76, 5, 25, 0.78), rgba(9, 13, 22, 0.96));
+}
+
+.ending-transition[data-variant='unresolved'] .ending-tx-emblem {
+  animation: txSurprisePop 0.55s ease-in-out infinite alternate;
+}
+
+.ending-transition[data-variant='unresolved'] .ending-tx-particle {
+  animation: txSurpriseParticle var(--p-dur) var(--p-delay) ease-out infinite;
+}
+
+.ending-transition[data-variant='unresolved'] .ending-tx-curtain {
+  background: radial-gradient(circle at center, #ffe4e6 0%, #f43f5e 58%, #881337 100%);
 }
 
 @keyframes txSurprisePulse {

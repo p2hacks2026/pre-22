@@ -41,24 +41,6 @@ export const TOWN_MAP: MapDefinition = {
     J: { kind: 'jewelry_gate', solid: true },
   },
   npcs: [
-    {
-      id: 'npc_gatekeeper',
-      name: '北門の門番',
-      tx: 7,
-      ty: 2,
-      dir: 'down',
-      spriteId: 'guard',
-      dialogueId: 'gatekeeper',
-    },
-    {
-      id: 'npc_allen',
-      name: '青年アレン',
-      tx: 14,
-      ty: 7,
-      dir: 'left',
-      spriteId: 'allen',
-      dialogueId: 'villager_allen',
-    },
   ],
   interactables: [
     {
@@ -179,15 +161,6 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 1,
       targetDir: 'down',
       requireEnter: true,
-      canWarp: (state) =>
-        state.gate.northOpen &&
-        state.surpriseParty.phase === 'completed' &&
-        state.confession.reactionSeen &&
-        state.overreactResidents.fixed &&
-        state.kindGuard.fixed &&
-        state.kindGuard.reactionSeen,
-      blockedMessage:
-        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
     {
       id: 'town_north_gate_right',
@@ -198,15 +171,6 @@ export const TOWN_MAP: MapDefinition = {
       targetTy: 1,
       targetDir: 'down',
       requireEnter: true,
-      canWarp: (state) =>
-        state.gate.northOpen &&
-        state.surpriseParty.phase === 'completed' &&
-        state.confession.reactionSeen &&
-        state.overreactResidents.fixed &&
-        state.kindGuard.fixed &&
-        state.kindGuard.reactionSeen,
-      blockedMessage:
-        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
   ],
 };
