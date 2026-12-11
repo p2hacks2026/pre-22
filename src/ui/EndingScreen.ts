@@ -14,6 +14,7 @@ export class EndingScreen {
   private bodyEl: HTMLElement;
   private portraitEl: HTMLImageElement;
 
+  /** エンディング結果カードと、タイトルへ戻る操作を生成する。 */
   constructor(onRestart: () => void) {
     this.root = document.createElement('div');
     this.root.className = 'ending-screen hidden';
@@ -55,6 +56,7 @@ export class EndingScreen {
     this.root.appendChild(card);
   }
 
+  /** IDに対応するタイトル・立ち絵・エピローグを差し込み、カードを表示する。 */
   public show(endingId: string, state: GameState): void {
     const ending = ENDINGS.find((e) => e.id === endingId) ?? ENDINGS[0];
     this.root.dataset.ending = ending.id;
@@ -78,6 +80,7 @@ export class EndingScreen {
       this.portraitEl.removeAttribute('src');
     }
 
+    // エピローグは文字列として挿入し、HTMLとして解釈させない。
     this.bodyEl.innerHTML = '';
     for (const paragraph of ending.getEpilogue(state)) {
       const p = document.createElement('p');
@@ -90,6 +93,7 @@ export class EndingScreen {
     this.root.classList.add('ending-enter');
   }
 
+  /** 画面を隠し、次のプレイ用にエンディング識別子を消去する。 */
   public hide(): void {
     this.root.classList.add('hidden');
     this.root.classList.remove('ending-enter');

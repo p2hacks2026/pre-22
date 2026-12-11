@@ -1,6 +1,10 @@
 import type { MapDefinition } from '../../types/game';
 import { DIALOGUES } from '../dialogues';
 
+/**
+ * 世界管制室のタイル配置、登場人物、端末操作、出入口を定義する。
+ * 画面下端の2マスが正面扉で、Enter操作によって町へ戻る。
+ */
 export const CONTROL_ROOM_MAP: MapDefinition = {
   id: 'control_room',
   name: '世界管制室',
@@ -11,11 +15,11 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
     '#..B......B..#',
     '#............#',
     '#............#',
-    '#............#',
+    '#....C.......#',
     '#............#',
     '#..P......P..#',
     '#............#',
-    '######pp######',
+    '######DD######',
   ],
   legend: {
     '#': { kind: 'wall_stone', solid: true },
@@ -23,6 +27,8 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
     p: { kind: 'path', solid: false },
     B: { kind: 'bookshelf', solid: true },
     P: { kind: 'potted_plant', solid: true },
+    C: { kind: 'management_terminal', solid: true },
+    D: { kind: 'control_door', solid: true },
   },
   npcs: [
     {
@@ -38,13 +44,22 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
   ],
   interactables: [
     {
+      id: 'control_room_bookshelf',
+      tx: 3,
+      ty: 2,
+      label: '本棚',
+      onInteract: (state) => DIALOGUES.control_room_bookshelf(state),
+    },
+    {
       id: 'control_room_management_log',
       tx: 5,
       ty: 5,
       label: '管理ログ端末',
+      // 端末の診断または、診断完了後の管理ログ閲覧を開始する。
       onInteract: (state) => DIALOGUES.control_room_log(state),
     },
   ],
+  // 扉の前からEnterで調べる。町側は入口の1マス内側へ向けて出現させる。
   warps: [
     {
       id: 'control_room_exit_left',
@@ -52,7 +67,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
       ty: 9,
       targetMapId: 'town',
       targetTx: 8,
-      targetTy: 1,
+      targetTy: 2,
       targetDir: 'down',
       requireEnter: true,
     },
@@ -62,7 +77,7 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
       ty: 9,
       targetMapId: 'town',
       targetTx: 9,
-      targetTy: 1,
+      targetTy: 2,
       targetDir: 'down',
       requireEnter: true,
     },

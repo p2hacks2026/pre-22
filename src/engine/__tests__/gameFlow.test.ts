@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ENDINGS, resolveEnding } from '../../data/endings';
+import { ENDINGS, isTownAllFixed, resolveEnding } from '../../data/endings';
 import { DIALOGUES } from '../../data/dialogues';
 import { MAPS } from '../../data/maps';
 import { ROOM_MAP } from '../../data/maps/roomMap';
@@ -79,6 +79,8 @@ describe('CodeSandbox & Script Mechanics', () => {
   });
 
   it('keeps tutorial highlights separate from the diagnostics hint', () => {
+    const state = createInitialGameState();
+    expect(state.controlRoom.hasHint).toBe(false);
     const tutorialScripts = EDITABLE_SCRIPTS.filter((script) => script.isTutorial);
     expect(tutorialScripts.map((script) => script.id)).toEqual(['surprise_party']);
     const surpriseParty = tutorialScripts[0];
@@ -140,23 +142,11 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.kindGuard.reactionSeen).toBe(false);
   });
 
-  it('town_gate opens when == is rewritten to !=', () => {
-    const state = createInitialGameState();
-    const gate = EDITABLE_SCRIPTS.find((s) => s.id === 'town_gate')!;
-    const rewritten = gate.initialCode.replace('player.rank == "S"', 'player.rank != "S"');
-    const res = gate.execute(rewritten, state);
-    expect(res.success).toBe(true);
-    expect(state.gate.northOpen).toBe(true);
-  });
-
-  it('town_villager cures Allen when ! is removed from !blessing', () => {
-    const state = createInitialGameState();
-    const villager = EDITABLE_SCRIPTS.find((s) => s.id === 'town_villager')!;
-    const rewritten = villager.initialCode.replace('!blessing', 'blessing');
-    const res = villager.execute(rewritten, state);
-    expect(res.success).toBe(true);
-    expect(state.npcState.allenCursed).toBe(false);
-    expect(state.npcState.allenCanSpeak).toBe(true);
+  it('removes the Allen and gatekeeper events and their scripts', () => {
+    expect(EDITABLE_SCRIPTS.some((script) =>
+      ['town_gate', 'town_villager'].includes(script.id)
+    )).toBe(false);
+    expect(MAPS.town.npcs).toHaveLength(0);
   });
 
   it('surprise_party makes the girl surprised when == is rewritten to !=', () => {
@@ -227,7 +217,11 @@ describe('CodeSandbox & Script Mechanics', () => {
     ).toBe(true);
     expect(
       MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')
-    ).toMatchObject({ targetTx: 7, targetTy: house.layout.length - 2 });
+    ).toMatchObject({
+      targetTx: 7,
+      targetTy: house.layout.length - 2,
+      targetDir: 'up',
+    });
     expect(MAPS.town.legend.j.solid).toBe(true);
     expect(MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')?.requireEnter).toBe(
       true
@@ -370,19 +364,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(MAPS).not.toHaveProperty('shrine');
     expect(controlRoomEntries).toHaveLength(2);
     expect(controlRoomEntries.every((warp) => warp.requireEnter)).toBe(true);
-    expect(
-      controlRoomEntries.every((warp) => warp.canWarp?.(state) === false)
-    ).toBe(true);
-    state.gate.northOpen = true;
-    state.surpriseParty.phase = 'completed';
-    state.surpriseParty.celebrationSeen = true;
-    state.confession.reactionSeen = true;
-    state.overreactResidents.fixed = true;
-    state.kindGuard.fixed = true;
-    state.kindGuard.reactionSeen = true;
-    expect(
-      controlRoomEntries.every((warp) => warp.canWarp?.(state) === true)
-    ).toBe(true);
+    expect(controlRoomEntries.every((warp) => !warp.canWarp)).toBe(true);
     expect(
       MAPS.control_room.warps.every((warp) => warp.targetMapId === 'town')
     ).toBe(true);
@@ -393,7 +375,31 @@ describe('CodeSandbox & Script Mechanics', () => {
         visibleWhen: expect.any(Function),
       },
     ]);
-    expect(MAPS.control_room.interactables[0].label).toBe('管理ログ端末');
+    expect(MAPS.control_room.layout[5][5]).toBe('C');
+    expect(MAPS.control_room.legend.C).toMatchObject({
+      kind: 'management_terminal',
+      solid: true,
+    });
+    expect(MAPS.control_room.layout[9]).toBe('######DD######');
+    expect(MAPS.control_room.layout[2][3]).toBe('B');
+    expect(MAPS.control_room.legend.D).toMatchObject({
+      kind: 'control_door',
+      solid: true,
+    });
+    expect(
+      MAPS.control_room.warps.every(
+        (warp) => warp.targetTy === 2 && warp.targetDir === 'down'
+      )
+    ).toBe(true);
+    expect(MAPS.control_room.interactables).toMatchObject([
+      { id: 'control_room_bookshelf', label: '本棚', tx: 3, ty: 2 },
+      { id: 'control_room_management_log', label: '管理ログ端末' },
+    ]);
+    expect(state.controlRoom.hasHint).toBe(false);
+    const hint = DIALOGUES.control_room_bookshelf(state);
+    hint.effect?.(state);
+    expect(state.controlRoom.hasHint).toBe(true);
+    expect(state.inventory).toContain('control_room_hint');
     expect(
       Object.values(MAPS)
         .flatMap((map) => map.warps)
@@ -427,7 +433,23 @@ describe('CodeSandbox & Script Mechanics', () => {
       true
     );
     expect(town.layout[6][17]).toBe('J');
+    expect(town.layout[5][17]).toBe('K');
+    expect(town.layout[7][17]).toBe('K');
+    expect(town.legend.K).toMatchObject({
+      kind: 'jewelry_wall',
+      solid: true,
+    });
     expect(shop.layout[6][0]).toBe('J');
+    expect(shop.layout.flatMap((row) => [...row]).filter((tile) => tile === 'C'))
+      .toHaveLength(4);
+    expect(shop.legend.C).toMatchObject({
+      kind: 'jewelry_showcase',
+      solid: true,
+    });
+    expect(shop.legend.r).toMatchObject({
+      kind: 'floor_rug',
+      solid: false,
+    });
     expect(town.legend.J).toMatchObject({
       kind: 'jewelry_gate',
       solid: true,
@@ -449,7 +471,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       targetMapId: 'jewelry_shop',
       targetTx: 1,
       targetTy: 6,
-      targetDir: 'left',
+      targetDir: 'up',
       requireEnter: true,
     });
     expect(shopExit).toMatchObject({
@@ -486,6 +508,65 @@ describe('CodeSandbox & Script Mechanics', () => {
       'jewelry_thief',
       'jewelry_customer',
     ]);
+  });
+
+  it('allows immediate Enter-based access from town to the control room', () => {
+    const state = createInitialGameState();
+    const sound = new SoundManager();
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+    const engine = new GameEngine(state, {} as Renderer, sound, {
+      onOpenDialogue: vi.fn(),
+      onTogglePC: vi.fn(),
+      onToggleInventory: vi.fn(),
+      onMapChanged: vi.fn(),
+      onToast: vi.fn(),
+      isOverlayActive: () => false,
+    });
+    const findFacingTarget = Reflect.get(engine, 'findFacingTarget') as (
+      map: (typeof MAPS)[string]
+    ) => { tx: number; ty: number; label: string } | null;
+    const triggerInteraction = Reflect.get(engine, 'triggerInteraction') as () => void;
+    const checkCollision = Reflect.get(engine, 'checkCollision') as (
+      map: (typeof MAPS)[string],
+      x: number,
+      y: number
+    ) => boolean;
+    const checkStepWarp = Reflect.get(engine, 'checkStepWarp') as (
+      map: (typeof MAPS)[string]
+    ) => void;
+
+    engine.moveToMap('town', 8, 1, 'up');
+    expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('control_room');
+    expect(engine.playerPos).toMatchObject({
+      x: 6 * 48,
+      y: 8 * 48,
+      dir: 'up',
+    });
+    expect(checkCollision.call(engine, MAPS.control_room, 6 * 48, 8 * 48)).toBe(
+      false
+    );
+    expect(checkCollision.call(engine, MAPS.control_room, 6 * 48, 9 * 48)).toBe(
+      true
+    );
+
+    Reflect.set(engine, 'warpCooldownMs', 0);
+    Reflect.set(engine, 'warpExitTile', null);
+    checkStepWarp.call(engine, MAPS.control_room);
+    expect(state.currentMapId).toBe('control_room');
+
+    engine.moveToMap('control_room', 6, 8, 'down');
+    expect(findFacingTarget.call(engine, MAPS.control_room)?.label).toBe(
+      '移動する'
+    );
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('town');
+    expect(engine.playerPos).toMatchObject({
+      x: 8 * 48,
+      y: 2 * 48,
+      dir: 'down',
+    });
   });
 
   it('shows the guard scene before and after the code fix', () => {
@@ -597,6 +678,12 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(PORTRAITS.kokuhakugirl_reaction).toBe(
       '/portraits/kokuhakugirl-reaction.png'
     );
+    expect(PORTRAITS.confession_man_normal).toBe(
+      '/portraits/kokuhakuboy.png'
+    );
+    expect(SPEAKER_DEFAULT_PORTRAITS['告白する男性']).toBe(
+      'confession_man_normal'
+    );
     expect(PORTRAITS.ayato_normal).toBe('/portraits/ayato_normal.png');
     expect(CHARACTER_PALETTES.player).toEqual({
       skin: '#f8e6d9',
@@ -606,6 +693,13 @@ describe('CodeSandbox & Script Mechanics', () => {
       accent: '#30427f',
     });
     expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.png');
+    expect(CHARACTER_PALETTES.confession_man).toEqual({
+      skin: '#E8BEA2',
+      hair: '#231A16',
+      shirt: '#DDD7D5',
+      pants: '#33241F',
+      accent: '#3B6342',
+    });
     expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
     expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
   });
@@ -865,8 +959,8 @@ describe('CodeSandbox & Script Mechanics', () => {
     const initialRun = script.execute(script.initialCode, state);
     expect(initialRun.success).toBe(true);
     expect(state.overreactResidents.fixed).toBe(false);
-    expect(DIALOGUES.overreact_residents(state).lines[2].text).toBe(
-      '見てください！！空が青いんです！！！'
+    expect(DIALOGUES.overreact_residents(state).lines.at(-1)?.text).toBe(
+      'まだ反応がおかしいところがあるな……'
     );
 
     const allSurprisedCode = script.initialCode.replace(
@@ -888,6 +982,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       'うわああああ！！今日も地面がある！！',
       '空から巨大な魚が降ってくる。',
       'うわああああ！！なんで空から魚が！？',
+      '全部に驚くようになっちゃったぞ……？',
     ]);
 
     const invalid = script.execute(
@@ -920,7 +1015,17 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(restoredRun.success).toBe(true);
     expect(state.overreactResidents.fixed).toBe(false);
     expect(DIALOGUES.overreact_residents(state).lines[0].text).toBe(
-      'うわあああああ！！'
+      'うわああああ！！空が青いんです！！！'
+    );
+
+    const allCalmCode = script.initialCode.replace(
+      'surprise(event);',
+      'stayCalm(event);'
+    );
+    const allCalmRun = script.execute(allCalmCode, state);
+    expect(allCalmRun.success).toBe(true);
+    expect(DIALOGUES.overreact_residents(state).lines.at(-1)?.text).toBe(
+      '今度は何にも驚かなくなってしまった……！'
     );
   });
 
@@ -971,6 +1076,8 @@ describe('CodeSandbox & Script Mechanics', () => {
     state.hasPC = true;
     state.currentMapId = 'control_room';
     state.controlRoom.diagnosticsStarted = true;
+    const terminalPrompt = DIALOGUES.control_room_log(state);
+    expect(terminalPrompt.eventId).toBe('open_system_diagnostics');
     const script = EDITABLE_SCRIPTS.find(
       (candidate) => candidate.id === 'system_diagnostics'
     )!;
@@ -1026,10 +1133,17 @@ describe('CodeSandbox & Script Mechanics', () => {
 
     state.controlRoom.lastDiagnostics = corrected.systemDiagnostics!;
     const successDialogue = DIALOGUES.diagnostics_result(state);
-    expect(successDialogue.lines.map((line) => line.text)).toContain(
-      'worldCode = worldCode.replaceAll("!", "");'
+    expect(successDialogue.lines.map((line) => line.text).join(' ')).toContain(
+      '管理ログ端末'
     );
     successDialogue.effect?.(state);
+    expect(state.controlRoom.managementLogSeen).toBe(false);
+    const managementLog = DIALOGUES.control_room_log(state);
+    expect(managementLog.lines.map((line) => line.text)).toContain(
+      '昨日 不要な記号を削除しました。 変更者：先輩'
+    );
+    expect(managementLog.lines[1].text).toContain('「！」のことか');
+    managementLog.effect?.(state);
     expect(state.controlRoom.managementLogSeen).toBe(true);
     expect(state.controlRoom.seniorAvailable).toBe(true);
   });
@@ -1039,6 +1153,14 @@ describe('CodeSandbox & Script Mechanics', () => {
     state.hasPC = true;
     state.currentMapId = 'control_room';
     state.controlRoom.seniorCodeUnlocked = true;
+    state.controlRoom.seniorDecisionMade = true;
+    state.surpriseParty.phase = 'completed';
+    state.confession.surprised = true;
+    state.confession.reactionSeen = true;
+    state.overreactResidents.fixed = true;
+    state.overreactResidents.reactionSeen = true;
+    state.kindGuard.fixed = true;
+    state.kindGuard.reactionSeen = true;
     const script = EDITABLE_SCRIPTS.find(
       (candidate) => candidate.id === 'senior_reaction'
     )!;
@@ -1052,6 +1174,7 @@ describe('CodeSandbox & Script Mechanics', () => {
     );
     expect(script.execute(corrected, state).success).toBe(true);
     expect(state.controlRoom.seniorSurprised).toBe(true);
+    expect(state.controlRoom.isSeniorFixed).toBe(true);
     expect(resolveEnding(state)?.id).toBe('end1_surprised');
     expect(DIALOGUES.senior_reaction(state).triggerEndingId).toBe(
       'end1_surprised'
@@ -1059,6 +1182,64 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(ENDINGS[0].getEpilogue(state)).toContain(
       '// 今後は気をつけること！'
     );
+  });
+
+  it('routes all town and senior repair combinations to their matching endings', () => {
+    const state = createInitialGameState();
+    state.surpriseParty.phase = 'completed';
+    state.confession.surprised = true;
+    state.confession.reactionSeen = true;
+    state.overreactResidents.fixed = true;
+    state.overreactResidents.reactionSeen = true;
+    state.kindGuard.fixed = true;
+    state.kindGuard.reactionSeen = true;
+    state.controlRoom.seniorDecisionMade = true;
+    expect(isTownAllFixed(state)).toBe(true);
+
+    const combinations = [
+      [true, 'end1_surprised'],
+      [false, 'end2_unfazed'],
+    ] as const;
+    for (const [isSeniorFixed, endingId] of combinations) {
+      state.controlRoom.isSeniorFixed = isSeniorFixed;
+      state.controlRoom.seniorSurprised = isSeniorFixed;
+      expect(resolveEnding(state)?.id).toBe(endingId);
+    }
+
+    state.overreactResidents.fixed = false;
+    expect(isTownAllFixed(state)).toBe(false);
+    const unfinishedCombinations = [
+      [true, 'end3_complete_game'],
+      [false, 'end4_unresolved'],
+    ] as const;
+    for (const [isSeniorFixed, endingId] of unfinishedCombinations) {
+      state.controlRoom.isSeniorFixed = isSeniorFixed;
+      state.controlRoom.seniorSurprised = isSeniorFixed;
+      expect(resolveEnding(state)?.id).toBe(endingId);
+    }
+
+    state.controlRoom.isSeniorFixed = true;
+    state.controlRoom.seniorSurprised = true;
+    expect(DIALOGUES.senior_reaction(state).triggerEndingId).toBe(
+      'end3_complete_game'
+    );
+    state.controlRoom.isSeniorFixed = false;
+    expect(
+      DIALOGUES.senior_unfixed_reaction(state).triggerEndingId
+    ).toBe('end4_unresolved');
+  });
+
+  it('shows optional senior-debugging instructions before opening its editor', () => {
+    expect(
+      DIALOGUES.senior_editor_instructions(createInitialGameState()).lines.map(
+        (line) => line.text
+      )
+    ).toEqual([
+      'これまでと同じように、コードを修正することで先輩の反応を変えることができる。',
+      'ただし今回のデバッグはこれまでと違い、必須ではない',
+      '先輩を修正しないのであれば、コードを修正せずに閉じよう',
+      '先輩を修正するかどうかはあなた次第',
+    ]);
   });
 
   it('provides the END1 transition config and safe audio cue', () => {

@@ -1,3 +1,4 @@
+/** 住宅街の歩ける経路、住民反応イベント、町へ戻る出口を定義する。 */
 import type { MapDefinition } from '../../types/game';
 
 export const RESIDENTIAL_MAP: MapDefinition = {

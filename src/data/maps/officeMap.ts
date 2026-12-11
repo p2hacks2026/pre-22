@@ -1,3 +1,4 @@
+/** ゲーム内ゲームの起点となる開発オフィスと、イントロ用NPC・机を定義する。 */
 import type { MapDefinition } from '../../types/game';
 
 export const OFFICE_MAP: MapDefinition = {

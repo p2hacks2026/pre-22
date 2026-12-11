@@ -92,14 +92,6 @@ export class Renderer {
       const px = npc.tx * TILE_SIZE;
       const py = npc.ty * TILE_SIZE;
       this.drawCharacter(px, py, npc.dir, npc.spriteId, false, timeMs);
-
-      // アレンの呪いオーラ演出
-      if (npc.id === 'npc_allen' && state.npcState.allenCursed) {
-        const pulse = 0.4 + 0.3 * Math.sin(timeMs / 240);
-        ctx.strokeStyle = `rgba(192, 132, 252, ${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-      }
     }
 
     // 3. プレイヤー描画
@@ -306,6 +298,58 @@ export class Renderer {
         ctx.fillRect(x + TILE_SIZE - 16, y + 22, 4, 4);
         break;
       }
+      case 'jewelry_wall': {
+        ctx.fillStyle = TILE_COLORS.jewelry_wall;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = TILE_COLORS.jewelry_wall_front;
+        ctx.fillRect(x, y + 29, TILE_SIZE, 19);
+        ctx.fillStyle = TILE_COLORS.jewelry_wall_trim;
+        ctx.fillRect(x + 2, y + 5, TILE_SIZE - 4, 2);
+        ctx.fillRect(x + 2, y + 29, TILE_SIZE - 4, 2);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        break;
+      }
+      case 'jewelry_showcase': {
+        ctx.fillStyle = TILE_COLORS.floor_wood_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#292524';
+        ctx.fillRect(x + 4, y + 7, TILE_SIZE - 8, TILE_SIZE - 12);
+        ctx.fillStyle = '#47322B';
+        ctx.fillRect(x + 6, y + 25, TILE_SIZE - 12, 15);
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(x + 7, y + 8, TILE_SIZE - 14, 17);
+
+        const gemColors = ['#E11D48', '#2563EB', '#10B981', '#FBBF24'];
+        for (let index = 0; index < gemColors.length; index++) {
+          const gemX = x + 12 + index * 8;
+          const gemY = y + 15 + (index % 2);
+          ctx.fillStyle = gemColors[index];
+          ctx.beginPath();
+          ctx.moveTo(gemX, gemY - 4);
+          ctx.lineTo(gemX + 4, gemY);
+          ctx.lineTo(gemX, gemY + 4);
+          ctx.lineTo(gemX - 4, gemY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(gemX - 2, gemY - 2, 2, 2);
+        }
+
+        ctx.fillStyle = 'rgba(147, 197, 253, 0.24)';
+        ctx.fillRect(x + 6, y + 6, TILE_SIZE - 12, 19);
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 9);
+        ctx.lineTo(x + 18, y + 9);
+        ctx.moveTo(x + 34, y + 8);
+        ctx.lineTo(x + 39, y + 8);
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 8, y + 41, TILE_SIZE - 16, 3);
+        break;
+      }
       case 'shoreline': {
         ctx.fillStyle = TILE_COLORS.sand_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -341,19 +385,47 @@ export class Renderer {
         break;
       }
       case 'gate_north': {
-        ctx.fillStyle = state.gate.northOpen ? '#064e3b' : '#1e293b';
+        ctx.fillStyle = '#064e3b';
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        if (!state.gate.northOpen) {
-          ctx.fillStyle = '#94a3b8';
-          for (let i = 6; i < TILE_SIZE; i += 10) {
-            ctx.fillRect(x + i, y + 2, 4, TILE_SIZE - 4);
-          }
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(x + 18, y + 18, 12, 10);
-        } else {
-          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
-          ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-        }
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        break;
+      }
+      case 'control_door': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + 4, y + 2, TILE_SIZE - 8, TILE_SIZE - 2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 7, y + 5, TILE_SIZE - 14, TILE_SIZE - 5);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x + 12, y + 10, TILE_SIZE - 24, TILE_SIZE - 10);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + TILE_SIZE / 2 - 2, y + 27, 4, 4);
+        break;
+      }
+      case 'management_terminal': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 7, y + 5, 34, 25);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x + 10, y + 8, 28, 19);
+        ctx.fillStyle = '#082f49';
+        ctx.fillRect(x + 13, y + 11, 18, 2);
+        ctx.fillRect(x + 13, y + 16, 22, 2);
+        ctx.fillRect(x + 13, y + 21, 14, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 21, y + 30, 6, 8);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + 14, y + 38, 20, 4);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(x + 35, y + 9, 2, 2);
         break;
       }
       case 'control_floor': {
@@ -483,6 +555,49 @@ export class Renderer {
       ctx.fillRect(cx + 7, cy + 25, 10, 1);
       ctx.fillRect(cx + 10, cy + 22, 1, 7);
       ctx.fillRect(cx + 13, cy + 22, 1, 7);
+    } else if (paletteId === 'confession_man') {
+      ctx.fillStyle = '#B8B0AE';
+      ctx.fillRect(cx + 2, cy + 22, 5, 6);
+      ctx.fillRect(cx + 17, cy + 22, 5, 6);
+      ctx.fillStyle = '#DDD7D5';
+      ctx.fillRect(cx + 2, cy + 21, 4, 5);
+      ctx.fillRect(cx + 18, cy + 21, 4, 5);
+      ctx.fillStyle = '#EDE8E6';
+      ctx.beginPath();
+      ctx.moveTo(cx + 9, cy + 16);
+      ctx.lineTo(cx + 12, cy + 19);
+      ctx.lineTo(cx + 10, cy + 22);
+      ctx.lineTo(cx + 7, cy + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 15, cy + 16);
+      ctx.lineTo(cx + 12, cy + 19);
+      ctx.lineTo(cx + 14, cy + 22);
+      ctx.lineTo(cx + 17, cy + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#28452D';
+      ctx.fillRect(cx + 3, cy + 17, 7, 11);
+      ctx.fillRect(cx + 14, cy + 17, 7, 11);
+      ctx.fillStyle = '#3B6342';
+      ctx.fillRect(cx + 4, cy + 16, 5, 11);
+      ctx.fillRect(cx + 15, cy + 16, 5, 11);
+      ctx.strokeStyle = '#9A9B3B';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, cy + 19);
+      ctx.lineTo(cx + 14, cy + 21);
+      ctx.lineTo(cx + 10, cy + 23);
+      ctx.lineTo(cx + 14, cy + 25);
+      ctx.stroke();
+      ctx.fillStyle = '#47322B';
+      ctx.fillRect(cx + 3, cy + 28, 18, 3);
+      ctx.fillStyle = '#A3A3A8';
+      ctx.fillRect(cx + 10, cy + 27, 4, 5);
+      ctx.strokeStyle = '#d4d4d8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx + 10, cy + 27, 4, 5);
     } else {
       if (paletteId === 'player') {
         ctx.fillStyle = '#cbd0df';
@@ -537,16 +652,6 @@ export class Renderer {
     } else if (paletteId === 'resident_3') {
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 8, cy + 17, 8, 3);
-    } else if (paletteId === 'confession_man') {
-      ctx.fillStyle = p.accent;
-      ctx.beginPath();
-      ctx.moveTo(cx + 10, cy + 17);
-      ctx.lineTo(cx + 14, cy + 17);
-      ctx.lineTo(cx + 13, cy + 25);
-      ctx.lineTo(cx + 12, cy + 27);
-      ctx.lineTo(cx + 11, cy + 25);
-      ctx.closePath();
-      ctx.fill();
     } else if (paletteId === 'jewelry_guard') {
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 3, cy + 17, 5, 5);
@@ -559,6 +664,10 @@ export class Renderer {
     // 頭部
     ctx.fillStyle = p.skin;
     ctx.fillRect(cx + 4, cy + 2, 16, 14);
+    if (paletteId === 'confession_man') {
+      ctx.fillStyle = '#C99A7E';
+      ctx.fillRect(cx + 4, cy + 13, 16, 3);
+    }
 
     // 髪
     ctx.fillStyle = p.hair;
@@ -598,7 +707,13 @@ export class Renderer {
       ctx.fillRect(cx + 2, cy + 22, 3, 2);
       ctx.fillRect(cx + 19, cy + 22, 3, 2);
     } else if (paletteId === 'confession_man') {
-      ctx.fillRect(cx + 3, cy + 3, 5, 5);
+      ctx.fillRect(cx + 2, cy - 1, 5, 4);
+      ctx.fillRect(cx + 8, cy - 2, 6, 4);
+      ctx.fillRect(cx + 15, cy - 1, 6, 4);
+      ctx.fillRect(cx + 18, cy + 4, 4, 5);
+      ctx.fillStyle = '#362822';
+      ctx.fillRect(cx + 6, cy, 5, 2);
+      ctx.fillRect(cx + 14, cy + 1, 4, 2);
     } else if (paletteId === 'jewelry_guard') {
       ctx.fillStyle = '#1e3a8a';
       ctx.fillRect(cx + 2, cy - 3, 20, 4);
@@ -614,7 +729,8 @@ export class Renderer {
 
     // 目・眼鏡（上向き以外）
     if (dir !== 'up') {
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle =
+        paletteId === 'confession_man' ? '#2B7DE9' : '#0f172a';
       if (dir === 'down') {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);

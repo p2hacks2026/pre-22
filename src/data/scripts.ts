@@ -1,3 +1,7 @@
+/**
+ * PCエディタで実行できるプログラムと、各スクリプトが状態へ反映する処理を定義する。
+ * プレイヤー入力は必ず CodeSandbox を通し、成功した結果だけをゲーム状態へ反映する。
+ */
 import { runCodeInSandbox } from '../engine/CodeSandbox';
 import type {
   EditableScriptDefinition,
@@ -6,6 +10,7 @@ import type {
   SystemDiagnosticsReport,
 } from '../types/game';
 
+/** SYSTEM DIAGNOSTICS が走査する4システムと、それぞれの項目数・正常項目数。 */
 const SYSTEM_DIAGNOSTIC_TARGETS = [
   { systemName: '住民の行動プログラム', total: 128, normalItems: 26 },
   { systemName: '感情制御プログラム', total: 256, normalItems: 25 },
@@ -142,134 +147,6 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         logs: [
           ...result.logs,
           `[DOOR] door.roomLocked = ${state.door.roomLocked}`,
-        ],
-        worldChangeNotices: notices,
-      };
-    },
-  },
-
-  {
-    id: 'town_gate',
-    fileName: 'town_gate.js',
-    title: '北門セキュリティ',
-    description: 'はじまりの広場・北門の通行許可ロジック。',
-    isTutorial: false, // 本編のため目印なし
-    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
-    initialCode: [
-      '// town_gate.js - はじまりの広場・北門セキュリティ',
-      '// 門番NPCの通行許可ロジック',
-      '',
-      'function evaluateGate(player, gate) {',
-      '  if (player.rank == "S") {',
-      '    gate.northOpen = true;',
-      '  } else {',
-      '    gate.northOpen = false;',
-      '  }',
-      '}',
-      '',
-      'evaluateGate(player, gate);',
-    ].join('\n'),
-    execute: (userCode: string, state: GameState) => {
-      const gateOut = { northOpen: state.gate.northOpen };
-      const prevOpen = state.gate.northOpen;
-
-      const result = runCodeInSandbox({
-        code: userCode,
-        readonlyContext: {
-          player: { ...state.playerStats },
-        },
-        mutableContext: {
-          gate: gateOut,
-        },
-      });
-
-      if (!result.ok) {
-        return {
-          success: false,
-          logs: result.logs,
-          errorMessage: result.error,
-          worldChangeNotices: [],
-        };
-      }
-
-      state.gate.northOpen = Boolean(gateOut.northOpen);
-      const notices: string[] = [];
-      if (!prevOpen && state.gate.northOpen) {
-        notices.push('北門の認証ステータスが「通行許可」に書き換わった！');
-      } else if (prevOpen && !state.gate.northOpen) {
-        notices.push('北門の認証ステータスが「通行禁止」に戻った。');
-      }
-
-      return {
-        success: true,
-        logs: [
-          ...result.logs,
-          `[GATE] gate.northOpen = ${state.gate.northOpen}`,
-        ],
-        worldChangeNotices: notices,
-      };
-    },
-  },
-
-  {
-    id: 'town_villager',
-    fileName: 'town_villager.js',
-    title: '住人ステータス制御',
-    description: '広場にいる青年アレンの状態を管理しているスクリプト。',
-    isTutorial: false, // 本編のため目印なし
-    unlockedWhen: (state) => state.hasPC && state.tutorialCompleted,
-    initialCode: [
-      '// town_villager.js - 広場NPCステータス管理',
-      '// 住人アレンの状態制御ルーチン',
-      '',
-      'const blessing = world.blessingActive;',
-      'npc.allenCursed = !blessing;',
-      'npc.allenCanSpeak = !npc.allenCursed;',
-    ].join('\n'),
-    execute: (userCode: string, state: GameState) => {
-      const npcOut = {
-        allenCursed: state.npcState.allenCursed,
-        allenCanSpeak: state.npcState.allenCanSpeak,
-      };
-      const wasCursed = state.npcState.allenCursed;
-
-      const result = runCodeInSandbox({
-        code: userCode,
-        readonlyContext: {
-          world: { ...state.worldFlags },
-        },
-        mutableContext: {
-          npc: npcOut,
-        },
-      });
-
-      if (!result.ok) {
-        return {
-          success: false,
-          logs: result.logs,
-          errorMessage: result.error,
-          worldChangeNotices: [],
-        };
-      }
-
-      state.npcState.allenCursed = Boolean(npcOut.allenCursed);
-      state.npcState.allenCanSpeak = Boolean(npcOut.allenCanSpeak);
-
-      const notices: string[] = [];
-      if (wasCursed && !state.npcState.allenCursed) {
-        notices.push('広場の青年アレンを縛っていた呪いのフラグが解除された！');
-      } else if (!state.npcState.allenCursed && !state.npcState.allenCanSpeak) {
-        notices.push('アレンの呪いは解けたが、発話フラグが false のままだ。');
-      } else if (state.npcState.allenCursed && state.npcState.allenCanSpeak) {
-        notices.push('アレンは呪われたままだが、声だけは出るようになったようだ。');
-      }
-
-      return {
-        success: true,
-        logs: [
-          ...result.logs,
-          `[NPC] npc.allenCursed = ${state.npcState.allenCursed}`,
-          `[NPC] npc.allenCanSpeak = ${state.npcState.allenCanSpeak}`,
         ],
         worldChangeNotices: notices,
       };
@@ -595,6 +472,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    // 端末から開くエラー検知スクリプト。コード内の条件式を実行し、件数を画面へ返す。
     id: 'system_diagnostics',
     fileName: 'system_diagnostics.js',
     title: 'エラー検知システム',
@@ -645,6 +523,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
       'showResult(abnormalSystems, errorCount);',
     ].join('\n'),
     execute: (userCode: string, state: GameState) => {
+      // プレイヤーが直す2つの条件式を読み取り、診断結果の集計方法を決める。
       const itemCondition = userCode.match(
         /\bif\s*\(\s*(!\s*)?isNormal\s*\(\s*system\s*,\s*i\s*\)\s*\)/
       );
@@ -661,6 +540,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
+      // 実際の走査数はsandbox内の isNormal() 呼び出しで記録する。
       const checks = new Map<
         string,
         { scanned: number; errors: number; normal: number }
@@ -732,6 +612,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
+      // 正常項目を数えているか、0件以外を異常扱いしているかを式から反映する。
       const countsErrors = Boolean(itemCondition[1]);
       const reportsNonzero = aggregateCondition[1].startsWith('!');
       const rows: SystemDiagnosticRow[] = SYSTEM_DIAGNOSTIC_TARGETS.map(
@@ -762,6 +643,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         abnormalSystems: shownResult.abnormalSystems,
         errorCount: shownResult.errorCount,
       };
+      // 430件・3システムの異常を検出できた時点で診断完了としてログ閲覧を許可する。
       const passed =
         report.abnormalSystems === 3 && report.errorCount === 430;
       const wasComplete = state.controlRoom.diagnosticsComplete;
@@ -787,6 +669,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    // 先輩との会話後にだけ開く。条件式の修正を適用した結果を先輩の反応フラグへ反映する。
     id: 'senior_reaction',
     fileName: 'senior_reaction.js',
     title: '先輩の反応判定',
@@ -846,6 +729,10 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
 
       const wasSurprised = state.controlRoom.seniorSurprised;
       state.controlRoom.seniorSurprised = reaction === 'surprised';
+      // 期待値と実際の値を != で比較して反応を切り替えた場合を修正済みとする。
+      state.controlRoom.isSeniorFixed =
+        reaction === 'surprised' &&
+        /\bif\s*\(\s*expected\s*!=\s*actual\s*\)/.test(userCode);
       const worldChangeNotices: string[] = [];
       if (!wasSurprised && state.controlRoom.seniorSurprised) {
         worldChangeNotices.push('先輩の反応プログラムが修正された！');

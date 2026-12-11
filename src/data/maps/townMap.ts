@@ -14,9 +14,9 @@ export const TOWN_MAP: MapDefinition = {
     'T..ff...pp...ff..T',
     'T..ff...pp...~~..T',
     'T.####..pp...~~..T',
-    'T.#..#..pp.......T',
+    'T.#..#..pp.......K',
     'T.#D##..ppppppp..J',
-    'T..p....pp....p..T',
+    'T..p....pp....p..K',
     'T..ppppppp....p..T',
     'T.......pp..fhhh.T',
     'T..ff...pp..fhjh.T',
@@ -39,26 +39,9 @@ export const TOWN_MAP: MapDefinition = {
     R: { kind: 'residential_gate', solid: true },
     B: { kind: 'beach_gate', solid: true },
     J: { kind: 'jewelry_gate', solid: true },
+    K: { kind: 'jewelry_wall', solid: true },
   },
   npcs: [
-    {
-      id: 'npc_gatekeeper',
-      name: '北門の門番',
-      tx: 7,
-      ty: 2,
-      dir: 'down',
-      spriteId: 'guard',
-      dialogueId: 'gatekeeper',
-    },
-    {
-      id: 'npc_allen',
-      name: '青年アレン',
-      tx: 14,
-      ty: 7,
-      dir: 'left',
-      spriteId: 'allen',
-      dialogueId: 'villager_allen',
-    },
   ],
   interactables: [
     {
@@ -115,7 +98,7 @@ export const TOWN_MAP: MapDefinition = {
       targetMapId: 'party_house',
       targetTx: 7,
       targetTy: 10,
-      targetDir: 'down',
+      targetDir: 'up',
       requireEnter: true,
     },
     {
@@ -125,7 +108,7 @@ export const TOWN_MAP: MapDefinition = {
       targetMapId: 'jewelry_shop',
       targetTx: 1,
       targetTy: 6,
-      targetDir: 'left',
+      targetDir: 'up',
       requireEnter: true,
       canWarp: (state) => state.surpriseParty.celebrationSeen,
       blockedMessage:
@@ -170,24 +153,16 @@ export const TOWN_MAP: MapDefinition = {
       blockedMessage:
         'サプライズパーティーを終えてから、浜辺へ向かおう。',
     })),
+    // 管制室の扉（y=9）直上の通路へ、室内向きで到着させる。
     {
       id: 'town_north_gate_left',
       tx: 8,
       ty: 0,
       targetMapId: 'control_room',
       targetTx: 6,
-      targetTy: 1,
-      targetDir: 'down',
+      targetTy: 8,
+      targetDir: 'up',
       requireEnter: true,
-      canWarp: (state) =>
-        state.gate.northOpen &&
-        state.surpriseParty.phase === 'completed' &&
-        state.confession.reactionSeen &&
-        state.overreactResidents.fixed &&
-        state.kindGuard.fixed &&
-        state.kindGuard.reactionSeen,
-      blockedMessage:
-        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
     {
       id: 'town_north_gate_right',
@@ -195,18 +170,9 @@ export const TOWN_MAP: MapDefinition = {
       ty: 0,
       targetMapId: 'control_room',
       targetTx: 7,
-      targetTy: 1,
-      targetDir: 'down',
+      targetTy: 8,
+      targetDir: 'up',
       requireEnter: true,
-      canWarp: (state) =>
-        state.gate.northOpen &&
-        state.surpriseParty.phase === 'completed' &&
-        state.confession.reactionSeen &&
-        state.overreactResidents.fixed &&
-        state.kindGuard.fixed &&
-        state.kindGuard.reactionSeen,
-      blockedMessage:
-        '北門の許可を有効にし、街と浜辺の不具合をすべて修正してから管制室へ向かおう。',
     },
   ],
 };

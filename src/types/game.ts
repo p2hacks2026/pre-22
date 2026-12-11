@@ -51,18 +51,9 @@ export interface GameState {
   };
 
   // === 本編（はじまりの広場〜世界管制室） ===
-  gate: {
-    northOpen: boolean;
-  };
   worldFlags: {
-    blessingActive: boolean;
     escapeGateReady: boolean;
     stabilityPatch: boolean;
-  };
-  npcState: {
-    allenCursed: boolean;
-    allenCanSpeak: boolean;
-    allenThanked: boolean;
   };
   surpriseParty: {
     phase: 'not_started' | 'party_started' | 'fixed' | 'completed';
@@ -94,6 +85,7 @@ export interface GameState {
     reactionSeen: boolean;
   };
   controlRoom: {
+    hasHint: boolean;
     diagnosticsStarted: boolean;
     diagnosticsRunCount: number;
     lastDiagnostics: SystemDiagnosticsReport | null;
@@ -102,6 +94,8 @@ export interface GameState {
     seniorAvailable: boolean;
     seniorCodeUnlocked: boolean;
     seniorScriptOpened: boolean;
+    seniorDecisionMade: boolean;
+    isSeniorFixed: boolean;
     seniorSurprised: boolean;
   };
 
@@ -138,6 +132,8 @@ export type TileKind =
   | 'tree'
   | 'wall_stone'
   | 'gate_north'
+  | 'management_terminal'
+  | 'control_door'
   | 'flower'
   | 'control_floor'
   | 'signpost'
@@ -150,7 +146,9 @@ export type TileKind =
   | 'shoreline'
   | 'residential_gate'
   | 'beach_gate'
-  | 'jewelry_gate';
+  | 'jewelry_gate'
+  | 'jewelry_wall'
+  | 'jewelry_showcase';
 
 export interface TileLegendEntry {
   kind: TileKind;

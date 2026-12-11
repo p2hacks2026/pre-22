@@ -1,5 +1,6 @@
 import type { SystemDiagnosticsReport } from '../types/game';
 
+/** SYSTEM DIAGNOSTICS の走査結果を表・棒グラフ・総数で表示するモーダル。 */
 export class SystemDiagnosticsModal {
   public readonly root: HTMLElement;
   private contentEl: HTMLElement;
@@ -44,6 +45,7 @@ export class SystemDiagnosticsModal {
     return this.isOpen;
   }
 
+  /** 最新の診断レポートを描画し、閉じる操作へフォーカスを移す。 */
   public open(report: SystemDiagnosticsReport): void {
     this.render(report);
     this.isOpen = true;
@@ -51,6 +53,7 @@ export class SystemDiagnosticsModal {
     this.closeButton.focus();
   }
 
+  /** 診断結果を保持したままモーダルのみを閉じる。 */
   public close(): void {
     if (!this.isOpen) return;
     this.isOpen = false;
@@ -71,6 +74,7 @@ export class SystemDiagnosticsModal {
     return true;
   }
 
+  /** 各システムの正常・エラー件数と、全体の集計結果をDOMへ反映する。 */
   private render(report: SystemDiagnosticsReport): void {
     this.contentEl.innerHTML = '';
     const rows = document.createElement('div');

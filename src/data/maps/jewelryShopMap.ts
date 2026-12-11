@@ -1,3 +1,4 @@
+/** 宝石店マップと警備員・泥棒・客の配置、町との往復ワープを定義する。 */
 import type { MapDefinition } from '../../types/game';
 
 export const JEWELRY_SHOP_MAP: MapDefinition = {
@@ -8,12 +9,12 @@ export const JEWELRY_SHOP_MAP: MapDefinition = {
     '##################',
     '#................#',
     '#................#',
-    '#..t..........t..#',
-    '#................#',
-    '#.......t........#',
-    'J................#',
-    '#.......t........#',
-    '#................#',
+    '#..CCCC....CCCC..#',
+    '#..rrrrrrrrrrrr..#',
+    '#.......CC.......#',
+    'J..rrrrrrrrrrrr..#',
+    '#......CCCC......#',
+    '#..rrrrrrrrrrrr..#',
     '#................#',
     '#................#',
     '##################',
@@ -21,7 +22,8 @@ export const JEWELRY_SHOP_MAP: MapDefinition = {
   legend: {
     '#': { kind: 'wall_stone', solid: true },
     '.': { kind: 'floor_wood', solid: false },
-    t: { kind: 'table', solid: true },
+    r: { kind: 'floor_rug', solid: false },
+    C: { kind: 'jewelry_showcase', solid: true },
     J: { kind: 'jewelry_gate', solid: true },
   },
   npcs: [
