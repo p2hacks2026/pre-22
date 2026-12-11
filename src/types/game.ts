@@ -146,7 +146,9 @@ export type TileKind =
   | 'shoreline'
   | 'residential_gate'
   | 'beach_gate'
-  | 'jewelry_gate';
+  | 'jewelry_gate'
+  | 'jewelry_wall'
+  | 'jewelry_showcase';
 
 export interface TileLegendEntry {
   kind: TileKind;

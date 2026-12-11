@@ -14,9 +14,9 @@ export const TOWN_MAP: MapDefinition = {
     'T..ff...pp...ff..T',
     'T..ff...pp...~~..T',
     'T.####..pp...~~..T',
-    'T.#..#..pp.......T',
+    'T.#..#..pp.......K',
     'T.#D##..ppppppp..J',
-    'T..p....pp....p..T',
+    'T..p....pp....p..K',
     'T..ppppppp....p..T',
     'T.......pp..fhhh.T',
     'T..ff...pp..fhjh.T',
@@ -39,6 +39,7 @@ export const TOWN_MAP: MapDefinition = {
     R: { kind: 'residential_gate', solid: true },
     B: { kind: 'beach_gate', solid: true },
     J: { kind: 'jewelry_gate', solid: true },
+    K: { kind: 'jewelry_wall', solid: true },
   },
   npcs: [
   ],
@@ -97,7 +98,7 @@ export const TOWN_MAP: MapDefinition = {
       targetMapId: 'party_house',
       targetTx: 7,
       targetTy: 10,
-      targetDir: 'down',
+      targetDir: 'up',
       requireEnter: true,
     },
     {
@@ -107,7 +108,7 @@ export const TOWN_MAP: MapDefinition = {
       targetMapId: 'jewelry_shop',
       targetTx: 1,
       targetTy: 6,
-      targetDir: 'left',
+      targetDir: 'up',
       requireEnter: true,
       canWarp: (state) => state.surpriseParty.celebrationSeen,
       blockedMessage:

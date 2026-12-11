@@ -217,7 +217,11 @@ describe('CodeSandbox & Script Mechanics', () => {
     ).toBe(true);
     expect(
       MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')
-    ).toMatchObject({ targetTx: 7, targetTy: house.layout.length - 2 });
+    ).toMatchObject({
+      targetTx: 7,
+      targetTy: house.layout.length - 2,
+      targetDir: 'up',
+    });
     expect(MAPS.town.legend.j.solid).toBe(true);
     expect(MAPS.town.warps.find((warp) => warp.id === 'town_to_party_house')?.requireEnter).toBe(
       true
@@ -429,7 +433,23 @@ describe('CodeSandbox & Script Mechanics', () => {
       true
     );
     expect(town.layout[6][17]).toBe('J');
+    expect(town.layout[5][17]).toBe('K');
+    expect(town.layout[7][17]).toBe('K');
+    expect(town.legend.K).toMatchObject({
+      kind: 'jewelry_wall',
+      solid: true,
+    });
     expect(shop.layout[6][0]).toBe('J');
+    expect(shop.layout.flatMap((row) => [...row]).filter((tile) => tile === 'C'))
+      .toHaveLength(4);
+    expect(shop.legend.C).toMatchObject({
+      kind: 'jewelry_showcase',
+      solid: true,
+    });
+    expect(shop.legend.r).toMatchObject({
+      kind: 'floor_rug',
+      solid: false,
+    });
     expect(town.legend.J).toMatchObject({
       kind: 'jewelry_gate',
       solid: true,
@@ -451,7 +471,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       targetMapId: 'jewelry_shop',
       targetTx: 1,
       targetTy: 6,
-      targetDir: 'left',
+      targetDir: 'up',
       requireEnter: true,
     });
     expect(shopExit).toMatchObject({
@@ -658,6 +678,12 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(PORTRAITS.kokuhakugirl_reaction).toBe(
       '/portraits/kokuhakugirl-reaction.png'
     );
+    expect(PORTRAITS.confession_man_normal).toBe(
+      '/portraits/kokuhakuboy.png'
+    );
+    expect(SPEAKER_DEFAULT_PORTRAITS['告白する男性']).toBe(
+      'confession_man_normal'
+    );
     expect(PORTRAITS.ayato_normal).toBe('/portraits/ayato_normal.png');
     expect(CHARACTER_PALETTES.player).toEqual({
       skin: '#f8e6d9',
@@ -667,6 +693,13 @@ describe('CodeSandbox & Script Mechanics', () => {
       accent: '#30427f',
     });
     expect(PORTRAITS.senior_normal).toBe('/portraits/senior_normal.png');
+    expect(CHARACTER_PALETTES.confession_man).toEqual({
+      skin: '#E8BEA2',
+      hair: '#231A16',
+      shirt: '#DDD7D5',
+      pants: '#33241F',
+      accent: '#3B6342',
+    });
     expect(SPEAKER_DEFAULT_PORTRAITS['綾人']).toBe('ayato_normal');
     expect(SPEAKER_DEFAULT_PORTRAITS['先輩プログラマー']).toBe('senior_normal');
   });

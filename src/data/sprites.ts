@@ -55,11 +55,11 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     accent: '#38bdf8',
   },
   confession_man: {
-    skin: '#f1c7a5',
-    hair: '#1f2937',
-    shirt: '#1d4ed8',
-    pants: '#172554',
-    accent: '#f8fafc',
+    skin: '#E8BEA2',
+    hair: '#231A16',
+    shirt: '#DDD7D5',
+    pants: '#33241F',
+    accent: '#3B6342',
   },
   confession_woman: {
     skin: '#f8d7bd',
@@ -133,6 +133,9 @@ export const TILE_COLORS = {
   beach_gate: '#0f766e',
   wall_stone_top: '#334155',
   wall_stone_front: '#475569',
+  jewelry_wall: '#18181b',
+  jewelry_wall_front: '#222226',
+  jewelry_wall_trim: '#52525b',
   control_floor_a: '#1e293b',
   control_floor_b: '#273549',
 };
