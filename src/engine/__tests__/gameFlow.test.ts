@@ -374,6 +374,16 @@ describe('CodeSandbox & Script Mechanics', () => {
       kind: 'management_terminal',
       solid: true,
     });
+    expect(MAPS.control_room.layout[9]).toBe('######DD######');
+    expect(MAPS.control_room.legend.D).toMatchObject({
+      kind: 'control_door',
+      solid: true,
+    });
+    expect(
+      MAPS.control_room.warps.every(
+        (warp) => warp.targetTy === 2 && warp.targetDir === 'down'
+      )
+    ).toBe(true);
     expect(MAPS.control_room.interactables[0].label).toBe('管理ログ端末');
     expect(
       Object.values(MAPS)
@@ -485,11 +495,47 @@ describe('CodeSandbox & Script Mechanics', () => {
       map: (typeof MAPS)[string]
     ) => { tx: number; ty: number; label: string } | null;
     const triggerInteraction = Reflect.get(engine, 'triggerInteraction') as () => void;
+    const checkCollision = Reflect.get(engine, 'checkCollision') as (
+      map: (typeof MAPS)[string],
+      x: number,
+      y: number
+    ) => boolean;
+    const checkStepWarp = Reflect.get(engine, 'checkStepWarp') as (
+      map: (typeof MAPS)[string]
+    ) => void;
 
     engine.moveToMap('town', 8, 1, 'up');
     expect(findFacingTarget.call(engine, MAPS.town)?.label).toBe('移動する');
     triggerInteraction.call(engine);
     expect(state.currentMapId).toBe('control_room');
+    expect(engine.playerPos).toMatchObject({
+      x: 6 * 48,
+      y: 8 * 48,
+      dir: 'up',
+    });
+    expect(checkCollision.call(engine, MAPS.control_room, 6 * 48, 8 * 48)).toBe(
+      false
+    );
+    expect(checkCollision.call(engine, MAPS.control_room, 6 * 48, 9 * 48)).toBe(
+      true
+    );
+
+    Reflect.set(engine, 'warpCooldownMs', 0);
+    Reflect.set(engine, 'warpExitTile', null);
+    checkStepWarp.call(engine, MAPS.control_room);
+    expect(state.currentMapId).toBe('control_room');
+
+    engine.moveToMap('control_room', 6, 8, 'down');
+    expect(findFacingTarget.call(engine, MAPS.control_room)?.label).toBe(
+      '移動する'
+    );
+    triggerInteraction.call(engine);
+    expect(state.currentMapId).toBe('town');
+    expect(engine.playerPos).toMatchObject({
+      x: 8 * 48,
+      y: 2 * 48,
+      dir: 'down',
+    });
   });
 
   it('shows the guard scene before and after the code fix', () => {

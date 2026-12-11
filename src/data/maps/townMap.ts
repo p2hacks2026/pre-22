@@ -152,14 +152,15 @@ export const TOWN_MAP: MapDefinition = {
       blockedMessage:
         'サプライズパーティーを終えてから、浜辺へ向かおう。',
     })),
+    // 管制室の扉（y=9）直上の通路へ、室内向きで到着させる。
     {
       id: 'town_north_gate_left',
       tx: 8,
       ty: 0,
       targetMapId: 'control_room',
       targetTx: 6,
-      targetTy: 1,
-      targetDir: 'down',
+      targetTy: 8,
+      targetDir: 'up',
       requireEnter: true,
     },
     {
@@ -168,8 +169,8 @@ export const TOWN_MAP: MapDefinition = {
       ty: 0,
       targetMapId: 'control_room',
       targetTx: 7,
-      targetTy: 1,
-      targetDir: 'down',
+      targetTy: 8,
+      targetDir: 'up',
       requireEnter: true,
     },
   ],

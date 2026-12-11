@@ -119,6 +119,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     },
   }),
 
+  /** 端末を調べた時、診断未完了ならエディタを開き、完了後はログを表示する。 */
   control_room_log: (state) => {
     if (!state.controlRoom.diagnosticsComplete) {
       return {
@@ -184,6 +185,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
 };
 
+/** SYSTEM DIAGNOSTICS の実行結果に応じて、次に確認すべき条件または管理ログを案内する。 */
 function diagnosticsResultDialogue(state: GameState): InteractionResult {
   const report = state.controlRoom.lastDiagnostics;
   if (!report) {
@@ -283,6 +285,7 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
   };
 }
 
+/** 管理ログを確認した後に行う先輩との会話。最後の行を閉じると専用コードを開く。 */
 function controlRoomSeniorDialogue(state: GameState): InteractionResult {
   if (state.controlRoom.seniorSurprised) {
     return {
@@ -328,6 +331,7 @@ function controlRoomSeniorDialogue(state: GameState): InteractionResult {
   };
 }
 
+/** 修正済みコードで驚いた先輩の会話。街の修正状態に応じてEND1またはEND3へ進む。 */
 function seniorReactionDialogue(state: GameState): InteractionResult {
   if (!state.controlRoom.seniorSurprised) {
     return {
@@ -341,6 +345,7 @@ function seniorReactionDialogue(state: GameState): InteractionResult {
     };
   }
 
+  // 街に未修正イベントが残る場合は、ゲームを完成扱いにするEND3の会話へ分岐する。
   if (!isTownAllFixed(state)) {
     return {
       sfx: 'talk',
@@ -433,6 +438,7 @@ function seniorReactionDialogue(state: GameState): InteractionResult {
   };
 }
 
+/** 先輩エディタを未修正のまま閉じた時の会話。街の状態でEND2またはEND4を選ぶ。 */
 function seniorUnfixedReactionDialogue(state: GameState): InteractionResult {
   if (isTownAllFixed(state)) {
     return {

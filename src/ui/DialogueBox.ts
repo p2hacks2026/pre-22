@@ -95,6 +95,7 @@ export class DialogueBox {
     return this.isOpen;
   }
 
+  /** 会話結果の先頭行を表示し、行送りと選択肢の状態を初期化する。 */
   public show(result: InteractionResult): void {
     this.activeResult = result;
     this.lineIndex = 0;
@@ -170,6 +171,7 @@ export class DialogueBox {
 
   private finishResult(result: InteractionResult): void {
     this.clearPortraits();
+    // 会話終了時のフラグ更新を先に済ませ、アプリ側が更新後の状態で次画面を選べるようにする。
     if (result.effect) {
       result.effect(this.state);
     }

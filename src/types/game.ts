@@ -132,6 +132,7 @@ export type TileKind =
   | 'wall_stone'
   | 'gate_north'
   | 'management_terminal'
+  | 'control_door'
   | 'flower'
   | 'control_floor'
   | 'signpost'

@@ -172,6 +172,7 @@ export class PCEditorModal {
     }
   }
 
+  /** エディタの表示中に流れる案内文を1行ずつ進め、最後に端末ログへ記録する。 */
   public advanceMonologue(): boolean {
     if (!this.activeMonologue) return false;
 
@@ -199,6 +200,7 @@ export class PCEditorModal {
     this.editor.blur();
     this.root.classList.add('hidden');
     this.activeMonologue = null;
+    // 未実行の編集内容は状態へ適用せず、閉じた時点のイベント結果だけをコールバックへ渡す。
     this.callbacks.onClose(
       !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised,
       !this.confessionSurprisedWhenOpened && this.state.confession.surprised,
@@ -299,6 +301,7 @@ export class PCEditorModal {
     );
   }
 
+  /** 選択中コードを実行し、成功した場合のみ診断表示と状態変化を通知する。 */
   private executeActiveScript(): void {
     const script = EDITABLE_SCRIPTS.find((s) => s.id === this.activeScriptId);
     if (!script) return;

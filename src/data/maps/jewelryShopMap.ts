@@ -1,3 +1,4 @@
+/** 宝石店マップと警備員・泥棒・客の配置、町との往復ワープを定義する。 */
 import type { MapDefinition } from '../../types/game';
 
 export const JEWELRY_SHOP_MAP: MapDefinition = {

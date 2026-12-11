@@ -1,5 +1,9 @@
 import type { EndingDefinition, GameState } from '../types/game';
 
+/**
+ * アレン・門番を除く街の修正対象イベントを集約し、エンディング用の完了状態を返す。
+ * 反応の確認まで済んだことを条件に含め、未確認の修正を完了扱いにしない。
+ */
 export function isTownAllFixed(state: GameState): boolean {
   return (
     state.surpriseParty.phase === 'completed' &&
@@ -14,6 +18,7 @@ export function isTownAllFixed(state: GameState): boolean {
 
 export const ENDINGS: EndingDefinition[] = [
   {
+    // 街をすべて修正し、先輩のコードも修正して驚かせたルート。
     id: 'end1_surprised',
     code: 'END1 // SURPRISED',
     title: 'END1「びっくりした」',
@@ -34,6 +39,7 @@ export const ENDINGS: EndingDefinition[] = [
     ],
   },
   {
+    // 街はすべて修正したが、先輩のコードを変更せず閉じたルート。
     id: 'end2_unfazed',
     code: 'END2 // UNFAZED',
     title: 'END2「びっくりしない」',
@@ -57,6 +63,7 @@ export const ENDINGS: EndingDefinition[] = [
     ],
   },
   {
+    // 先輩は修正した一方、街に未修正イベントが残っているルート。
     id: 'end3_complete_game',
     code: 'END3 // COMPLETE GAME',
     title: 'END3「実は完成していたゲーム」',
@@ -70,6 +77,7 @@ export const ENDINGS: EndingDefinition[] = [
     getEpilogue: () => [],
   },
   {
+    // 街にも先輩にも未修正を残したまま進むルート。
     id: 'end4_unresolved',
     code: 'END4 // UNRESOLVED',
     title: 'END4「お悩みは尽きない」',
@@ -85,5 +93,6 @@ export const ENDINGS: EndingDefinition[] = [
 ];
 
 export function resolveEnding(state: GameState): EndingDefinition | null {
+  // 定義順に条件を評価し、まだ到達条件を満たさない場合は null を返す。
   return ENDINGS.find((ending) => ending.condition(state)) ?? null;
 }

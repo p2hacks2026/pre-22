@@ -1,3 +1,7 @@
+/**
+ * PCエディタで実行できるプログラムと、各スクリプトが状態へ反映する処理を定義する。
+ * プレイヤー入力は必ず CodeSandbox を通し、成功した結果だけをゲーム状態へ反映する。
+ */
 import { runCodeInSandbox } from '../engine/CodeSandbox';
 import type {
   EditableScriptDefinition,
@@ -6,6 +10,7 @@ import type {
   SystemDiagnosticsReport,
 } from '../types/game';
 
+/** SYSTEM DIAGNOSTICS が走査する4システムと、それぞれの項目数・正常項目数。 */
 const SYSTEM_DIAGNOSTIC_TARGETS = [
   { systemName: '住民の行動プログラム', total: 128, normalItems: 26 },
   { systemName: '感情制御プログラム', total: 256, normalItems: 25 },
@@ -467,6 +472,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    // 端末から開くエラー検知スクリプト。コード内の条件式を実行し、件数を画面へ返す。
     id: 'system_diagnostics',
     fileName: 'system_diagnostics.js',
     title: 'エラー検知システム',
@@ -517,6 +523,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
       'showResult(abnormalSystems, errorCount);',
     ].join('\n'),
     execute: (userCode: string, state: GameState) => {
+      // プレイヤーが直す2つの条件式を読み取り、診断結果の集計方法を決める。
       const itemCondition = userCode.match(
         /\bif\s*\(\s*(!\s*)?isNormal\s*\(\s*system\s*,\s*i\s*\)\s*\)/
       );
@@ -533,6 +540,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
+      // 実際の走査数はsandbox内の isNormal() 呼び出しで記録する。
       const checks = new Map<
         string,
         { scanned: number; errors: number; normal: number }
@@ -604,6 +612,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         };
       }
 
+      // 正常項目を数えているか、0件以外を異常扱いしているかを式から反映する。
       const countsErrors = Boolean(itemCondition[1]);
       const reportsNonzero = aggregateCondition[1].startsWith('!');
       const rows: SystemDiagnosticRow[] = SYSTEM_DIAGNOSTIC_TARGETS.map(
@@ -634,6 +643,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
         abnormalSystems: shownResult.abnormalSystems,
         errorCount: shownResult.errorCount,
       };
+      // 430件・3システムの異常を検出できた時点で診断完了としてログ閲覧を許可する。
       const passed =
         report.abnormalSystems === 3 && report.errorCount === 430;
       const wasComplete = state.controlRoom.diagnosticsComplete;
@@ -659,6 +669,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    // 先輩との会話後にだけ開く。条件式の修正を適用した結果を先輩の反応フラグへ反映する。
     id: 'senior_reaction',
     fileName: 'senior_reaction.js',
     title: '先輩の反応判定',
@@ -718,6 +729,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
 
       const wasSurprised = state.controlRoom.seniorSurprised;
       state.controlRoom.seniorSurprised = reaction === 'surprised';
+      // 期待値と実際の値を != で比較して反応を切り替えた場合を修正済みとする。
       state.controlRoom.isSeniorFixed =
         reaction === 'surprised' &&
         /\bif\s*\(\s*expected\s*!=\s*actual\s*\)/.test(userCode);

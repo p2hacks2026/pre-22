@@ -339,6 +339,22 @@ export class Renderer {
         ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
         break;
       }
+      case 'control_door': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + 4, y + 2, TILE_SIZE - 8, TILE_SIZE - 2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 7, y + 5, TILE_SIZE - 14, TILE_SIZE - 5);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x + 12, y + 10, TILE_SIZE - 24, TILE_SIZE - 10);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + TILE_SIZE / 2 - 2, y + 27, 4, 4);
+        break;
+      }
       case 'management_terminal': {
         ctx.fillStyle = checker
           ? TILE_COLORS.control_floor_a

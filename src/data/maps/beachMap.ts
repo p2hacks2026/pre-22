@@ -1,3 +1,4 @@
+/** 浜辺マップの地形、告白イベントの人物配置、町へ戻る出口を定義する。 */
 import type { MapDefinition } from '../../types/game';
 
 export const BEACH_MAP: MapDefinition = {

@@ -19,6 +19,7 @@ export interface EndingTransitionConfig {
   getCaption: (state: GameState) => string;
 }
 
+/** 各エンディングの色、演出時間、表示ログ、粒子文字をまとめた定義。 */
 export const ENDING_TRANSITION_CONFIGS: Record<string, EndingTransitionConfig> =
   {
     end1_surprised: {
@@ -87,6 +88,7 @@ export const ENDING_TRANSITION_CONFIGS: Record<string, EndingTransitionConfig> =
 export function getEndingTransitionConfig(
   endingId: string
 ): EndingTransitionConfig {
+  // 未登録IDでも遷移演出を止めず、既存END1の安全な設定へフォールバックする。
   return (
     ENDING_TRANSITION_CONFIGS[endingId] ??
     ENDING_TRANSITION_CONFIGS.end1_surprised
@@ -157,6 +159,7 @@ export class EndingTransition {
     return this.playing;
   }
 
+  /** 画面全面の演出を開始し、完了後にエンディング本文を表示する。 */
   public play(
     endingId: string,
     state: GameState,
@@ -201,6 +204,7 @@ export class EndingTransition {
     }, config.durationMs);
   }
 
+  /** 表示タイマーを解除し、演出DOMを次回再生可能な状態へ戻す。 */
   public cancel(): void {
     for (const id of this.timers) {
       window.clearTimeout(id);
@@ -245,6 +249,7 @@ export class EndingTransition {
     }
   }
 
+  /** ステータス行を段階表示して、エンド固有の診断ログを演出に重ねる。 */
   private scheduleLogs(config: EndingTransitionConfig): void {
     this.logsEl.innerHTML = '';
     const lineCount = config.statusLines.length;

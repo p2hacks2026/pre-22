@@ -1,3 +1,4 @@
+/** 会話・エンディングで利用する立ち絵URLと話者ごとの標準立ち絵を管理する。 */
 export const PORTRAITS: Record<string, string> = {
   ayato_normal: '/portraits/ayato_normal.png',
   senior_normal: '/portraits/senior_normal.png',

@@ -60,10 +60,15 @@ export class GameEngine {
     this.callbacks.onMapChanged(this.getCurrentMap());
   }
 
+  /** 現在のマップIDに対応するマップ定義を返す。 */
   public getCurrentMap(): MapDefinition {
     return MAPS[this.state.currentMapId] ?? MAPS.room;
   }
 
+  /**
+   * 指定マップへ移動し、プレイヤー座標・向き・ワープ連続発生防止状態を更新する。
+   * 出口側から到着した直後に隣接ワープが再発動しないよう、到着タイルも記録する。
+   */
   public moveToMap(
     mapId: string,
     tx: number,
@@ -226,14 +231,14 @@ export class GameEngine {
       this.playerPos.dir = dy < 0 ? 'up' : 'down';
     }
 
-    // 斜め移動の正規化
+    // 斜め移動だけ速くならないよう、移動ベクトルを単位長にそろえる。
     const len = Math.hypot(dx, dy);
     const vx = (dx / len) * MOVE_SPEED * dt;
     const vy = (dy / len) * MOVE_SPEED * dt;
 
     const map = this.getCurrentMap();
 
-    // X軸移動
+    // 軸ごとに衝突判定することで、壁沿いに滑る移動を可能にする。
     const nextX = this.playerPos.x + vx;
     if (!this.checkCollision(map, nextX, this.playerPos.y)) {
       this.playerPos.x = nextX;
@@ -269,6 +274,7 @@ export class GameEngine {
       { x: right, y: bottom },
     ];
 
+    // 足元の四隅だけを調べ、タイル・壁・表示中NPCとの重なりを防ぐ。
     for (const c of corners) {
       const tx = Math.floor(c.x / TILE_SIZE);
       const ty = Math.floor(c.y / TILE_SIZE);
@@ -322,6 +328,7 @@ export class GameEngine {
     }
   }
 
+  /** ワープ前処理を実行し、定義済みの到着座標と向きでマップを切り替える。 */
   private performWarp(warp: MapDefinition['warps'][number]): void {
     if (
       !warp.requireEnter &&
@@ -397,6 +404,7 @@ export class GameEngine {
     return null;
   }
 
+  /** 向いている1マスをNPC、調べられる物、ワープの順に調べてイベントを開始する。 */
   private triggerInteraction(): void {
     const map = this.getCurrentMap();
     const { tx, ty } = this.getFacingTileCoords();
@@ -427,7 +435,7 @@ export class GameEngine {
       return;
     }
 
-    // 3. ワープ（ロック確認またはEnter移動）
+    // Enter専用ワープもここで判定するため、扉タイルは衝突ありでも通行イベントを起動できる。
     const warp = map.warps.find((w) => w.tx === tx && w.ty === ty);
     if (warp) {
       if (!warp.canWarp || warp.canWarp(this.state)) {

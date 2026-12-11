@@ -1,3 +1,6 @@
+/**
+ * ブラウザー画面、ゲームエンジン、各種UIを接続し、ゲーム全体の進行を管理する。
+ */
 import { createInitialGameState } from './data/storyState';
 import { DIALOGUES } from './data/dialogues';
 import { GameEngine } from './engine/GameEngine';
@@ -14,6 +17,7 @@ import { PCEditorModal } from './ui/PCEditorModal';
 import { SystemDiagnosticsModal } from './ui/SystemDiagnosticsModal';
 import { TitleScreen } from './ui/TitleScreen';
 
+/** タイトルからゲーム本編、イベント分岐、エンディングまでの画面遷移を統括する。 */
 class AppController {
   private state: GameState = createInitialGameState();
   private screenMode: ScreenMode = 'title';
@@ -84,6 +88,7 @@ class AppController {
           return;
         }
         this.refreshHud();
+        // 端末の案内を閉じたら診断スクリプトを選択したPCエディタへ移る。
         if (result.eventId === 'open_system_diagnostics') {
           this.pcModal.open(undefined, 'system_diagnostics');
           return;
@@ -93,6 +98,7 @@ class AppController {
           !this.state.controlRoom.seniorScriptOpened
         ) {
           this.state.controlRoom.seniorScriptOpened = true;
+          // 先輩との会話直後だけ、任意のコード修正について案内してから編集を始める。
           this.pcModal.open(
             DIALOGUES.senior_editor_instructions(this.state),
             'senior_reaction'
@@ -119,6 +125,7 @@ class AppController {
         diagnosticsRan
       ) => {
         this.refreshHud();
+        // 先輩エディタを閉じた時点で修正の有無を確定し、街の修正状況と合わせて分岐する。
         if (
           this.state.controlRoom.seniorScriptOpened &&
           !this.state.controlRoom.seniorDecisionMade
@@ -187,6 +194,7 @@ class AppController {
         if (map.id === 'party_house' && !this.state.surpriseParty.started) {
           this.dialogueBox.show(DIALOGUES.surprise_party_start(this.state));
         }
+        // 管制室へ初めて入ったときだけ診断開始の導入会話を表示する。
         if (
           map.id === 'control_room' &&
           !this.state.controlRoom.diagnosticsStarted
@@ -309,6 +317,7 @@ class AppController {
     this.sound.play('talk');
   }
 
+  /** 現在地やイベント進行に応じて、PCエディタで最初に開くスクリプトを選ぶ。 */
   private openPC(): void {
     if (
       this.state.surpriseParty.phase === 'party_started' &&
@@ -329,6 +338,7 @@ class AppController {
     this.pcModal.open();
   }
 
+  /** イントロから本編へ切り替え、最初のマップと操作案内を表示する。 */
   private enterRpgWorld(): void {
     this.screenMode = 'playing';
     this.hudEl.classList.remove('hidden');
@@ -354,6 +364,7 @@ class AppController {
     });
   }
 
+  /** エンディングIDを状態へ記録し、専用演出の完了後に結果画面を開く。 */
   private showEnding(endingId: string): void {
     this.state.activeEndingId = endingId;
     this.screenMode = 'ending';
@@ -364,6 +375,7 @@ class AppController {
     });
   }
 
+  /** すべての分岐フラグとエディタ内容を初期化してタイトルへ戻る。 */
   private restartToTitle(): void {
     const fresh = createInitialGameState();
     Object.assign(this.state, fresh);

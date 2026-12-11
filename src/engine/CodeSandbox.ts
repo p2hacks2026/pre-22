@@ -35,6 +35,7 @@ const FORBIDDEN_IDENTIFIERS = [
   'importScripts',
 ];
 
+/** 読み取り専用コンテキストを深く凍結し、ネストした値の書き換えも防ぐ。 */
 function deepFreeze<T extends Record<string, unknown>>(obj: T): T {
   Object.freeze(obj);
   for (const key of Object.keys(obj)) {
@@ -46,6 +47,10 @@ function deepFreeze<T extends Record<string, unknown>>(obj: T): T {
   return obj;
 }
 
+/**
+ * プレイヤーコードを限定された引数だけを持つ関数として実行し、ログとエラーを返す。
+ * ブラウザーのグローバル識別子は実行前に拒否し、読み取り専用データは複製して凍結する。
+ */
 export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
   const logs: string[] = [];
 
@@ -57,6 +62,7 @@ export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
     };
   }
 
+  // 外部ページやブラウザー状態へ到達できる識別子を、コード実行より前に遮断する。
   for (const forbidden of FORBIDDEN_IDENTIFIERS) {
     const pattern = new RegExp(`\\b${forbidden}\\b`);
     if (pattern.test(options.code)) {
@@ -88,6 +94,7 @@ export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
     },
   };
 
+  // スクリプトが利用できる名前と値を明示し、暗黙のグローバル参照に頼らせない。
   const frozenEntries = Object.entries(options.readonlyContext).map(
     ([key, val]) => [key, deepFreeze(structuredClone(val))] as const
   );
