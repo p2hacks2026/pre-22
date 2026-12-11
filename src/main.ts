@@ -11,6 +11,7 @@ import type { GameState, MapDefinition, ScreenMode } from './types/game';
 import { DialogueBox } from './ui/DialogueBox';
 import { EndingScreen } from './ui/EndingScreen';
 import { EndingTransition } from './ui/EndingTransition';
+import { GameMenuModal } from './ui/GameMenuModal';
 import { IntroScreen } from './ui/IntroScreen';
 import { InventoryModal } from './ui/InventoryModal';
 import { PCEditorModal } from './ui/PCEditorModal';
@@ -42,6 +43,7 @@ class AppController {
   private endingScreen: EndingScreen;
   private endingTransition: EndingTransition;
   private diagnosticsModal: SystemDiagnosticsModal;
+  private menuModal: GameMenuModal;
   private pendingConfessionReaction = false;
 
   constructor() {
@@ -62,6 +64,7 @@ class AppController {
         <div class="hud-key-pill"><kbd>Enter</kbd> 調べる</div>
         <div class="hud-key-pill"><kbd>E</kbd> 所持品</div>
         <div class="hud-key-pill pc-pill locked"><kbd>Space</kbd> PC未所持</div>
+        <button type="button" class="hud-menu-btn">メニュー [Esc]</button>
         <button type="button" class="hud-mute-btn" title="効果音 ON/OFF">🔊</button>
       </div>
     `;
@@ -74,6 +77,9 @@ class AppController {
       this.sound.muted = !this.sound.muted;
       muteBtn.textContent = this.sound.muted ? '🔇' : '🔊';
     });
+    this.hudEl
+      .querySelector('.hud-menu-btn')
+      ?.addEventListener('click', () => this.menuModal.open());
 
     this.toastContainerEl = document.createElement('div');
     this.toastContainerEl.className = 'toast-container';
@@ -105,7 +111,10 @@ class AppController {
           );
           return;
         }
-        if (this.pendingConfessionReaction) {
+        if (
+          this.pendingConfessionReaction &&
+          this.state.currentMapId === 'beach'
+        ) {
           this.pendingConfessionReaction = false;
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
         }
@@ -122,7 +131,8 @@ class AppController {
         confessionBecameSurprised,
         residentsReactionsChanged,
         kindGuardBecameFixed,
-        diagnosticsRan
+        diagnosticsRan,
+        executedScriptIds
       ) => {
         this.refreshHud();
         // 先輩エディタを閉じた時点で修正の有無を確定し、街の修正状況と合わせて分岐する。
@@ -146,16 +156,25 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
           return;
         }
-        if (residentsReactionsChanged) {
+        if (
+          (residentsReactionsChanged ||
+            executedScriptIds.includes('resident_reactions')) &&
+          this.state.currentMapId === 'residential'
+        ) {
           this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
           return;
         }
-        if (diagnosticsRan && this.state.controlRoom.lastDiagnostics) {
+        if (
+          diagnosticsRan &&
+          this.state.currentMapId === 'control_room' &&
+          this.state.controlRoom.lastDiagnostics
+        ) {
           this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
           return;
         }
         if (
           girlBecameSurprised &&
+          this.state.currentMapId === 'party_house' &&
           !this.state.surpriseParty.celebrationSeen
         ) {
           const reaction = DIALOGUES.surprise_party_reaction(this.state);
@@ -164,7 +183,10 @@ class AppController {
           this.dialogueBox.show(reaction);
           return;
         }
-        if (confessionBecameSurprised) {
+        if (
+          confessionBecameSurprised &&
+          this.state.currentMapId === 'beach'
+        ) {
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
           return;
         }
@@ -181,6 +203,7 @@ class AppController {
     this.inventoryModal = new InventoryModal(this.state, this.sound, () => {
       this.refreshHud();
     });
+    this.menuModal = new GameMenuModal(() => this.restartToTitle());
 
     this.engine = new GameEngine(this.state, this.renderer, this.sound, {
       onOpenDialogue: (result) => this.dialogueBox.show(result),
@@ -201,6 +224,14 @@ class AppController {
         ) {
           this.dialogueBox.show(DIALOGUES.control_room_intro(this.state));
         }
+        if (
+          map.id === 'beach' &&
+          this.pendingConfessionReaction &&
+          !this.dialogueBox.openState
+        ) {
+          this.pendingConfessionReaction = false;
+          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
+        }
       },
       onToast: (msg) => this.showToast(msg),
       isOverlayActive: () =>
@@ -208,10 +239,13 @@ class AppController {
         this.dialogueBox.openState ||
         this.diagnosticsModal.openState ||
         this.pcModal.openState ||
-        this.inventoryModal.openState,
+        this.inventoryModal.openState ||
+        this.menuModal.openState,
     });
 
-    this.titleScreen = new TitleScreen(() => this.startIntro());
+    this.titleScreen = new TitleScreen((playerName) =>
+      this.startIntro(playerName)
+    );
     this.introScreen = new IntroScreen(this.state, this.sound, () =>
       this.enterRpgWorld()
     );
@@ -226,6 +260,7 @@ class AppController {
       this.pcModal.root,
       this.diagnosticsModal.root,
       this.inventoryModal.root,
+      this.menuModal.root,
       this.titleScreen.root,
       this.introScreen.root,
       this.endingScreen.root,
@@ -245,7 +280,7 @@ class AppController {
       if (isEnter && !e.repeat) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        this.startIntro();
+        this.startIntro(this.titleScreen.getPlayerName());
       }
       return;
     }
@@ -293,6 +328,12 @@ class AppController {
       return;
     }
 
+    if (this.menuModal.openState) {
+      this.menuModal.handleKeyDown(e);
+      e.stopImmediatePropagation();
+      return;
+    }
+
     if (this.inventoryModal.openState) {
       if ((e.code === 'Escape' || e.code === 'KeyE') && !e.repeat) {
         e.preventDefault();
@@ -303,10 +344,18 @@ class AppController {
         this.inventoryModal.handleKeyDown(e);
         e.stopImmediatePropagation();
       }
+      return;
+    }
+
+    if (e.code === 'Escape' && !e.repeat) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.menuModal.open();
     }
   };
 
-  private startIntro(): void {
+  private startIntro(playerName: string): void {
+    this.state.playerStats.name = playerName.trim() || '綾人';
     this.sound.play('open_pc');
     this.titleScreen.hide();
     this.screenMode = 'intro';
@@ -380,6 +429,8 @@ class AppController {
     const fresh = createInitialGameState();
     Object.assign(this.state, fresh);
     this.pcModal.resetAllBuffers();
+    this.menuModal.close();
+    this.pendingConfessionReaction = false;
     this.endingTransition.cancel();
     this.endingScreen.hide();
     this.hudEl.classList.add('hidden');
@@ -389,7 +440,10 @@ class AppController {
   }
 
   private updateAreaHud(map: MapDefinition): void {
-    this.areaNameEl.textContent = map.name;
+    this.areaNameEl.textContent = map.name.replace(
+      /綾人/g,
+      () => this.state.playerStats.name
+    );
     this.areaSubEl.textContent = map.subtitle;
   }
 

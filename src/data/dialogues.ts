@@ -139,11 +139,11 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       lines: [
         {
           speaker: '管理ログ',
-          text: '// 『！』が多すぎる。不要とみなして『！』を削除する',
+          text: '昨日 不要な記号を削除しました。 変更者：先輩',
         },
         {
-          speaker: '管理ログ',
-          text: 'worldCode = worldCode.replaceAll("!", "");',
+          speaker: '綾人',
+          text: '「昨日 不要な記号を削除しました。 変更者：先輩」……って、もしかして「！」のことか！？',
         },
       ],
       effect: (currentState) => {
@@ -152,6 +152,33 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       },
     };
   },
+
+  control_room_bookshelf: (state) => ({
+    sfx: state.controlRoom.hasHint ? 'talk' : 'unlock',
+    lines: [
+      {
+        speaker: '本棚',
+        text: state.controlRoom.hasHint
+          ? 'プログラムのヒントが載った本棚だ。'
+          : '本棚から、プログラムのヒントが書かれたメモを見つけた。',
+      },
+      ...(state.controlRoom.hasHint
+        ? []
+        : [
+            {
+              speaker: 'システム',
+              text: 'ヒントを取得しました。PCエディタで確認できます。',
+            },
+          ]),
+    ],
+    effect: (currentState) => {
+      if (currentState.controlRoom.hasHint) return;
+      currentState.controlRoom.hasHint = true;
+      if (!currentState.inventory.includes('control_room_hint')) {
+        currentState.inventory.push('control_room_hint');
+      }
+    },
+  }),
 
   diagnostics_result: (state) => diagnosticsResultDialogue(state),
 
@@ -546,6 +573,7 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
   const { skyBlue, waterTransparent, groundExists, fishRaining } =
     state.overreactResidents.reactions;
   if (
+    !state.overreactResidents.started &&
     skyBlue &&
     waterTransparent &&
     groundExists &&
@@ -575,6 +603,16 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
     };
   }
 
+  const allResidentsSurprised =
+    skyBlue && waterTransparent && groundExists && fishRaining;
+  const noResidentsSurprised =
+    !skyBlue && !waterTransparent && !groundExists && !fishRaining;
+  const reactionComment = allResidentsSurprised
+    ? '全部に驚くようになっちゃったぞ……？'
+    : noResidentsSurprised
+      ? '今度は何にも驚かなくなってしまった……！'
+      : 'まだ反応がおかしいところがあるな……';
+
   return {
     sfx: 'talk',
     lines: [
@@ -601,6 +639,7 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
           ? 'うわああああ！！なんで空から魚が！？'
           : 'あ、魚ですね。',
       },
+      { speaker: '綾人', text: reactionComment },
     ],
     effect: (s) => {
       s.overreactResidents.started = true;

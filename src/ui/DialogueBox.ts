@@ -195,7 +195,10 @@ export class DialogueBox {
     this.renderPortrait(line);
 
     if (line.speaker) {
-      this.speakerEl.textContent = line.speaker;
+      this.speakerEl.textContent =
+        line.speaker === '綾人' || line.speaker === '主人公'
+          ? this.getPlayerName()
+          : this.formatPlayerText(line.speaker);
       this.speakerEl.classList.remove('hidden');
     } else {
       this.speakerEl.classList.add('hidden');
@@ -205,7 +208,7 @@ export class DialogueBox {
       line.speaker === '先輩プログラマー'
     );
 
-    this.textEl.textContent = line.text;
+    this.textEl.textContent = this.formatPlayerText(line.text);
 
     const onLastLine = this.lineIndex >= this.activeResult.lines.length - 1;
     const choices = this.activeResult.choices;
@@ -218,6 +221,16 @@ export class DialogueBox {
       this.choicesEl.classList.add('hidden');
       this.promptEl.classList.remove('hidden');
     }
+
+  }
+
+  private getPlayerName(): string {
+    return this.state.playerStats.name.trim() || '綾人';
+  }
+
+  private formatPlayerText(text: string): string {
+    const name = this.getPlayerName();
+    return text.replace(/綾人|主人公/g, () => name);
   }
 
   private renderPortrait(line: DialogueLine): void {

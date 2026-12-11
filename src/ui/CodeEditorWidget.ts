@@ -82,6 +82,7 @@ export class CodeEditorWidget {
   private highlightEl: HTMLElement;
   private textareaEl: HTMLTextAreaElement;
   private currentScript: EditableScriptDefinition | null = null;
+  private showHints = false;
 
   constructor(private options: CodeEditorWidgetOptions) {
     this.root = document.createElement('div');
@@ -145,11 +146,16 @@ export class CodeEditorWidget {
     });
   }
 
-  public setScript(script: EditableScriptDefinition, code: string): void {
+  public setScript(
+    script: EditableScriptDefinition,
+    code: string,
+    showHints = false
+  ): void {
     this.currentScript = script;
+    this.showHints = showHints;
     this.textareaEl.value = code;
 
-    if (script.tutorialHint) {
+    if (showHints && script.tutorialHint) {
       this.bannerEl.textContent = `★ ${script.tutorialHint}`;
       this.bannerEl.classList.remove('hidden');
     } else {
@@ -175,7 +181,9 @@ export class CodeEditorWidget {
   private syncRender(): void {
     const lines = this.textareaEl.value.split('\n');
     const highlightSet = new Set(
-      this.currentScript?.isTutorial && this.currentScript.tutorialHint
+      this.showHints &&
+      this.currentScript?.isTutorial &&
+      this.currentScript.tutorialHint
         ? (this.currentScript.tutorialHighlightLines ?? [])
         : []
     );

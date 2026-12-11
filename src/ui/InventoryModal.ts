@@ -104,12 +104,21 @@ export class InventoryModal {
   }
 
   private render(): void {
-    this.statusEl.innerHTML = `
-      <span>player.name: <b>"${this.state.playerStats.name}"</b></span>
-      <span>player.age: <b>${this.state.playerStats.age}</b></span>
-      <span>player.rank: <b>"${this.state.playerStats.rank}"</b></span>
-      <span>player.hasMasterKey: <b>${this.state.playerStats.hasMasterKey}</b></span>
-    `;
+    const statusValues = [
+      ['player.name', this.state.playerStats.name],
+      ['player.age', String(this.state.playerStats.age)],
+      ['player.rank', this.state.playerStats.rank],
+      ['player.hasMasterKey', String(this.state.playerStats.hasMasterKey)],
+    ];
+    this.statusEl.replaceChildren(
+      ...statusValues.map(([label, value]) => {
+        const row = document.createElement('span');
+        const valueEl = document.createElement('b');
+        valueEl.textContent = `"${value}"`;
+        row.append(`${label}: `, valueEl);
+        return row;
+      })
+    );
 
     this.listEl.innerHTML = '';
     const invIds = this.state.inventory;

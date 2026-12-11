@@ -19,7 +19,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '🪪',
     category: 'key_item',
     description:
-      'テストプレイ用の仮アカウント情報。登録名: 綾人 (30歳) / 権限ランク: "D" / マスターキー所持: false。',
+      'テストプレイ用の仮アカウント情報。登録名はプレイヤー設定、権限ランク: "D" / マスターキー所持: false。',
   },
   world_memo: {
     id: 'world_memo',
@@ -27,7 +27,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
     icon: '📝',
     category: 'memo',
     description:
-      '開発中ゲームのデバッグメモ。「自室→はじまりの広場→北門→世界管制室」。「!」や「!=」の反転バグに注意すること。',
+      '開発中ゲームのデバッグメモ。まずはじまりの広場の東にある家に行って、サプライズパーティーのイベントを確認しよう。',
   },
   code_glossary: {
     id: 'code_glossary',
@@ -36,5 +36,13 @@ export const ITEMS: Record<string, ItemDefinition> = {
     category: 'memo',
     description:
       '! は状態を反転させ、!= は「等しくない」を表す記号。',
+  },
+  control_room_hint: {
+    id: 'control_room_hint',
+    name: '管制室のヒント',
+    icon: '📚',
+    category: 'memo',
+    description:
+      '本棚で見つけたプログラムのヒント。PCエディタでチュートリアルの説明とコード行の目印を確認できます。',
   },
 };

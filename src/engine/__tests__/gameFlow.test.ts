@@ -79,6 +79,8 @@ describe('CodeSandbox & Script Mechanics', () => {
   });
 
   it('keeps tutorial highlights separate from the diagnostics hint', () => {
+    const state = createInitialGameState();
+    expect(state.controlRoom.hasHint).toBe(false);
     const tutorialScripts = EDITABLE_SCRIPTS.filter((script) => script.isTutorial);
     expect(tutorialScripts.map((script) => script.id)).toEqual(['surprise_party']);
     const surpriseParty = tutorialScripts[0];
@@ -375,6 +377,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       solid: true,
     });
     expect(MAPS.control_room.layout[9]).toBe('######DD######');
+    expect(MAPS.control_room.layout[2][3]).toBe('B');
     expect(MAPS.control_room.legend.D).toMatchObject({
       kind: 'control_door',
       solid: true,
@@ -384,7 +387,15 @@ describe('CodeSandbox & Script Mechanics', () => {
         (warp) => warp.targetTy === 2 && warp.targetDir === 'down'
       )
     ).toBe(true);
-    expect(MAPS.control_room.interactables[0].label).toBe('管理ログ端末');
+    expect(MAPS.control_room.interactables).toMatchObject([
+      { id: 'control_room_bookshelf', label: '本棚', tx: 3, ty: 2 },
+      { id: 'control_room_management_log', label: '管理ログ端末' },
+    ]);
+    expect(state.controlRoom.hasHint).toBe(false);
+    const hint = DIALOGUES.control_room_bookshelf(state);
+    hint.effect?.(state);
+    expect(state.controlRoom.hasHint).toBe(true);
+    expect(state.inventory).toContain('control_room_hint');
     expect(
       Object.values(MAPS)
         .flatMap((map) => map.warps)
@@ -915,8 +926,8 @@ describe('CodeSandbox & Script Mechanics', () => {
     const initialRun = script.execute(script.initialCode, state);
     expect(initialRun.success).toBe(true);
     expect(state.overreactResidents.fixed).toBe(false);
-    expect(DIALOGUES.overreact_residents(state).lines[2].text).toBe(
-      '見てください！！空が青いんです！！！'
+    expect(DIALOGUES.overreact_residents(state).lines.at(-1)?.text).toBe(
+      'まだ反応がおかしいところがあるな……'
     );
 
     const allSurprisedCode = script.initialCode.replace(
@@ -938,6 +949,7 @@ describe('CodeSandbox & Script Mechanics', () => {
       'うわああああ！！今日も地面がある！！',
       '空から巨大な魚が降ってくる。',
       'うわああああ！！なんで空から魚が！？',
+      '全部に驚くようになっちゃったぞ……？',
     ]);
 
     const invalid = script.execute(
@@ -970,7 +982,17 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(restoredRun.success).toBe(true);
     expect(state.overreactResidents.fixed).toBe(false);
     expect(DIALOGUES.overreact_residents(state).lines[0].text).toBe(
-      'うわあああああ！！'
+      'うわああああ！！空が青いんです！！！'
+    );
+
+    const allCalmCode = script.initialCode.replace(
+      'surprise(event);',
+      'stayCalm(event);'
+    );
+    const allCalmRun = script.execute(allCalmCode, state);
+    expect(allCalmRun.success).toBe(true);
+    expect(DIALOGUES.overreact_residents(state).lines.at(-1)?.text).toBe(
+      '今度は何にも驚かなくなってしまった……！'
     );
   });
 
@@ -1085,8 +1107,9 @@ describe('CodeSandbox & Script Mechanics', () => {
     expect(state.controlRoom.managementLogSeen).toBe(false);
     const managementLog = DIALOGUES.control_room_log(state);
     expect(managementLog.lines.map((line) => line.text)).toContain(
-      'worldCode = worldCode.replaceAll("!", "");'
+      '昨日 不要な記号を削除しました。 変更者：先輩'
     );
+    expect(managementLog.lines[1].text).toContain('「！」のことか');
     managementLog.effect?.(state);
     expect(state.controlRoom.managementLogSeen).toBe(true);
     expect(state.controlRoom.seniorAvailable).toBe(true);

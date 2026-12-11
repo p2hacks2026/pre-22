@@ -111,6 +111,23 @@ body,
   font-size: 15px;
 }
 
+.hud-menu-btn {
+  pointer-events: auto;
+  background: rgba(9, 13, 22, 0.88);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 12px;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.hud-menu-btn:hover,
+.hud-mute-btn:hover {
+  background: #1e293b;
+}
+
 kbd {
   display: inline-block;
   padding: 1px 6px;
@@ -237,6 +254,31 @@ kbd {
   color: var(--text-muted);
   margin: 0 0 28px;
   font-size: 16px;
+}
+
+.title-name-field {
+  display: grid;
+  gap: 8px;
+  max-width: 280px;
+  margin: 0 auto 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.title-name-input {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text-main);
+  background: #0b1120;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.title-name-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .title-controls {
@@ -904,6 +946,8 @@ kbd {
   overflow: auto;
   border: none;
   outline: none;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .code-highlight {
@@ -981,6 +1025,47 @@ kbd {
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.55;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* === IN-GAME MENU === */
+.game-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.76);
+}
+
+.game-menu-window {
+  width: min(420px, 100%);
+  padding: 28px;
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+}
+
+.game-menu-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.game-menu-panel h2 {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.game-menu-panel p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .console-line.info {

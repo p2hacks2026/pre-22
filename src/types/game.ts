@@ -85,6 +85,7 @@ export interface GameState {
     reactionSeen: boolean;
   };
   controlRoom: {
+    hasHint: boolean;
     diagnosticsStarted: boolean;
     diagnosticsRunCount: number;
     lastDiagnostics: SystemDiagnosticsReport | null;

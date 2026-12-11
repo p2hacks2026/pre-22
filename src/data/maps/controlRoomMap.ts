@@ -44,6 +44,13 @@ export const CONTROL_ROOM_MAP: MapDefinition = {
   ],
   interactables: [
     {
+      id: 'control_room_bookshelf',
+      tx: 3,
+      ty: 2,
+      label: '本棚',
+      onInteract: (state) => DIALOGUES.control_room_bookshelf(state),
+    },
+    {
       id: 'control_room_management_log',
       tx: 5,
       ty: 5,

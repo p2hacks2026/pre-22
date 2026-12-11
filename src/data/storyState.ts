@@ -61,6 +61,7 @@ export function createInitialGameState(): GameState {
       reactionSeen: false,
     },
     controlRoom: {
+      hasHint: false,
       diagnosticsStarted: false,
       diagnosticsRunCount: 0,
       lastDiagnostics: null,

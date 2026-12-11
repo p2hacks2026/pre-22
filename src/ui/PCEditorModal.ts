@@ -14,7 +14,8 @@ export interface PCEditorCallbacks {
     confessionBecameSurprised: boolean,
     residentsReactionsChanged: boolean,
     kindGuardBecameFixed: boolean,
-    diagnosticsRan: boolean
+    diagnosticsRan: boolean,
+    executedScriptIds: string[]
   ) => void;
   onWorldChanged: (notices: string[]) => void;
   onSystemDiagnostics?: (report: SystemDiagnosticsReport) => void;
@@ -40,6 +41,7 @@ export class PCEditorModal {
   private residentsReactionsWhenOpened!: GameState['overreactResidents']['reactions'];
   private kindGuardFixedWhenOpened = false;
   private diagnosticsRunCountWhenOpened = 0;
+  private executedScriptIds = new Set<string>();
   private activeMonologue: InteractionResult | null = null;
   private monologueLineIndex = 0;
 
@@ -153,6 +155,7 @@ export class PCEditorModal {
     initialMonologue?: InteractionResult,
     preferredScriptId?: string
   ): void {
+    this.executedScriptIds.clear();
     this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
     this.confessionSurprisedWhenOpened = this.state.confession.surprised;
     this.residentsReactionsWhenOpened = {
@@ -187,7 +190,9 @@ export class PCEditorModal {
     if (finished.effect) finished.effect(this.state);
     this.logLines(
       finished.lines.map((line) =>
-        line.speaker ? `${line.speaker}「${line.text}」` : line.text
+        line.speaker
+          ? `${this.formatPlayerText(line.speaker)}「${this.formatPlayerText(line.text)}」`
+          : this.formatPlayerText(line.text)
       ),
       'info'
     );
@@ -214,7 +219,8 @@ export class PCEditorModal {
           this.residentsReactionsWhenOpened.fishRaining,
       !this.kindGuardFixedWhenOpened && this.state.kindGuard.fixed,
       this.state.controlRoom.diagnosticsRunCount >
-        this.diagnosticsRunCountWhenOpened
+        this.diagnosticsRunCountWhenOpened,
+      [...this.executedScriptIds]
     );
   }
 
@@ -253,7 +259,7 @@ export class PCEditorModal {
         <span class="file-icon">JS</span>
         <span class="file-name">${script.fileName}</span>
         ${
-          script.isTutorial
+          script.isTutorial && this.state.controlRoom.hasHint
             ? '<span class="tutorial-tag">TUTORIAL</span>'
             : ''
         }
@@ -271,7 +277,7 @@ export class PCEditorModal {
 
     this.fileHeaderEl.textContent = `${active.fileName} — ${active.title}`;
     this.fileDescEl.textContent = active.description;
-    this.editor.setScript(active, buffered);
+    this.editor.setScript(active, buffered, this.state.controlRoom.hasHint);
     this.logLines([`> ${active.fileName} を開きました。`], 'info');
   }
 
@@ -279,7 +285,11 @@ export class PCEditorModal {
     const script = EDITABLE_SCRIPTS.find((s) => s.id === this.activeScriptId);
     if (!script) return;
     this.codeBuffers.set(script.id, script.initialCode);
-    this.editor.setScript(script, script.initialCode);
+    this.editor.setScript(
+      script,
+      script.initialCode,
+      this.state.controlRoom.hasHint
+    );
     this.logLines([`> ${script.fileName} を初期コードにリセットしました。`], 'info');
   }
 
@@ -290,7 +300,9 @@ export class PCEditorModal {
     const visibleLines = monologue.lines
       .slice(0, this.monologueLineIndex + 1)
       .map((line) =>
-        line.speaker ? `${line.speaker}「${line.text}」` : line.text
+        line.speaker
+          ? `${this.formatPlayerText(line.speaker)}「${this.formatPlayerText(line.text)}」`
+          : this.formatPlayerText(line.text)
       );
     this.logLines(
       [
@@ -322,6 +334,8 @@ export class PCEditorModal {
       );
       return;
     }
+
+    this.executedScriptIds.add(script.id);
 
     if (result.systemDiagnostics) {
       this.callbacks.onSystemDiagnostics?.(result.systemDiagnostics);
@@ -356,5 +370,10 @@ export class PCEditorModal {
       this.consoleEl.appendChild(row);
     }
     this.consoleEl.scrollTop = this.consoleEl.scrollHeight;
+  }
+
+  private formatPlayerText(text: string): string {
+    const name = this.state.playerStats.name || '綾人';
+    return text.replace(/綾人|主人公/g, () => name);
   }
 }

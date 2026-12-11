@@ -72,7 +72,11 @@ export class IntroScreen {
     this.root.classList.add('hidden');
     this.warpOverlay.classList.add('hidden');
     this.card.classList.add('hidden');
-    this.editor.setScript(this.introScript, this.introScript.initialCode);
+    const personalizedCode = this.introScript.initialCode.replace(
+      'name: "綾人"',
+      `name: ${JSON.stringify(this.state.playerStats.name)}`
+    );
+    this.editor.setScript(this.introScript, personalizedCode);
   }
 
   public beginBootSequence(): void {
