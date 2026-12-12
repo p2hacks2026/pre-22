@@ -139,7 +139,23 @@ export class InventoryModal {
       btn.className = `inv-item-btn ${
         id === this.selectedItemId ? 'active' : ''
       }`;
-      btn.innerHTML = `<span class="inv-icon">${item.icon}</span><span>${item.name}</span>`;
+      const icon = document.createElement('span');
+      icon.className = 'inv-icon';
+      if (item.image) {
+        const image = document.createElement('img');
+        image.src = item.image;
+        image.alt = item.name;
+        image.style.width = '32px';
+        image.style.height = '32px';
+        image.style.objectFit = 'contain';
+        image.style.mixBlendMode = 'lighten';
+        icon.appendChild(image);
+      } else {
+        icon.textContent = item.icon;
+      }
+      const name = document.createElement('span');
+      name.textContent = item.name;
+      btn.append(icon, name);
       btn.addEventListener('click', () => {
         this.selectedItemId = id;
         this.render();
@@ -152,11 +168,31 @@ export class InventoryModal {
       : undefined;
 
     if (activeItem) {
-      this.detailEl.innerHTML = `
-        <div class="inv-detail-icon">${activeItem.icon}</div>
-        <h3 class="inv-detail-name">${activeItem.name}</h3>
-        <p class="inv-detail-desc">${activeItem.description}</p>
-      `;
+      const image = document.createElement('img');
+      image.className = 'inv-detail-icon';
+      if (activeItem.image) {
+        image.src = activeItem.image;
+        image.alt = activeItem.name;
+        image.style.width = '160px';
+        image.style.height = '120px';
+        image.style.maxWidth = '100%';
+        image.style.objectFit = 'contain';
+        image.style.mixBlendMode = 'lighten';
+      }
+      const icon = document.createElement('div');
+      icon.className = 'inv-detail-icon';
+      icon.textContent = activeItem.icon;
+      const name = document.createElement('h3');
+      name.className = 'inv-detail-name';
+      name.textContent = activeItem.name;
+      const description = document.createElement('p');
+      description.className = 'inv-detail-desc';
+      description.textContent = activeItem.description;
+      this.detailEl.replaceChildren(
+        activeItem.image ? image : icon,
+        name,
+        description
+      );
     } else {
       this.detailEl.innerHTML = `<p class="inv-detail-desc">アイテムを所持していません。</p>`;
     }

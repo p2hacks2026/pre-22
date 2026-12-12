@@ -6,7 +6,7 @@ export const PORTRAITS: Record<string, string> = {
   party_girl_normal: '/portraits/party_girl.png',
   party_girl_reaction: '/portraits/party_girl_reaction.png',
   party_friend_normal: '/portraits/party_friend_normal.png',
-  party_guest_normal: '/portraits/party_guest_normal.png',
+  party_guest_normal: '/portraits/party_yujinB.png',
   confession_man_normal: '/portraits/kokuhakuboy.png',
   kokuhakugirl_normal: '/portraits/kokuhakugirl-normal.png',
   kokuhakugirl_reaction: '/portraits/kokuhakugirl-reaction.png',
