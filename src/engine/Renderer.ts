@@ -114,7 +114,7 @@ export class Renderer {
       ctx.strokeRect(tx + 2, ty + 2, TILE_SIZE - 4, TILE_SIZE - 4);
 
       const badgeText = `[Enter] ${target.label}`;
-      ctx.font = '600 12px "JetBrains Mono", "Noto Sans JP", sans-serif';
+      ctx.font = '600 12px "x12y16pxMaruMonica", "Noto Sans JP", sans-serif';
       const textWidth = ctx.measureText(badgeText).width;
       const boxW = textWidth + 16;
       const boxH = 22;
