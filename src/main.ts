@@ -97,6 +97,10 @@ class AppController {
           this.pcModal.open(undefined, 'system_diagnostics');
           return;
         }
+        if (result.eventId === 'control_room_reinspection_complete') {
+          this.state.controlRoom.seniorAvailable = true;
+          return;
+        }
         if (
           this.state.controlRoom.seniorCodeUnlocked &&
           !this.state.controlRoom.seniorScriptOpened
@@ -109,7 +113,6 @@ class AppController {
           );
           return;
         }
-        this.maybeShowControlRoomDirection();
       },
       onTriggerEnding: (endingId) => {
         this.showEnding(endingId);
@@ -152,6 +155,9 @@ class AppController {
         if (map.id === 'town' && !this.firstHomeExitDialogueSeen) {
           this.firstHomeExitDialogueSeen = true;
           this.dialogueBox.show(DIALOGUES.first_home_exit(this.state));
+        }
+        if (map.id === 'town') {
+          this.maybeShowControlRoomDirection();
         }
         if (map.id === 'jewelry_shop') {
           this.state.kindGuard.started = true;

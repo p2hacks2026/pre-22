@@ -41,12 +41,28 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [
-      { speaker: '少女', text: '急に目隠しなんてしてどうしたの？' },
-      { speaker: '友人', text: '目隠し取っていいよ！' },
+      {
+        speaker: '少女',
+        text: '急に目隠しなんてしてどうしたの？',
+        portraitId: 'party_girl_mekakusi',
+      },
+      {
+        speaker: '友人',
+        text: '目隠し取っていいよ！',
+        portraitId: 'party_friend_normal',
+      },
       { speaker: '一同', text: 'お誕生日おめでとう！！' },
-      { speaker: '少女', text: 'わー、ありがとうございます。' },
+      {
+        speaker: '少女',
+        text: 'わー、ありがとうございます。',
+        portraitId: 'party_girl_normal',
+      },
       { speaker: '友人', text: 'えっと…びっくりした？' },
-      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      {
+        speaker: '少女',
+        text: 'いいえ。全く予想してなかったけど。',
+        portraitId: 'party_girl_normal',
+      },
       { speaker: '綾人', text: 'それをびっくりしたって言うんじゃ…？' },
       {
         speaker: '綾人',
@@ -163,13 +179,17 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         speaker: '綾人',
         text: '（もう一度、システム全体を確認してみよう。）',
       },
+      {
+        speaker: '綾人',
+        text: 'そこの管理ログ端末を確認しよう。',
+      },
     ],
     effect: (state) => {
       state.controlRoom.diagnosticsStarted = true;
     },
   }),
 
-  /** 端末を調べた時、診断未完了ならエディタを開き、完了後はログを表示する。 */
+  /** 端末の診断状態と先輩出現状態に応じて管理ログを表示する。 */
   control_room_log: (state) => {
     if (!state.controlRoom.diagnosticsComplete) {
       return {
@@ -187,21 +207,28 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       };
     }
 
+    if (state.controlRoom.seniorAvailable) {
+      return {
+        sfx: 'talk',
+        lines: [{ speaker: '管理ログ端末', text: '再調査は完了している。' }],
+      };
+    }
+
     return {
       sfx: 'unlock',
       lines: [
         {
           speaker: '管理ログ',
-          text: '昨日 不要な記号を削除しました。 変更者：先輩',
+          text: '不要な記号を削除しました。変更者：先輩',
         },
         {
           speaker: '綾人',
-          text: '「昨日 不要な記号を削除しました。 変更者：先輩」……って、もしかして「！」のことか！？',
+          text: 'やっぱり先輩かよ！！！！',
         },
       ],
+      eventId: 'control_room_reinspection_complete',
       effect: (currentState) => {
         currentState.controlRoom.managementLogSeen = true;
-        currentState.controlRoom.seniorAvailable = true;
       },
     };
   },
@@ -343,13 +370,8 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
         },
         {
           speaker: '綾人',
-          text: '昨日コードを整理したって言ってた先輩……管理ログ端末を調べてみよう。',
+          text: '昨日コードを整理したって言ってた先輩……もう一度管理ログを調べてみよう。',
         },
-        {
-          speaker: '綾人',
-          text: 'これって、全部の「！」を削除するコードじゃん！',
-        },
-        { speaker: '綾人', text: 'やっぱり先輩かよ！！！！！' },
       ],
     };
   }
@@ -740,14 +762,13 @@ function kindGuardDialogue(state: GameState): InteractionResult {
         { speaker: '警備員', text: 'まてええええええ！泥棒！' },
         { speaker: '泥棒', text: 'ええっ！今までは何も言わなかったじゃないですか！！' },
         { speaker: '綾人', text: '残念ですが、その不具合は修正しました' },
-        { speaker: 'シーン', text: '泥棒が連行される。' },
+        { speaker: '綾人', text: 'うまくいったかな' },
         { speaker: '一般客2', text: 'こんにちはー' },
         { speaker: '警備員', text: 'いらっしゃいませ' },
         { speaker: '一般客2', text: '…え？' },
         { speaker: '警備員', text: 'ごゆっくりご覧ください' },
         { speaker: '一般客2', text: 'すごい！！このお店、買い物できるようになってる！！' },
         { speaker: '綾人', text: 'それが本来の用途だからね' },
-        { speaker: 'シーン', text: '一般客2が店内に入る。' },
         { speaker: '警備員', text: 'ありがとうございます！これでもう店主に怒られずに済みそうです！' },
         { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
         { speaker: '綾人', text: 'じゃあ今まで何を守ってたんですか！' },
@@ -781,18 +802,19 @@ function kindGuardDialogue(state: GameState): InteractionResult {
       { speaker: '綾人', text: 'この街そんなに治安が悪いんですか！？' },
       { speaker: '警備員', text: 'しかし、店主からは『お客さんが減るからやめてくれ』と言われまして…' },
       { speaker: '綾人', text: '………ん？' },
-      { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
+      { speaker: '警備員', text: 'ちょうど店内にお客様がいるので、私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
       { speaker: '綾人', text: 'いいですよ' },
-      { speaker: '泥棒', text: 'こんにちはー' },
-      { speaker: '泥棒', text: '今日はこの宝石とこの宝石、いただいていきますね' },
+      { speaker: '泥棒', text: 'おっ、この宝石いいな' },
+      { speaker: '泥棒', text: 'こっちの宝石もいただいていくか' },
       { speaker: '警備員', text: 'いつもご利用ありがとうございます' },
       { speaker: '警備員', text: 'お気を付けてお帰りください' },
-      { speaker: '一般客1', text: 'こんにちはー' },
-      { speaker: '警備員', text: '何者だ！逮捕する！！' },
-      { speaker: '一般客', text: 'えっ！？何でですか！' },
+      { speaker: '綾人', text: '……え？' },
+      { speaker: '一般客', text: 'すみません、この宝石はいくらですか？' },
+      { speaker: '警備員', text: '何者だ！ 逮捕する！！' },
+      { speaker: '一般客', text: 'えっ！？ まだ値段を聞いただけですよ！？' },
       { speaker: '警備員', text: 'このように、日々真面目に仕事をしております' },
       { speaker: '綾人', text: '問題しかないですね' },
-      { speaker: '綾人', text: '（どういう条件で逮捕する人を決めているんだ…？）' },
+      { speaker: '綾人', text: '（どういう条件で逮捕する人を決めているんだ……？）' },
       { speaker: '綾人', text: '（警備員のコードを確認しよう）' },
     ],
     effect: (s) => {
@@ -994,6 +1016,7 @@ function surprisePartyResponse(
         {
           speaker: '少女',
           text: 'えへへ、みんなに祝ってもらえて本当にうれしい！',
+          portraitId: 'party_girl_reaction',
         },
       ],
       friend: [
@@ -1017,6 +1040,7 @@ function surprisePartyResponse(
       {
         speaker: '少女',
         text: 'ありがとうございます。でも、全く予想していなかったけど驚かなかったな。',
+        portraitId: 'party_girl_normal',
       },
     ],
     friend: [

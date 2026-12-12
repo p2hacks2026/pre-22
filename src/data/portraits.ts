@@ -2,11 +2,11 @@
 export const PORTRAITS: Record<string, string> = {
   ayato_normal: '/portraits/ayato_normal.png',
   senior_normal: '/portraits/senior_normal.png',
-  // TODO(portrait): Add friend and guest files under public/portraits to enable their portraits.
   party_girl_normal: '/portraits/party_girl.png',
   party_girl_reaction: '/portraits/party_girl_reaction.png',
-  party_friend_normal: '/portraits/party_friend_normal.png',
-  party_guest_normal: '/portraits/party_guest_normal.png',
+  party_girl_mekakusi: '/portraits/party_girl_mekakusi.png',
+  party_friend_normal: '/portraits/party_yujin.png',
+  party_guest_normal: '/portraits/party_yujinB.png',
   confession_man_normal: '/portraits/kokuhakuboy.png',
   kokuhakugirl_normal: '/portraits/kokuhakugirl-normal.png',
   kokuhakugirl_reaction: '/portraits/kokuhakugirl-reaction.png',
