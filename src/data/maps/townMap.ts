@@ -1,12 +1,12 @@
 import type { GameState, MapDefinition } from '../../types/game';
 
 /**
- * 仮本編マップ1：はじまりの広場
+ * 仮本編マップ1：ラルハイ町
  * ここからはチュートリアルの目印なしで、プレイヤー自身がコードを読んで分岐を操作します。
  */
 export const TOWN_MAP: MapDefinition = {
   id: 'town',
-  name: 'はじまりの広場（仮）',
+  name: 'ラルハイ町',
   subtitle: 'MAIN AREA // NO HINTS',
   layout: [
     '########GG########',

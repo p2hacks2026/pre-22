@@ -50,7 +50,7 @@ export interface GameState {
     roomLocked: boolean;
   };
 
-  // === 本編（はじまりの広場〜世界管制室） ===
+  // === 本編（ラルハイ町〜世界管制室） ===
   worldFlags: {
     escapeGateReady: boolean;
     stabilityPatch: boolean;
