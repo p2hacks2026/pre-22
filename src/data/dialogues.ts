@@ -179,6 +179,10 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         speaker: '綾人',
         text: '（もう一度、システム全体を確認してみよう。）',
       },
+      {
+        speaker: '綾人',
+        text: 'そこの管理ログ端末を確認しよう。',
+      },
     ],
     effect: (state) => {
       state.controlRoom.diagnosticsStarted = true;
@@ -756,7 +760,7 @@ function kindGuardDialogue(state: GameState): InteractionResult {
         { speaker: '警備員', text: 'まてええええええ！泥棒！' },
         { speaker: '泥棒', text: 'ええっ！今までは何も言わなかったじゃないですか！！' },
         { speaker: '綾人', text: '残念ですが、その不具合は修正しました' },
-        { speaker: 'シーン', text: '泥棒が連行される。' },
+        { speaker: '綾人', text: 'うまくいったかな' },
         { speaker: '一般客2', text: 'こんにちはー' },
         { speaker: '警備員', text: 'いらっしゃいませ' },
         { speaker: '一般客2', text: '…え？' },
@@ -799,11 +803,9 @@ function kindGuardDialogue(state: GameState): InteractionResult {
       { speaker: '綾人', text: '………ん？' },
       { speaker: '警備員', text: '私の働きぶりを見て、何がダメなのか教えていただけませんか？' },
       { speaker: '綾人', text: 'いいですよ' },
-      { speaker: '泥棒', text: 'こんにちはー' },
       { speaker: '泥棒', text: '今日はこの宝石とこの宝石、いただいていきますね' },
       { speaker: '警備員', text: 'いつもご利用ありがとうございます' },
       { speaker: '警備員', text: 'お気を付けてお帰りください' },
-      { speaker: '一般客1', text: 'こんにちはー' },
       { speaker: '警備員', text: '何者だ！逮捕する！！' },
       { speaker: '一般客', text: 'えっ！？何でですか！' },
       { speaker: '警備員', text: 'このように、日々真面目に仕事をしております' },
