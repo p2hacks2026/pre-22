@@ -33,7 +33,7 @@ export const CONVENIENCE_STORE_MAP: MapDefinition = {
       tx: 7,
       ty: 8,
       dir: 'up',
-      spriteId: 'jewelry_guard',
+      spriteId: 'konbini',
       dialogueId: 'convenience_store_clerk',
     },
     {

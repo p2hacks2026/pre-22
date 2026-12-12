@@ -730,7 +730,9 @@ export class Renderer {
     // 目・眼鏡（上向き以外）
     if (dir !== 'up') {
       ctx.fillStyle =
-        paletteId === 'confession_man' ? '#2B7DE9' : '#0f172a';
+        paletteId === 'confession_man'
+          ? '#2B7DE9'
+          : p.eyes ?? '#0f172a';
       if (dir === 'down') {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);

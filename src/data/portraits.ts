@@ -9,6 +9,7 @@ export const PORTRAITS: Record<string, string> = {
   confession_man_normal: '/portraits/kokuhakuboy.png',
   kokuhakugirl_normal: '/portraits/kokuhakugirl-normal.png',
   kokuhakugirl_reaction: '/portraits/kokuhakugirl-reaction.png',
+  konbini: '/portraits/konbini.png',
 };
 
 export const SPEAKER_DEFAULT_PORTRAITS: Record<string, string> = {
@@ -19,4 +20,5 @@ export const SPEAKER_DEFAULT_PORTRAITS: Record<string, string> = {
   友人B: 'party_guest_normal',
   告白する男性: 'confession_man_normal',
   告白される女性: 'kokuhakugirl_normal',
+  店員: 'konbini',
 };

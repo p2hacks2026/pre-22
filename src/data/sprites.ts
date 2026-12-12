@@ -9,6 +9,7 @@ export interface CharacterPalette {
   shirt: string;
   pants: string;
   accent: string;
+  eyes?: string;
 }
 
 export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
@@ -88,6 +89,14 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     shirt: '#f97316',
     pants: '#44403c',
     accent: '#a3e635',
+  },
+  konbini: {
+    skin: '#F3EAE8',
+    hair: '#C9A866',
+    shirt: '#F3EEE8',
+    pants: '#477759',
+    accent: '#274739',
+    eyes: '#6E5438',
   },
   resident_1: {
     skin: '#f6cfa6',
