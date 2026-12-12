@@ -41,12 +41,28 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [
-      { speaker: '少女', text: '急に目隠しなんてしてどうしたの？' },
-      { speaker: '友人', text: '目隠し取っていいよ！' },
+      {
+        speaker: '少女',
+        text: '急に目隠しなんてしてどうしたの？',
+        portraitId: 'party_girl_mekakusi',
+      },
+      {
+        speaker: '友人',
+        text: '目隠し取っていいよ！',
+        portraitId: 'party_friend_normal',
+      },
       { speaker: '一同', text: 'お誕生日おめでとう！！' },
-      { speaker: '少女', text: 'わー、ありがとうございます。' },
+      {
+        speaker: '少女',
+        text: 'わー、ありがとうございます。',
+        portraitId: 'party_girl_normal',
+      },
       { speaker: '友人', text: 'えっと…びっくりした？' },
-      { speaker: '少女', text: 'いいえ。全く予想してなかったけど。' },
+      {
+        speaker: '少女',
+        text: 'いいえ。全く予想してなかったけど。',
+        portraitId: 'party_girl_normal',
+      },
       { speaker: '綾人', text: 'それをびっくりしたって言うんじゃ…？' },
       {
         speaker: '綾人',
@@ -994,6 +1010,7 @@ function surprisePartyResponse(
         {
           speaker: '少女',
           text: 'えへへ、みんなに祝ってもらえて本当にうれしい！',
+          portraitId: 'party_girl_reaction',
         },
       ],
       friend: [
@@ -1017,6 +1034,7 @@ function surprisePartyResponse(
       {
         speaker: '少女',
         text: 'ありがとうございます。でも、全く予想していなかったけど驚かなかったな。',
+        portraitId: 'party_girl_normal',
       },
     ],
     friend: [
