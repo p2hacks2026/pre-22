@@ -1038,7 +1038,11 @@ function surprisePartyCelebrationDialogue(): InteractionResult {
   return {
     sfx: 'talk',
     lines: [
-      { speaker: '少女', text: 'ええっ！！私のために準備してくれたの！？ありがとう！！' },
+      {
+        speaker: '少女',
+        text: 'ええっ！！私のために準備してくれたの！？ありがとう！！',
+        portraitId: 'party_girl_reaction',
+      },
       { speaker: '友人', text: 'そうだよ！サプライズ大成功だね！' },
       { speaker: '友人', text: 'お兄さん！パーティーに参加してくれてありがとうございました！' },
       { speaker: '綾人', text: '（よし、これで正常に動作するようになったな）' },
