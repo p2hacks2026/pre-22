@@ -98,18 +98,34 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   confession_event: (state) => confessionDialogue(state),
 
+  confession_event_woman: (state) => confessionDialogue(state, true),
+
   overreact_residents: (state) => overreactResidentsDialogue(state),
 
   kind_guard_event: (state) => kindGuardDialogue(state),
 
-  kind_guard_thief: () => ({
+  kind_guard_thief: (state) => ({
     sfx: 'talk',
-    lines: [{ speaker: '泥棒', text: 'こんにちはー' }],
+    lines: [
+      {
+        speaker: '泥棒',
+        text: state.kindGuard.fixed
+          ? 'もうこのお店では盗みません…！'
+          : 'こんにちはー',
+      },
+    ],
   }),
 
-  kind_guard_customer: () => ({
+  kind_guard_customer: (state) => ({
     sfx: 'talk',
-    lines: [{ speaker: '一般客', text: 'こんにちはー' }],
+    lines: [
+      {
+        speaker: '一般客',
+        text: state.kindGuard.fixed
+          ? 'このお店、安心して買い物できるようになったんですね！'
+          : 'こんにちはー',
+      },
+    ],
   }),
 
   control_room_direction: () => ({
@@ -771,7 +787,10 @@ function kindGuardDialogue(state: GameState): InteractionResult {
   };
 }
 
-function confessionDialogue(state: GameState): InteractionResult {
+function confessionDialogue(
+  state: GameState,
+  startedByWoman = false
+): InteractionResult {
   if (state.confession.surprised) {
     if (state.confession.reactionSeen) {
       return {
@@ -813,9 +832,20 @@ function confessionDialogue(state: GameState): InteractionResult {
   return {
     sfx: 'talk',
     lines: [
-      { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
-      { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
-      { speaker: '綾人', text: 'もちろんいいですよ！' },
+      ...(startedByWoman
+        ? [
+            {
+              speaker: '告白される女性',
+              text: 'あの人、さっきから落ち着かない様子だけど…何かあったのかな？',
+              portraitId: 'kokuhakugirl_normal',
+              portraitPos: 'right' as const,
+            },
+          ]
+        : [
+            { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
+            { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
+            { speaker: '綾人', text: 'もちろんいいですよ！' },
+          ]),
       { speaker: '告白する男性', text: 'いきなり呼び出してごめんね。' },
       {
         speaker: '告白される女性',
