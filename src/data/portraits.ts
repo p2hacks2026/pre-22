@@ -11,6 +11,7 @@ export const PORTRAITS: Record<string, string> = {
   kokuhakugirl_normal: '/portraits/kokuhakugirl-normal.png',
   kokuhakugirl_reaction: '/portraits/kokuhakugirl-reaction.png',
   konbini: '/portraits/konbini.png',
+  konbini_kyaku: '/portraits/konbini_kyaku.png',
   jewelry_customer_normal: '/portraits/housekiten_mob.png',
   jewelry_thief_normal: '/portraits/dorobou.png',
   jewelry_guard_normal: '/portraits/police.png',

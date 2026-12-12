@@ -110,6 +110,14 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     accent: '#274739',
     eyes: '#6E5438',
   },
+  konbini_customer: {
+    skin: '#FDE3CD',
+    hair: '#685732',
+    shirt: '#7C7C7C',
+    pants: '#465E69',
+    accent: '#333333',
+    eyes: '#000000',
+  },
   resident_1: {
     skin: '#f6cfa6',
     hair: '#713f12',

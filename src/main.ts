@@ -414,7 +414,7 @@ class AppController {
         ? result.lines.findIndex(
             (line) =>
               line.speaker === 'シーン' &&
-              line.text === '突然、空から巨大な魚が降ってくる。'
+              line.text.includes('空から巨大な魚が降ってくる。')
           )
         : -1;
 

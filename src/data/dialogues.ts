@@ -130,6 +130,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
         text: state.convenienceStore.fixed
           ? 'ありがとうございました。'
           : 'すみません、レジお願いします。',
+        portraitId: 'konbini_kyaku',
       },
     ],
   }),
@@ -838,9 +839,17 @@ function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
     return {
       sfx: 'talk',
       lines: [
-        { speaker: '客', text: 'すみません、レジお願いします。' },
+        {
+          speaker: '客',
+          text: 'すみません、レジお願いします。',
+          portraitId: 'konbini_kyaku',
+        },
         { speaker: '店員', text: 'はい、150円になります。' },
-        { speaker: '客', text: '150円、現金で。あ、レシート大丈夫です。' },
+        {
+          speaker: '客',
+          text: '150円、現金で。あ、レシート大丈夫です。',
+          portraitId: 'konbini_kyaku',
+        },
         { speaker: '店員', text: 'ありがとうございましたー' },
         { speaker: '店員', text: '……。' },
         { speaker: '店員', text: '…………。' },
@@ -881,17 +890,33 @@ function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
       { speaker: '店員', text: 'よかったら、何が悪いのか見ていただけませんか？' },
       { speaker: '綾人', text: '分かりました' },
       { speaker: 'シーン', text: '主人公は店員の接客を観察する。' },
-      { speaker: '客', text: 'すみません、レジお願いします' },
+      {
+        speaker: '客',
+        text: 'すみません、レジお願いします',
+        portraitId: 'konbini_kyaku',
+      },
       { speaker: '店員', text: 'はい、150円になります' },
-      { speaker: '客', text: '150円ね。支払いFUN payで' },
+      {
+        speaker: '客',
+        text: '150円ね。支払いFUN payで',
+        portraitId: 'konbini_kyaku',
+      },
       { speaker: '店員', text: 'ありがとうございます。こちらどうぞー' },
       { speaker: '店員', text: 'こちらもどうぞ' },
-      { speaker: '客', text: 'え？' },
+      { speaker: '客', text: 'え？', portraitId: 'konbini_kyaku' },
       { speaker: '店員', text: 'これもどうぞ' },
       { speaker: '店員', text: 'あちらの商品もどうぞー' },
-      { speaker: '客', text: 'いや、一つしか買ってないんですけど……' },
+      {
+        speaker: '客',
+        text: 'いや、一つしか買ってないんですけど……',
+        portraitId: 'konbini_kyaku',
+      },
       { speaker: '店員', text: 'こちらも持って行ってください' },
-      { speaker: '客', text: 'もう持てないです！！！' },
+      {
+        speaker: '客',
+        text: 'もう持てないです！！！',
+        portraitId: 'konbini_kyaku',
+      },
       { speaker: '綾人', text: '……今のお客さん、いくら払いました？' },
       { speaker: '店員', text: '150円です' },
       { speaker: '綾人', text: '何個渡しました？' },
