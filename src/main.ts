@@ -61,9 +61,6 @@ class AppController {
         <div class="hud-area-sub"></div>
       </div>
       <div class="hud-top-right">
-        <div class="hud-key-pill"><kbd>WASD</kbd> 移動</div>
-        <div class="hud-key-pill"><kbd>Enter</kbd> 調べる</div>
-        <div class="hud-key-pill"><kbd>E</kbd> 所持品</div>
         <div class="hud-key-pill pc-pill locked"><kbd>Space</kbd> PC未所持</div>
         <button type="button" class="hud-menu-btn">メニュー [Esc]</button>
         <button type="button" class="hud-mute-btn" title="効果音 ON/OFF">🔊</button>
