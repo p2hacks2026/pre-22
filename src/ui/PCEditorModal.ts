@@ -1,3 +1,7 @@
+/**
+ * プレイヤーが編集するスクリプトを選び、実行結果をゲームへ反映するPC画面。
+ * コード編集・ビルドログ・イベント別の検証結果をまとめて提示する。
+ */
 import { EDITABLE_SCRIPTS } from '../data/scripts';
 import type { SoundManager } from '../engine/SoundManager';
 import type {
@@ -290,6 +294,13 @@ export class PCEditorModal {
     const code = this.editor.getValue();
     this.codeBuffers.set(script.id, code);
 
+    // 実際の判定はスクリプトごとの execute が担当する。構文・実行エラーがないことと、
+    // イベントの不具合が直ったことは別で、後者は各イベントの状態変化や専用条件で決まる。
+    // 自室ドアは hasMasterKey == true を != true に変え、初期値falseで解錠する。
+    // サプライズと先輩は予想と実際を != で比べて surprise() を呼び出す。
+    // 告白は surprise()/stayCalm() の呼び出しを反映し、住民は通常3件を平常・魚だけ驚く状態が修正形。
+    // 警備は泥棒を arrest()、一般客を letPass()、コンビニは !isDelivered && stock > 0 で一度だけ渡す。
+    // 診断は !isNormal() で異常項目を数え、count != 0 で分類して3システム・430件を報告する。
     const result = script.execute(code, this.state);
 
     if (!result.success) {
@@ -304,6 +315,7 @@ export class PCEditorModal {
       return;
     }
 
+    // ビルド成功後も世界変化通知の有無を分け、診断レポートは専用UIへ渡す。
     if (result.systemDiagnostics) {
       this.callbacks.onSystemDiagnostics?.(result.systemDiagnostics);
     }

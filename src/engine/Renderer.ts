@@ -1,3 +1,7 @@
+/**
+ * タイルマップとキャラクター、操作対象の目印をCanvasへ描画するエンジン。
+ * プレイヤー追従カメラと画面前面の落下・着地エフェクトもここで合成する。
+ */
 import { CHARACTER_PALETTES, TILE_COLORS } from '../data/sprites';
 import type {
   Direction,
@@ -59,6 +63,7 @@ export class Renderer {
     ctx.fillRect(0, 0, viewW, viewH);
 
     // プレイヤー中心のカメラオフセット
+    // マップが画面より小さい場合は中央寄せし、大きい場合はマップ端で表示範囲を制限する。
     const mapPixelW = (map.layout[0]?.length ?? 1) * TILE_SIZE;
     const mapPixelH = map.layout.length * TILE_SIZE;
 
@@ -92,6 +97,7 @@ export class Renderer {
     );
 
     // 1. タイルマップ描画
+    // 続けてNPC→プレイヤー→調査対象を重ね、奥行きと操作対象を見分けやすくする。
     for (let ty = 0; ty < map.layout.length; ty++) {
       const row = map.layout[ty];
       for (let tx = 0; tx < row.length; tx++) {
@@ -168,6 +174,7 @@ export class Renderer {
   }
 
   private renderFishFall(viewW: number, viewH: number, timeMs: number): void {
+    // マップ描画後の画面座標で巨大な魚・着地影・衝撃波を重ね、終了時に完了通知を返す。
     const animation = this.fishFall;
     if (!animation) return;
 
@@ -372,6 +379,7 @@ export class Renderer {
     const y = ty * TILE_SIZE;
     const checker = (tx + ty) % 2 === 0;
 
+    // マップ固有の家具は共通タイル種別から描き分ける（町の自販機、店内の商品棚・レジ）。
     if (state.currentMapId === 'town' && kind === 'table') {
       this.drawVendingMachine(x, y);
       return;
@@ -688,6 +696,7 @@ export class Renderer {
         break;
       }
       case 'server_rack': {
+        // サーバーラックは筐体・棚・状態ランプを重ね、ランプだけを時間で点滅させる。
         ctx.fillStyle = checker
           ? TILE_COLORS.control_floor_a
           : TILE_COLORS.control_floor_b;
@@ -758,6 +767,7 @@ export class Renderer {
         break;
       }
       case 'birthday_cake': {
+        // テーブル面の上に台・ケーキ・クリーム・3本のろうそくを順に重ねて描く。
         ctx.fillStyle = TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         ctx.fillStyle = '#4b2e1b';
@@ -816,6 +826,7 @@ export class Renderer {
   }
 
   private drawVendingMachine(x: number, y: number): void {
+    // 自販機本体・商品窓・飲料・取出口をタイル内に重ねて描く。
     const ctx = this.ctx;
     ctx.fillStyle = '#64748b';
     ctx.fillRect(x + 5, y + 4, 38, 42);
@@ -845,6 +856,7 @@ export class Renderer {
   }
 
   private drawProductGondola(x: number, y: number): void {
+    // ゴンドラの棚板ごとに色の異なる商品を並べ、店内の商品棚として描く。
     const ctx = this.ctx;
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(x + 5, y + 5, 38, 37);
@@ -879,6 +891,7 @@ export class Renderer {
   }
 
   private drawCashRegister(x: number, y: number): void {
+    // レジ台・表示画面・キー部分を描き、店内の会計場所を表す。
     const ctx = this.ctx;
     ctx.fillStyle = '#78350f';
     ctx.fillRect(x + 4, y + 23, 40, 20);
@@ -899,6 +912,7 @@ export class Renderer {
   }
 
   private drawOfficeDesk(x: number, y: number, timeMs: number): void {
+    // オフィスの机上にPCを描き、画面の明滅で起動中の状態を表現する。
     const ctx = this.ctx;
     ctx.fillStyle = '#CBD5E1';
     ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);

@@ -1,3 +1,7 @@
+/**
+ * 所持アイテム一覧とプレイヤーの状態値を表示するインベントリUI。
+ * 選択中の品の画像・説明を詳細欄に切り替えて表示する。
+ */
 import { ITEMS } from '../data/items';
 import type { SoundManager } from '../engine/SoundManager';
 import type { GameState } from '../types/game';

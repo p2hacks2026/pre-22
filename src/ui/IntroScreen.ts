@@ -1,3 +1,7 @@
+/**
+ * ゲーム開始前にプレイヤーが起動スクリプトを編集・実行する導入画面。
+ * enterGameWorld() の呼び出しを確認してからゲーム世界への遷移演出を始める。
+ */
 import { EDITABLE_SCRIPTS } from '../data/scripts';
 import type { SoundManager } from '../engine/SoundManager';
 import type { GameState } from '../types/game';
@@ -100,6 +104,8 @@ export class IntroScreen {
 
   private runIntroCode(): void {
     const code = this.editor.getValue();
+    // 初期値 enterWorld=false のため、== を != に直すと条件が成立して enterGameWorld(developer) が呼ばれる。
+    // 実行自体が成功しても enterWorld 条件が成立せずAPIが呼ばれなければ、世界には遷移しない。
     const res = this.introScript.execute(code, this.state);
 
     if (!res.success) {

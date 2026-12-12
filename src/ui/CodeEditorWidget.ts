@@ -1,3 +1,7 @@
+/**
+ * PC画面と起動画面で共有する、手入力用コードエディタ。
+ * 行番号・簡易ハイライト・チュートリアル目印を入力内容と同期して描画する。
+ */
 import type { EditableScriptDefinition } from '../types/game';
 
 function escapeHtml(str: string): string {
