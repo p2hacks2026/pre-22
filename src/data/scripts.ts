@@ -484,7 +484,7 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
       state.hasPC &&
       state.currentMapId === 'control_room' &&
       state.controlRoom.diagnosticsStarted &&
-      !state.controlRoom.managementLogSeen,
+      state.controlRoom.managementLogSeen,
     initialCode: [
       'let errorCount = 0;        // 全システムのエラー総件数',
       'let abnormalSystems = 0;  // 異常が発生しているシステムの数',

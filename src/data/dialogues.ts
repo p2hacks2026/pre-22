@@ -112,6 +112,16 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     lines: [{ speaker: '一般客', text: 'こんにちはー' }],
   }),
 
+  control_room_direction: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '「一通りの不具合は直せたな。次は北側にある管制室へ行ってみよう。」',
+      },
+    ],
+  }),
+
   control_room_intro: () => ({
     sfx: 'talk',
     lines: [
@@ -141,6 +151,9 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           },
         ],
         eventId: 'open_system_diagnostics',
+        effect: (currentState) => {
+          currentState.controlRoom.managementLogSeen = true;
+        },
       };
     }
 

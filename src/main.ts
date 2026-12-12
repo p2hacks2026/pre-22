@@ -46,6 +46,7 @@ class AppController {
   private menuModal: GameMenuModal;
   private pendingConfessionReaction = false;
   private firstHomeExitDialogueSeen = false;
+  private controlRoomDirectionDialogueSeen = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -118,7 +119,9 @@ class AppController {
         ) {
           this.pendingConfessionReaction = false;
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
+          return;
         }
+        this.maybeShowControlRoomDirection();
       },
       onTriggerEnding: (endingId) => {
         this.showEnding(endingId);
@@ -191,6 +194,7 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.confession_event(this.state));
           return;
         }
+        this.maybeShowControlRoomDirection();
       },
       onWorldChanged: (notices) => {
         for (const msg of notices) {
@@ -392,6 +396,22 @@ class AppController {
     this.pcModal.open();
   }
 
+  private maybeShowControlRoomDirection(): void {
+    if (
+      this.controlRoomDirectionDialogueSeen ||
+      this.state.currentMapId === 'control_room' ||
+      !this.state.surpriseParty.girlSurprised ||
+      !this.state.confession.surprised ||
+      !this.state.overreactResidents.fixed ||
+      !this.state.kindGuard.fixed
+    ) {
+      return;
+    }
+
+    this.controlRoomDirectionDialogueSeen = true;
+    this.dialogueBox.show(DIALOGUES.control_room_direction(this.state));
+  }
+
   /** イントロから本編へ切り替え、最初のマップと操作案内を表示する。 */
   private enterRpgWorld(): void {
     this.screenMode = 'playing';
@@ -437,6 +457,7 @@ class AppController {
     this.menuModal.close();
     this.pendingConfessionReaction = false;
     this.firstHomeExitDialogueSeen = false;
+    this.controlRoomDirectionDialogueSeen = false;
     this.endingTransition.cancel();
     this.endingScreen.hide();
     this.hudEl.classList.add('hidden');
