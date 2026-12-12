@@ -662,8 +662,21 @@ export class Renderer {
         ctx.fillStyle = '#cbd0df';
         ctx.fillRect(cx + 7, cy + 16, 10, 12);
       }
-      ctx.fillStyle = p.accent;
-      ctx.fillRect(cx + 10, cy + 17, 4, 11);
+      if (paletteId === 'jewelry_guard') {
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(cx + 10, cy + 17, 4, 11);
+        if (p.accessory) {
+          ctx.strokeStyle = p.accessory;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + 4, cy + 17);
+          ctx.lineTo(cx + 17, cy + 29);
+          ctx.stroke();
+        }
+      } else if (paletteId !== 'jewelry_thief' && paletteId !== 'jewelry_customer') {
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(cx + 10, cy + 17, 4, 11);
+      }
     }
 
     if (partyGirl) {
@@ -712,7 +725,7 @@ export class Renderer {
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 8, cy + 17, 8, 3);
     } else if (paletteId === 'jewelry_guard') {
-      ctx.fillStyle = p.accent;
+      ctx.fillStyle = p.detail ?? p.accent;
       ctx.fillRect(cx + 3, cy + 17, 5, 5);
     } else if (paletteId === 'jewelry_thief') {
       ctx.fillStyle = p.accent;
@@ -774,12 +787,18 @@ export class Renderer {
       ctx.fillRect(cx + 6, cy, 5, 2);
       ctx.fillRect(cx + 14, cy + 1, 4, 2);
     } else if (paletteId === 'jewelry_guard') {
-      ctx.fillStyle = '#1e3a8a';
+      ctx.fillStyle = p.headwear ?? p.hair;
       ctx.fillRect(cx + 2, cy - 3, 20, 4);
       ctx.fillRect(cx + 6, cy - 6, 12, 4);
+      ctx.fillStyle = p.detail ?? p.accent;
+      ctx.fillRect(cx + 11, cy - 5, 3, 3);
     } else if (paletteId === 'jewelry_thief') {
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(cx + 5, cy + 8, 14, 4);
+      ctx.fillStyle = p.headwear ?? p.hair;
+      ctx.fillRect(cx + 2, cy - 2, 20, 7);
+      ctx.fillRect(cx + 2, cy + 4, 4, 11);
+      ctx.fillRect(cx + 18, cy + 4, 4, 11);
+      ctx.fillStyle = p.faceCover ?? p.headwear ?? p.hair;
+      ctx.fillRect(cx + 5, cy + 7, 14, 7);
     } else if (paletteId === 'jewelry_customer') {
       ctx.fillStyle = p.accent;
       ctx.fillRect(cx + 18, cy + 22, 5, 9);

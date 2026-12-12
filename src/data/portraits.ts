@@ -11,6 +11,9 @@ export const PORTRAITS: Record<string, string> = {
   kokuhakugirl_normal: '/portraits/kokuhakugirl-normal.png',
   kokuhakugirl_reaction: '/portraits/kokuhakugirl-reaction.png',
   konbini: '/portraits/konbini.png',
+  jewelry_customer_normal: '/portraits/housekiten_mob.png',
+  jewelry_thief_normal: '/portraits/dorobou.png',
+  jewelry_guard_normal: '/portraits/police.png',
 };
 
 export const SPEAKER_DEFAULT_PORTRAITS: Record<string, string> = {
@@ -22,4 +25,8 @@ export const SPEAKER_DEFAULT_PORTRAITS: Record<string, string> = {
   告白する男性: 'confession_man_normal',
   告白される女性: 'kokuhakugirl_normal',
   店員: 'konbini',
+  一般客: 'jewelry_customer_normal',
+  一般客2: 'jewelry_customer_normal',
+  泥棒: 'jewelry_thief_normal',
+  警備員: 'jewelry_guard_normal',
 };
