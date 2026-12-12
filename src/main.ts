@@ -318,6 +318,13 @@ class AppController {
       this.pcModal.open(undefined, preferredScriptId);
       return;
     }
+    if (
+      this.state.currentMapId === 'convenience_store' &&
+      this.state.convenienceStore.initialDialogueSeen
+    ) {
+      this.pcModal.open(undefined, 'convenience_store');
+      return;
+    }
     this.pcModal.open();
   }
 
@@ -332,7 +339,9 @@ class AppController {
       !this.state.overreactResidents.fixed ||
       !this.state.overreactResidents.reactionSeen ||
       !this.state.kindGuard.fixed ||
-      !this.state.kindGuard.reactionSeen
+      !this.state.kindGuard.reactionSeen ||
+      !this.state.convenienceStore.fixed ||
+      !this.state.convenienceStore.reactionSeen
     ) {
       return;
     }

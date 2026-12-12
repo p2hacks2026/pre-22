@@ -472,6 +472,93 @@ export const EDITABLE_SCRIPTS: EditableScriptDefinition[] = [
   },
 
   {
+    id: 'convenience_store',
+    fileName: 'convenience_store.js',
+    title: 'コンビニの商品受け渡し',
+    description: '商品を一つ渡した後、在庫に応じて受け渡しを終了するプログラム。',
+    isTutorial: false,
+    tutorialHint:
+      'do ～ while 文は、まず do の中の処理を一度実行し、その後、while の条件式が true である間、同じ処理を繰り返すものだよ！\nまた、&& は左右の条件が両方とも true のときに、条件式全体が true になるよ！\n現在のコードでは、「商品を渡し終えている」かつ「在庫が残っている」ときに、商品を渡す処理が繰り返されるようになっている。本来、商品を渡し終えたら処理は終了するはずだね。現在の条件式に問題がないか確認してみよう！',
+    unlockedWhen: (state) =>
+      state.hasPC && state.convenienceStore.initialDialogueSeen,
+    initialCode: [
+      '// 商品の在庫数',
+      'let stock = 100;',
+      '',
+      '// 商品を渡し終えたか',
+      'let isDelivered = false;',
+      '',
+      'do {',
+      '    giveItem();  // 商品を一つ渡す',
+      '    stock--;  // 在庫を1減らす',
+      '    isDelivered = true;  // 商品を渡し終えたかをtrueにする',
+      '} while (isDelivered && stock > 0);',
+    ].join('\n'),
+    execute: (userCode: string, state: GameState) => {
+      const deliveryCount = { value: 0 };
+      const verification: Record<string, unknown> = {};
+      const result = runCodeInSandbox({
+        code: [
+          userCode,
+          '',
+          'verification.stock = stock;',
+          'verification.isDelivered = isDelivered;',
+        ].join('\n'),
+        readonlyContext: {},
+        mutableContext: { verification },
+        apis: {
+          giveItem: () => {
+            deliveryCount.value++;
+            if (deliveryCount.value > 100) {
+              throw new Error('商品の受け渡し回数が上限を超えました。');
+            }
+          },
+        },
+      });
+
+      if (!result.ok) {
+        return {
+          success: false,
+          logs: result.logs,
+          errorMessage: result.error,
+          worldChangeNotices: [],
+        };
+      }
+
+      const whileCondition = userCode.match(/\bwhile\s*\(([^)]*)\)/)?.[1] ?? '';
+      const negatedDeliveryCondition =
+        /(?:!\s*isDelivered\b|isDelivered\s*={2,3}\s*false)\s*&&\s*stock\s*>\s*0/.test(
+          whileCondition
+        );
+      const wasFixed = state.convenienceStore.fixed;
+      state.convenienceStore.fixed =
+        negatedDeliveryCondition &&
+        deliveryCount.value === 1 &&
+        verification.stock === 99 &&
+        verification.isDelivered === true;
+      if (wasFixed !== state.convenienceStore.fixed) {
+        state.convenienceStore.reactionSeen = false;
+      }
+
+      return {
+        success: true,
+        logs: [
+          ...result.logs,
+          `[CONVENIENCE STORE] giveItem() calls = ${deliveryCount.value}`,
+          `[CONVENIENCE STORE] stock = ${String(verification.stock)}`,
+          `[CONVENIENCE STORE] isDelivered = ${String(verification.isDelivered)}`,
+          `[CONVENIENCE STORE] fixed = ${state.convenienceStore.fixed}`,
+        ],
+        worldChangeNotices: state.convenienceStore.fixed
+          ? wasFixed
+            ? []
+            : ['コンビニの商品受け渡しが正常になった！']
+          : [],
+      };
+    },
+  },
+
+  {
     // 端末から開くエラー検知スクリプト。コード内の条件式を実行し、件数を画面へ返す。
     id: 'system_diagnostics',
     fileName: 'system_diagnostics.js',

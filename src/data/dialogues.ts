@@ -104,6 +104,20 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   kind_guard_event: (state) => kindGuardDialogue(state),
 
+  convenience_store_clerk: (state) => convenienceStoreClerkDialogue(state),
+
+  convenience_store_customer: (state) => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '客',
+        text: state.convenienceStore.fixed
+          ? 'ありがとうございました。'
+          : 'すみません、レジお願いします。',
+      },
+    ],
+  }),
+
   kind_guard_thief: (state) => ({
     sfx: 'talk',
     lines: [
@@ -783,6 +797,90 @@ function kindGuardDialogue(state: GameState): InteractionResult {
     ],
     effect: (s) => {
       s.kindGuard.initialDialogueSeen = true;
+    },
+  };
+}
+
+function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
+  if (state.convenienceStore.fixed) {
+    if (state.convenienceStore.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '店員', text: 'いらっしゃいませー。' },
+          { speaker: '綾人', text: '（商品の受け渡しは正常になったようだ）' },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '客', text: 'すみません、レジお願いします。' },
+        { speaker: '店員', text: 'はい、150円になります。' },
+        { speaker: '客', text: '150円、現金で。あ、レシート大丈夫です。' },
+        { speaker: '店員', text: 'ありがとうございましたー' },
+        { speaker: 'シーン', text: '客が店を出ていく。' },
+        { speaker: '店員', text: '……。' },
+        { speaker: '店員', text: '…………。' },
+        { speaker: '綾人', text: 'どうしました？' },
+        { speaker: '店員', text: '売上が……' },
+        { speaker: '店員', text: '売上が150円もあります！' },
+        { speaker: '綾人', text: 'そんなに嬉しいですか！？' },
+        { speaker: '店員', text: '開店以来、初めての売上です！' },
+        { speaker: '綾人', text: '今までどうやって経営してたんですか！？' },
+        { speaker: '店員', text: '気合いです！' },
+        { speaker: '綾人', text: '……。' },
+      ],
+      effect: (currentState) => {
+        currentState.convenienceStore.reactionSeen = true;
+      },
+    };
+  }
+
+  if (state.convenienceStore.initialDialogueSeen) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '店員', text: '商品の受け渡しを終了する条件、分かりましたか？' },
+        { speaker: '綾人', text: '（コンビニのスクリプトを確認しよう）' },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '店員', text: 'あの、すみません！ 少し相談に乗っていただけませんか？' },
+      { speaker: '綾人', text: 'どうしました？' },
+      { speaker: '店員', text: '開店以来、商品の売上が全く伸びないんです' },
+      { speaker: '店員', text: 'それなのに、商品の在庫はどんどん減っていって……' },
+      { speaker: '綾人', text: 'それはおかしいですね' },
+      { speaker: '店員', text: '接客には自信があるんですけどねぇ……' },
+      { speaker: '店員', text: 'よかったら、何が悪いのか見ていただけませんか？' },
+      { speaker: '綾人', text: '分かりました' },
+      { speaker: 'シーン', text: '主人公は店員の接客を観察する。' },
+      { speaker: '客', text: 'すみません、レジお願いします' },
+      { speaker: '店員', text: 'はい、150円になります' },
+      { speaker: '客', text: '150円ね。支払いFUN payで' },
+      { speaker: '店員', text: 'ありがとうございます。こちらどうぞー' },
+      { speaker: '店員', text: 'こちらもどうぞ' },
+      { speaker: '客', text: 'え？' },
+      { speaker: '店員', text: 'これもどうぞ' },
+      { speaker: '店員', text: 'あちらの商品もどうぞー' },
+      { speaker: '客', text: 'いや、一つしか買ってないんですけど……' },
+      { speaker: '店員', text: 'こちらも持って行ってください' },
+      { speaker: '客', text: 'もう持てないです！！！' },
+      { speaker: 'シーン', text: '大量の商品を抱えた客が店を立ち去る。' },
+      { speaker: '綾人', text: '……今のお客さん、いくら払いました？' },
+      { speaker: '店員', text: '150円です' },
+      { speaker: '綾人', text: '何個渡しました？' },
+      { speaker: '店員', text: '在庫にあった分、全部です' },
+      { speaker: '綾人', text: 'そりゃ赤字になりますよ！！' },
+      { speaker: '綾人', text: '（商品の受け渡しを終了する条件がおかしくなっているのか？）' },
+    ],
+    effect: (currentState) => {
+      currentState.convenienceStore.initialDialogueSeen = true;
     },
   };
 }
