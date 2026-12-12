@@ -769,7 +769,6 @@ function kindGuardDialogue(state: GameState): InteractionResult {
         { speaker: '警備員', text: 'ごゆっくりご覧ください' },
         { speaker: '一般客2', text: 'すごい！！このお店、買い物できるようになってる！！' },
         { speaker: '綾人', text: 'それが本来の用途だからね' },
-        { speaker: 'シーン', text: '一般客2が店内に入る。' },
         { speaker: '警備員', text: 'ありがとうございます！これでもう店主に怒られずに済みそうです！' },
         { speaker: '警備員', text: 'これからはしっかりとお店を守っていきます！' },
         { speaker: '綾人', text: 'じゃあ今まで何を守ってたんですか！' },
