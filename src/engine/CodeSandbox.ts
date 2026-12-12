@@ -1,4 +1,8 @@
 /**
+ * プレイヤー記述コードの実行環境を限定し、ログと実行結果を返すエンジン補助。
+ * 読み取り専用データの凍結と、許可したAPI・状態だけを引数として渡す仕組みを担う。
+ */
+/**
  * プレイヤーがPC上で編集したJavaScriptコードを安全に実行するためのサンドボックス。
  * - window / document などの危険なグローバルへのアクセスを遮断
  * - 読み取り専用オブジェクト（player, world など）への直接代入を検出し、演算子書き換えを促す
@@ -54,6 +58,7 @@ function deepFreeze<T extends Record<string, unknown>>(obj: T): T {
 export function runCodeInSandbox(options: SandboxRunOptions): SandboxRunOutput {
   const logs: string[] = [];
 
+  // 空入力や禁止識別子は実行前に失敗として返し、ゲーム状態へ処理を進めない。
   if (!options.code.trim()) {
     return {
       ok: false,

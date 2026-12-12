@@ -1,3 +1,7 @@
+/**
+ * ゲーム内システム診断の走査数・エラー数・異常状態を表示するモーダル。
+ * システム別の比率バーと集計結果により、プレイヤーコードの診断出力を可視化する。
+ */
 import type { SystemDiagnosticsReport } from '../types/game';
 
 /** SYSTEM DIAGNOSTICS の走査結果を表・棒グラフ・総数で表示するモーダル。 */
@@ -152,6 +156,7 @@ export class SystemDiagnosticsModal {
     total.textContent = `${report.errorCount} 件`;
     status.append(resultHeading, totalLabel, total);
 
+    // 特定の大規模異常を検出した場合だけ、管理ログ確認を促す警告を追加する。
     if (report.abnormalSystems === 3 && report.errorCount === 430) {
       const warning = document.createElement('div');
       warning.className = 'diagnostics-warning';

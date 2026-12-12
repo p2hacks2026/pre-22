@@ -1,3 +1,11 @@
+/*
+ * ゲーム全体の画面制御を担い、タイトル・導入・本編・エンディングをつなぐ。
+ * GameEngineのマップ移動や操作イベントを受け取り、DialogueBoxや各種モーダルへ振り分ける。
+ * storyStateの進行フラグを参照・更新し、イベント状態に応じた案内と操作を制御する。
+ * Renderer、SoundManager、EndingTransitionなどを協調させ、ゲームの演出と結果表示を統括する。
+ */
+
+// ========================================== モジュールとゲーム画面の接続
 /**
  * ブラウザー画面、ゲームエンジン、各種UIを接続し、ゲーム全体の進行を管理する。
  */
@@ -25,6 +33,7 @@ import { TitleScreen } from './ui/TitleScreen';
 
 /** タイトルからゲーム本編、イベント分岐、エンディングまでの画面遷移を統括する。 */
 class AppController {
+  // 全画面・イベントで共有する進行状態。storyState.tsの初期値を起点に更新される。
   private state: GameState = createInitialGameState();
   private screenMode: ScreenMode = 'title';
   private sound = new SoundManager();
@@ -49,12 +58,14 @@ class AppController {
   private endingTransition: EndingTransition;
   private diagnosticsModal: SystemDiagnosticsModal;
   private menuModal: GameMenuModal;
+  // 一度だけ見せる誘導会話と、魚の落下演出中の入力抑止に使う一時フラグ。
   private firstHomeExitDialogueSeen = false;
   private controlRoomDirectionDialogueSeen = false;
   private surprisePartyGuidanceSeen = false;
   private fishFallActive = false;
   private pendingFishDialogue: InteractionResult | null = null;
 
+  // ========================================== UI・会話・エンジンの初期化
   constructor() {
     this.appEl = document.getElementById('app')!;
 
@@ -99,11 +110,13 @@ class AppController {
           this.introScreen.beginBootSequence();
           return;
         }
+        // NPC・端末の会話結果を受け、調査後や修正後に必要な次の画面・イベントへつなぐ。
         if (result.eventId === 'residential_fish_fall') {
           this.startResidentialFishFall();
           return;
         }
         this.refreshHud();
+        // 会話や再調査の完了を受けて、診断画面・先輩出現・コード編集の次段階へ進める。
         // 端末の案内を閉じたら診断スクリプトを選択したPCエディタへ移る。
         if (result.eventId === 'open_system_diagnostics') {
           this.pcModal.open(undefined, 'system_diagnostics');
@@ -126,6 +139,10 @@ class AppController {
           return;
         }
       },
+      // 会話側で決まったEnding IDを受け取り、ここでは条件を再判定せず演出へ渡す。
+      // 判定軸は先輩との最終選択、街の全修正・反応確認、先輩コードの修正有無。
+      // END1=街完了+先輩修正、END2=街完了+先輩未修正、END3=街未完了+先輩修正、END4=街未完了+先輩未修正。
+      // ここでは会話データ・ending定義で確定したIDを受け取り、条件を再判定せず演出へ渡す。
       onTriggerEnding: (endingId) => {
         this.showEnding(endingId);
       },
@@ -177,6 +194,7 @@ class AppController {
       onSystemDiagnostics: (report) => this.diagnosticsModal.open(report),
     });
 
+    // ========================================== マップ遷移と一度きりの誘導イベント
     this.inventoryModal = new InventoryModal(this.state, this.sound, () => {
       this.refreshHud();
     });
@@ -188,11 +206,14 @@ class AppController {
       onToggleInventory: () => this.inventoryModal.open(),
       onMapChanged: (map) => {
         this.updateAreaHud(map);
+        // 初回の町到着や未開始イベントへの入場を契機に会話を起動する。
+        // ローカルの既読フラグは同じ誘導の再表示を防ぎ、進行フラグはイベント自体の開始状態を保つ。
         if (map.id === 'town' && !this.firstHomeExitDialogueSeen) {
           this.firstHomeExitDialogueSeen = true;
           this.dialogueBox.show(DIALOGUES.first_home_exit(this.state));
         }
         if (map.id === 'town') {
+          // 全イベントの修正・反応確認が揃った後、管制室への案内を一度だけ表示する。
           this.maybeShowControlRoomDirection();
         }
         if (map.id === 'jewelry_shop') {
@@ -253,6 +274,7 @@ class AppController {
     this.engine.start();
   }
 
+  // ========================================== 入力の優先順位と画面モード制御
   private handleGlobalClick = (e: MouseEvent): void => {
     if (!this.fishFallActive) return;
     e.preventDefault();
@@ -346,6 +368,7 @@ class AppController {
     }
   };
 
+  // ========================================== タイトルから本編への導入
   private startIntro(playerName: string): void {
     this.state.playerStats.name = playerName.trim() || '綾人';
     this.sound.play('open_pc');
@@ -360,6 +383,7 @@ class AppController {
 
   /** 現在地やイベント進行に応じて、PCエディタで最初に開くスクリプトを選ぶ。 */
   private openPC(): void {
+    // 進行段階に応じて対象スクリプトを選択し、未調査・調査後・修正後の案内を適切に継続する。
     if (
       this.state.surpriseParty.phase === 'party_started' &&
       !this.state.surpriseParty.pcOpenedForParty
@@ -387,6 +411,7 @@ class AppController {
   }
 
   private maybeShowControlRoomDirection(): void {
+    // 関連イベントすべての修正と反応確認が完了していることを確認し、条件未達なら案内しない。
     if (
       this.controlRoomDirectionDialogueSeen ||
       this.state.currentMapId === 'control_room' ||
@@ -408,6 +433,7 @@ class AppController {
     this.dialogueBox.show(DIALOGUES.control_room_direction(this.state));
   }
 
+  // ========================================== インタラクト結果と魚の落下演出
   private showDialogue(result: InteractionResult): void {
     const fishSceneIndex =
       this.state.currentMapId === 'residential'
@@ -443,12 +469,14 @@ class AppController {
     this.fishFallActive = true;
     this.engine.clearMovementKeys();
     this.sound.play('impact');
+    // 落下中は操作を止め、アニメーション完了後に保留していた会話を再開する。
     this.renderer.startFishFall(() => {
       this.fishFallActive = false;
       this.dialogueBox.show(nextDialogue);
     });
   }
 
+  // ========================================== 本編開始とエンディング遷移
   /** イントロから本編へ切り替え、最初のマップと操作案内を表示する。 */
   private enterRpgWorld(): void {
     this.screenMode = 'playing';
@@ -481,11 +509,13 @@ class AppController {
     this.screenMode = 'ending';
     this.hudEl.classList.add('hidden');
     this.sound.playEnding(endingId);
+    // IDに対応する演出を先に再生し、完了コールバックでエピローグ画面へ切り替える。
     this.endingTransition.play(endingId, this.state, () => {
       this.endingScreen.show(endingId, this.state);
     });
   }
 
+  // ========================================== リスタートとHUD表示
   /** すべての分岐フラグとエディタ内容を初期化してタイトルへ戻る。 */
   private restartToTitle(): void {
     const fresh = createInitialGameState();

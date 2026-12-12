@@ -1,3 +1,7 @@
+/**
+ * ゲームで利用する全マップIDとマップ定義を集約し、マップ切り替え時の参照元となる。
+ * 新しいマップは個別ファイルで定義し、ここで import して MAPS に登録する。
+ */
 import type { MapDefinition } from '../../types/game';
 import { BEACH_MAP } from './beachMap';
 import { CONVENIENCE_STORE_MAP } from './convenienceStoreMap';

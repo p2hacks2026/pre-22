@@ -1,3 +1,7 @@
+/**
+ * エンディング本編へ切り替わる前の全画面演出を管理するUI。
+ * エンド別の色・粒子・診断ログを重ね、時間経過後に結果カードへ引き継ぐ。
+ */
 import { ENDINGS } from '../data/endings';
 import type { GameState } from '../types/game';
 
@@ -180,6 +184,7 @@ export class EndingTransition {
     this.codeEl.textContent = ending?.code ?? endingId.toUpperCase();
     this.captionEl.textContent = config.getCaption(state);
 
+    // 背景・粒子・中央の印とログを組み立て、設定された時間で幕とフェードを進める。
     this.populateParticles(config);
     this.scheduleLogs(config);
 

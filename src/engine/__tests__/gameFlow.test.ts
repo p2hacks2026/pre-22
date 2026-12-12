@@ -1,3 +1,7 @@
+/**
+ * スクリプト実行の制約、イベント進行、描画・演出データの整合性を検証するテスト。
+ * エンジンとUIが共有するゲームフローの主要な前提を確認する。
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { ENDINGS, isTownAllFixed, resolveEnding } from '../../data/endings';
 import { DIALOGUES } from '../../data/dialogues';

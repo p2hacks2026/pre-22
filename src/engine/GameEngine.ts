@@ -1,3 +1,7 @@
+/**
+ * マップ内のプレイヤー移動・衝突判定・調査イベントを進行させるエンジン。
+ * 入力、マップ遷移、オーバーレイ中の停止制御をまとめて Renderer へ状態を渡す。
+ */
 import { DIALOGUES } from '../data/dialogues';
 import { MAPS } from '../data/maps';
 import type {
@@ -262,6 +266,7 @@ export class GameEngine {
   }
 
   private checkCollision(map: MapDefinition, px: number, py: number): boolean {
+    // 描画上の全身ではなく足元の四隅をタイル座標へ変換し、壁・固体タイル・表示中NPCを調べる。
     const left = px + HITBOX_MARGIN;
     const right = px + TILE_SIZE - HITBOX_MARGIN;
     const top = py + HITBOX_MARGIN + 6;

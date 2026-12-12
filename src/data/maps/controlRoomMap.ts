@@ -1,3 +1,7 @@
+/**
+ * 世界管制室の舞台。サーバーラック、管理ログ端末、本棚、条件付きで現れる先輩NPCを配置する。
+ * タイル記号：# 石壁、. 管制室の床、p 通路、B 本棚、R サーバーラック、C 管理端末、D 町への扉。
+ */
 import type { MapDefinition } from '../../types/game';
 import { DIALOGUES } from '../dialogues';
 

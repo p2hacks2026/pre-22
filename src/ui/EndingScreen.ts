@@ -1,3 +1,7 @@
+/**
+ * エンディングの識別情報・タイトル・エピローグをカード形式で表示するUI。
+ * エピローグをプレイヤー状態に応じて生成し、タイトルへ戻る導線を提供する。
+ */
 import { ENDINGS } from '../data/endings';
 import type { GameState } from '../types/game';
 

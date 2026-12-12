@@ -1,3 +1,7 @@
+/**
+ * 会話本文・選択肢・左右の立ち絵を表示するダイアログUI。
+ * 行ごとの話者情報をもとに立ち絵を切り替え、会話終了時のイベントへつなぐ。
+ */
 import type { SoundManager } from '../engine/SoundManager';
 import type {
   DialogueChoice,
@@ -234,6 +238,7 @@ export class DialogueBox {
   }
 
   private renderPortrait(line: DialogueLine): void {
+    // 明示された消去指定や立ち絵のない話者では両枠を空にし、話者交代時は片側を使い回す。
     if (line.clearPortraits) {
       this.clearPortraits();
     }

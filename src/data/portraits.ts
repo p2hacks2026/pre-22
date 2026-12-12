@@ -1,3 +1,7 @@
+/**
+ * dialogue の portraitId と話者名から立ち絵画像URLへ対応付けるデータ。
+ * 画像は public/portraits/ 配下を参照し、未指定時の話者別既定キーもここで管理する。
+ */
 /** 会話・エンディングで利用する立ち絵URLと話者ごとの標準立ち絵を管理する。 */
 export const PORTRAITS: Record<string, string> = {
   ayato_normal: '/portraits/ayato_normal.png',

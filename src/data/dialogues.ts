@@ -1,3 +1,7 @@
+/**
+ * ゲーム内イベントの会話、状態に応じた分岐、演出トリガーを定義する。
+ * ルート条件は GameState、立ち絵差分は portraits.ts、エンディング判定は endings.ts を参照する。
+ */
 import type { GameState, InteractionResult } from '../types/game';
 import { isTownAllFixed } from './endings';
 
@@ -6,6 +10,7 @@ import { isTownAllFixed } from './endings';
  * state（ゲーム状態）を参照して、コード書き換え前後のセリフ変化や分岐を記述します。
  */
 export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> = {
+  // オフィス導入：未修正のゲームを調べる依頼を受けて自室へ向かう（この導入会話に修正後分岐はない）。
   office_senior: () => ({
     sfx: 'talk',
     lines: [
@@ -38,6 +43,8 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     ],
   }),
 
+  // パーティー：修正前は予想外でも少女が驚かず、修正後は祝福に驚いて成功する。
+  // 目隠し中・通常時・驚いた時で party_girl の立ち絵差分が切り替わる。
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [
@@ -112,14 +119,22 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     },
   }),
 
+  // 告白：修正前は告白に無反応、修正後は女性が驚いて会話が続く。
+  // 女性の通常立ち絵から kokuhakugirl_reaction へ切り替わり、右側に表示される。
   confession_event: (state) => confessionDialogue(state),
 
   confession_event_woman: (state) => confessionDialogue(state, true),
 
+  // 住宅街：修正前は平凡な出来事に過剰反応し、魚の落下には無反応。
+  // 修正後は日常の反応が落ち着き、魚の落下には住民が驚く。
   overreact_residents: (state) => overreactResidentsDialogue(state),
 
+  // 宝石店：修正前は客を逮捕し泥棒を見逃す。修正後は泥棒を止め、客に接客する。
+  // 会話後の警備員・客・泥棒の台詞も fixed 状態で切り替わる。
   kind_guard_event: (state) => kindGuardDialogue(state),
 
+  // コンビニ：修正前は支払い後に在庫を全て渡し、修正後は購入分だけ受け渡す。
+  // 客の立ち絵は konbini_kyaku を指定する会話行で表示される。
   convenience_store_clerk: (state) => convenienceStoreClerkDialogue(state),
 
   convenience_store_customer: (state) => ({
@@ -159,6 +174,8 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     ],
   }),
 
+  // 管制室・エンディング：診断結果と先輩の修正有無を経て複数の結末に分岐する。
+  // 街の全イベント修正状態も結末選択に影響し、先輩の反応差分を切り替える。
   control_room_direction: () => ({
     sfx: 'talk',
     lines: [
@@ -637,6 +654,7 @@ function seniorUnfixedReactionDialogue(state: GameState): InteractionResult {
   };
 }
 
+// 住宅街の分岐本体：固定後は平常会話になり、初回は魚の落下への反応も演出する。
 function overreactResidentsDialogue(state: GameState): InteractionResult {
   if (state.overreactResidents.fixed) {
     if (state.overreactResidents.reactionSeen) {
@@ -743,6 +761,7 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
   };
 }
 
+// 宝石店の分岐本体：初回観察、修正後の再演、以降の通常会話を状態で切り替える。
 function kindGuardDialogue(state: GameState): InteractionResult {
   if (state.kindGuard.fixed) {
     if (state.kindGuard.reactionSeen) {
@@ -824,6 +843,7 @@ function kindGuardDialogue(state: GameState): InteractionResult {
   };
 }
 
+// コンビニの分岐本体：初回の誤動作、修正後の会計成功、以降の通常会話を切り替える。
 function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
   if (state.convenienceStore.fixed) {
     if (state.convenienceStore.reactionSeen) {
@@ -930,6 +950,7 @@ function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
   };
 }
 
+// 告白の分岐本体：未修正時は淡白な応答、修正後は驚きの表情差分を表示する。
 function confessionDialogue(
   state: GameState,
   startedByWoman = false
@@ -1023,6 +1044,7 @@ function confessionDialogue(
 
 type PartySpeaker = 'girl' | 'friend' | 'guest';
 
+// パーティーの反応本体：少女の驚き状態で通常反応・成功時の台詞・祝賀演出を選ぶ。
 function surprisePartyResponse(
   state: GameState,
   speaker: PartySpeaker

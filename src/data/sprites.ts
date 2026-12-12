@@ -1,6 +1,8 @@
 /**
  * ドット絵スプライト・カラーパレット素材定義。
  * 外部PNG画像に差し替える前の仮素材として、VSCode上で色やドット配列を直接編集できます。
+ * フィールド上のキャラクター配色を管理し、party_girl・senior・confession_*・konbini_* などは立ち絵と色調を揃える。
+ * マップの NPC spriteId と CHARACTER_PALETTES のキーを対応させ、タイル色は TILE_COLORS で管理する。
  */
 
 export interface CharacterPalette {
