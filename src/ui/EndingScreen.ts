@@ -1,5 +1,4 @@
 import { ENDINGS } from '../data/endings';
-import { PORTRAITS } from '../data/portraits';
 import type { GameState } from '../types/game';
 
 /**
@@ -12,7 +11,6 @@ export class EndingScreen {
   private titleEl: HTMLElement;
   private subEl: HTMLElement;
   private bodyEl: HTMLElement;
-  private portraitEl: HTMLImageElement;
 
   /** エンディング結果カードと、タイトルへ戻る操作を生成する。 */
   constructor(onRestart: () => void) {
@@ -31,11 +29,6 @@ export class EndingScreen {
     this.titleEl = document.createElement('h2');
     this.titleEl.className = 'ending-title';
 
-    this.portraitEl = document.createElement('img');
-    this.portraitEl.className = 'ending-portrait';
-    this.portraitEl.alt = '';
-    this.portraitEl.hidden = true;
-
     this.bodyEl = document.createElement('div');
     this.bodyEl.className = 'ending-body';
 
@@ -49,14 +42,13 @@ export class EndingScreen {
       this.codeEl,
       this.subEl,
       this.titleEl,
-      this.portraitEl,
       this.bodyEl,
       restartBtn
     );
     this.root.appendChild(card);
   }
 
-  /** IDに対応するタイトル・立ち絵・エピローグを差し込み、カードを表示する。 */
+  /** IDに対応するタイトル・エピローグを差し込み、カードを表示する。 */
   public show(endingId: string, state: GameState): void {
     const ending = ENDINGS.find((e) => e.id === endingId) ?? ENDINGS[0];
     this.root.dataset.ending = ending.id;
@@ -65,20 +57,6 @@ export class EndingScreen {
     this.codeEl.style.color = ending.themeColor;
     this.subEl.textContent = ending.subtitle;
     this.titleEl.textContent = ending.title;
-    this.portraitEl.onerror = () => {
-      this.portraitEl.hidden = true;
-      this.portraitEl.removeAttribute('src');
-    };
-    const portraitUrl = ending.portraitId
-      ? PORTRAITS[ending.portraitId]
-      : undefined;
-    if (portraitUrl) {
-      this.portraitEl.src = portraitUrl;
-      this.portraitEl.hidden = false;
-    } else {
-      this.portraitEl.hidden = true;
-      this.portraitEl.removeAttribute('src');
-    }
 
     // エピローグは文字列として挿入し、HTMLとして解釈させない。
     this.bodyEl.innerHTML = '';

@@ -42,7 +42,7 @@ export const CONVENIENCE_STORE_MAP: MapDefinition = {
       tx: 9,
       ty: 8,
       dir: 'left',
-      spriteId: 'jewelry_customer',
+      spriteId: 'konbini_customer',
       dialogueId: 'convenience_store_customer',
     },
   ],

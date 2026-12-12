@@ -1260,20 +1260,6 @@ kbd {
     0 0 42px color-mix(in srgb, var(--ending-accent, #38bdf8) 16%, transparent);
 }
 
-.ending-portrait {
-  display: block;
-  width: auto;
-  max-width: min(220px, 70%);
-  max-height: clamp(72px, 16vh, 144px);
-  object-fit: contain;
-  margin: 0 auto 12px;
-  border-radius: 8px;
-}
-
-.ending-portrait[hidden] {
-  display: none;
-}
-
 .ending-screen.ending-enter .ending-card {
   animation: endingCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1348,11 +1334,6 @@ kbd {
   .ending-card {
     max-height: calc(100vh - 16px);
     padding: 12px 16px;
-  }
-
-  .ending-portrait {
-    max-height: 72px;
-    margin-bottom: 8px;
   }
 
   .ending-title {
