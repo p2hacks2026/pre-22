@@ -46,6 +46,7 @@ class AppController {
   private menuModal: GameMenuModal;
   private firstHomeExitDialogueSeen = false;
   private controlRoomDirectionDialogueSeen = false;
+  private surprisePartyGuidanceSeen = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -122,16 +123,40 @@ class AppController {
     this.diagnosticsModal = new SystemDiagnosticsModal();
     this.pcModal = new PCEditorModal(this.state, this.sound, {
       onClose: (diagnosticsRan) => {
-        this.refreshHud();
-        if (
-          diagnosticsRan &&
-          this.state.currentMapId === 'control_room' &&
-          this.state.controlRoom.lastDiagnostics
-        ) {
-          this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
-          return;
-        }
-      },
+  this.refreshHud();
+
+  // サプライズパーティー修正後の案内
+  if (
+    this.state.surpriseParty.phase === 'fixed' &&
+    !this.surprisePartyGuidanceSeen
+  ) {
+    this.surprisePartyGuidanceSeen = true;
+
+    this.dialogueBox.show({
+      sfx: 'talk',
+      lines: [
+        {
+          speaker: '綾人',
+          text: '（これでコードは直ったはず）',
+        },
+        {
+          speaker: '綾人',
+          text: '（もう一度、少女に話しかけてみよう）',
+        },
+      ],
+    });
+    return;
+  }
+
+  if (
+    diagnosticsRan &&
+    this.state.currentMapId === 'control_room' &&
+    this.state.controlRoom.lastDiagnostics
+  ) {
+    this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
+    return;
+  }
+},
       onWorldChanged: (notices) => {
         for (const msg of notices) {
           this.showToast(msg);
@@ -401,6 +426,7 @@ class AppController {
     this.menuModal.close();
     this.firstHomeExitDialogueSeen = false;
     this.controlRoomDirectionDialogueSeen = false;
+    this.surprisePartyGuidanceSeen = false;
     this.endingTransition.cancel();
     this.endingScreen.hide();
     this.hudEl.classList.add('hidden');
