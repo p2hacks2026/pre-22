@@ -19,6 +19,7 @@
 - 実際の開発環境に近いUI
 - 初心者にやさしい難易度設計
 - 正解は一つだけじゃない（こちらも把握してない解法があるかも？）
+- Web上であそべます！（https://pre-22.vercel.app/）
 
 ## スクリーンショット(任意)
 <img width="490" height="382" alt="スクリーンショット 2026-12-12 215909" src="https://github.com/user-attachments/assets/839f9bb3-0082-49d4-9365-7e0b71ab9b6b" />
