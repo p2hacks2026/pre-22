@@ -46,11 +46,14 @@
 - HTML/CSS
 
 ### 利用したフレームワーク・ライブラリ
-- ここには利用したフレームワークやライブラリを書きます。
+- Vite
+- Vitest
 
 ### その他開発に使用したツール・サービス
 - GitHub
 - GitHub copilot
+- Web Audio API
+- HTML5 Canvas
 - figma
 - Canva
 - Discode
