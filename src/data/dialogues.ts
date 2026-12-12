@@ -189,7 +189,7 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     },
   }),
 
-  /** 端末を調べた時、診断未完了ならエディタを開き、完了後はログを表示する。 */
+  /** 端末の診断状態と先輩出現状態に応じて管理ログを表示する。 */
   control_room_log: (state) => {
     if (!state.controlRoom.diagnosticsComplete) {
       return {
@@ -207,21 +207,28 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
       };
     }
 
+    if (state.controlRoom.seniorAvailable) {
+      return {
+        sfx: 'talk',
+        lines: [{ speaker: '管理ログ端末', text: '再調査は完了している。' }],
+      };
+    }
+
     return {
       sfx: 'unlock',
       lines: [
         {
           speaker: '管理ログ',
-          text: '昨日 不要な記号を削除しました。 変更者：先輩',
+          text: '不要な記号を削除しました。変更者：先輩',
         },
         {
           speaker: '綾人',
-          text: '「昨日 不要な記号を削除しました。 変更者：先輩」……って、もしかして「！」のことか！？',
+          text: 'やっぱり先輩かよ！！！！',
         },
       ],
+      eventId: 'control_room_reinspection_complete',
       effect: (currentState) => {
         currentState.controlRoom.managementLogSeen = true;
-        currentState.controlRoom.seniorAvailable = true;
       },
     };
   },
@@ -363,13 +370,8 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
         },
         {
           speaker: '綾人',
-          text: '昨日コードを整理したって言ってた先輩……管理ログ端末を調べてみよう。',
+          text: '昨日コードを整理したって言ってた先輩……もう一度管理ログを調べてみよう。',
         },
-        {
-          speaker: '綾人',
-          text: 'これって、全部の「！」を削除するコードじゃん！',
-        },
-        { speaker: '綾人', text: 'やっぱり先輩かよ！！！！！' },
       ],
     };
   }

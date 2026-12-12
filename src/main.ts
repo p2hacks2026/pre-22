@@ -97,6 +97,10 @@ class AppController {
           this.pcModal.open(undefined, 'system_diagnostics');
           return;
         }
+        if (result.eventId === 'control_room_reinspection_complete') {
+          this.state.controlRoom.seniorAvailable = true;
+          return;
+        }
         if (
           this.state.controlRoom.seniorCodeUnlocked &&
           !this.state.controlRoom.seniorScriptOpened
