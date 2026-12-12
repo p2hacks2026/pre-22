@@ -12,7 +12,7 @@ export class TitleScreen {
     this.root.innerHTML = `
       <div class="title-card">
         <div class="title-eyebrow">INTERACTIVE PROGRAMMING RPG</div>
-        <h1 class="title-logo"><span class="bang">!</span>WORLD</h1>
+        <h1 class="title-logo"><span class="bang">!</span>NVERT</h1>
         <p class="title-tagline">記号を変えれば、物語が変わる。</p>
         <label class="title-name-field">
           主人公の名前
