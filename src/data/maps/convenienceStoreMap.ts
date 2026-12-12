@@ -13,7 +13,7 @@ export const CONVENIENCE_STORE_MAP: MapDefinition = {
     '#..SS....SS......#',
     '#................#',
     '#..SS....SS......#',
-    '#....CCCCCC......#',
+    '#......K.........#',
     '#................#',
     '#................#',
     '#................#',
@@ -23,7 +23,7 @@ export const CONVENIENCE_STORE_MAP: MapDefinition = {
     '#': { kind: 'wall_room', solid: true },
     '.': { kind: 'floor_wood', solid: false },
     S: { kind: 'bookshelf', solid: true },
-    C: { kind: 'jewelry_showcase', solid: true },
+    K: { kind: 'desk', solid: true },
     D: { kind: 'house_door', solid: true },
   },
   npcs: [

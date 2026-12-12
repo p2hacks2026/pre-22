@@ -151,6 +151,22 @@ export class Renderer {
     const y = ty * TILE_SIZE;
     const checker = (tx + ty) % 2 === 0;
 
+    if (state.currentMapId === 'town' && kind === 'table') {
+      this.drawVendingMachine(x, y);
+      return;
+    }
+
+    if (state.currentMapId === 'convenience_store') {
+      if (kind === 'bookshelf') {
+        this.drawProductGondola(x, y);
+        return;
+      }
+      if (kind === 'desk') {
+        this.drawCashRegister(x, y);
+        return;
+      }
+    }
+
     switch (kind) {
       case 'floor_wood': {
         if (state.currentMapId === 'office') {
@@ -576,6 +592,89 @@ export class Renderer {
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
       }
     }
+  }
+
+  private drawVendingMachine(x: number, y: number): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(x + 5, y + 4, 38, 42);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + 8, y + 6, 32, 34);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(x + 11, y + 9, 26, 19);
+
+    const drinks = ['#ef4444', '#f59e0b', '#22c55e', '#38bdf8'];
+    for (let index = 0; index < drinks.length; index++) {
+      const drinkX = x + 13 + (index % 2) * 11;
+      const drinkY = y + 11 + Math.floor(index / 2) * 8;
+      ctx.fillStyle = drinks[index];
+      ctx.fillRect(drinkX, drinkY, 7, 6);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(drinkX + 2, drinkY + 1, 3, 2);
+    }
+
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 30, y + 10, 5, 15);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x + 12, y + 31, 13, 6);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x + 15, y + 33, 7, 2);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x + 8, y + 41, 32, 3);
+  }
+
+  private drawProductGondola(x: number, y: number): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + 5, y + 5, 38, 37);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x + 7, y + 7, 34, 3);
+    ctx.fillRect(x + 7, y + 18, 34, 3);
+    ctx.fillRect(x + 7, y + 29, 34, 3);
+    ctx.fillRect(x + 7, y + 39, 34, 3);
+
+    const productColors = [
+      '#f97316',
+      '#22c55e',
+      '#3b82f6',
+      '#e11d48',
+      '#facc15',
+      '#a855f7',
+    ];
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 5; column++) {
+        const productX = x + 9 + column * 6;
+        const productY = y + 11 + row * 11;
+        ctx.fillStyle = productColors[(row * 2 + column) % productColors.length];
+        ctx.fillRect(productX, productY, 5, 6);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(productX + 1, productY + 1, 2, 1);
+      }
+    }
+
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(x + 8, y + 42, 4, 4);
+    ctx.fillRect(x + 36, y + 42, 4, 4);
+  }
+
+  private drawCashRegister(x: number, y: number): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(x + 4, y + 23, 40, 20);
+    ctx.fillStyle = '#d6a36d';
+    ctx.fillRect(x + 4, y + 20, 40, 5);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x + 22, y + 7, 17, 13);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(x + 24, y + 9, 13, 8);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(x + 8, y + 28, 22, 8);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x + 10, y + 30, 18, 4);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x + 33, y + 25, 8, 8);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(x + 35, y + 27, 4, 2);
   }
 
   private drawOfficeDesk(x: number, y: number, timeMs: number): void {
