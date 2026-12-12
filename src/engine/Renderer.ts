@@ -153,6 +153,13 @@ export class Renderer {
 
     switch (kind) {
       case 'floor_wood': {
+        if (state.currentMapId === 'office') {
+          ctx.fillStyle = checker ? '#F1F5F9' : '#CBD5E1';
+          ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.fillRect(x, y + TILE_SIZE - 1, TILE_SIZE, 1);
+          break;
+        }
         ctx.fillStyle = checker
           ? TILE_COLORS.floor_wood_a
           : TILE_COLORS.floor_wood_b;
@@ -170,6 +177,15 @@ export class Renderer {
         break;
       }
       case 'wall_room': {
+        if (state.currentMapId === 'office') {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, TILE_SIZE * 0.35);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x, y + TILE_SIZE * 0.65, TILE_SIZE, 2);
+          break;
+        }
         ctx.fillStyle = TILE_COLORS.wall_room_top;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE * 0.65);
         ctx.fillStyle = TILE_COLORS.wall_room_front;
@@ -200,9 +216,11 @@ export class Renderer {
         break;
       }
       case 'bookshelf': {
-        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillStyle =
+          state.currentMapId === 'office' ? '#CBD5E1' : TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = '#5c3a21';
+        ctx.fillStyle =
+          state.currentMapId === 'office' ? '#E2E8F0' : '#5c3a21';
         ctx.fillRect(x + 3, y + 2, TILE_SIZE - 6, TILE_SIZE - 4);
         const bookColors = ['#ef4444', '#38bdf8', '#facc15', '#4ade80'];
         for (let i = 0; i < 4; i++) {
@@ -214,6 +232,10 @@ export class Renderer {
         break;
       }
       case 'desk': {
+        if (state.currentMapId === 'office') {
+          this.drawOfficeDesk(x, y, timeMs);
+          break;
+        }
         ctx.fillStyle = TILE_COLORS.floor_wood_b;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         ctx.fillStyle = '#785233';
@@ -436,6 +458,10 @@ export class Renderer {
         break;
       }
       case 'table': {
+        if (state.currentMapId === 'office') {
+          this.drawOfficeDesk(x, y, timeMs);
+          break;
+        }
         ctx.fillStyle = TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         ctx.fillStyle = '#4b2e1b';
@@ -447,7 +473,8 @@ export class Renderer {
         break;
       }
       case 'potted_plant': {
-        ctx.fillStyle = TILE_COLORS.floor_wood_a;
+        ctx.fillStyle =
+          state.currentMapId === 'office' ? '#F1F5F9' : TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         ctx.fillStyle = '#9a3412';
         ctx.fillRect(x + 13, y + 29, 22, 12);
@@ -465,20 +492,26 @@ export class Renderer {
       case 'birthday_cake': {
         ctx.fillStyle = TILE_COLORS.floor_wood_a;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#4b2e1b';
+        ctx.fillRect(x + 8, y + 9, 32, 32);
+        ctx.fillStyle = '#b77945';
+        ctx.fillRect(x + 5, y + 5, 38, 28);
+        ctx.fillStyle = '#d6a36d';
+        ctx.fillRect(x + 8, y + 8, 32, 3);
         ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(x + 8, y + 31, 32, 5);
+        ctx.fillRect(x + 12, y + 27, 24, 5);
         ctx.fillStyle = '#f9a8d4';
-        ctx.fillRect(x + 12, y + 17, 24, 15);
+        ctx.fillRect(x + 13, y + 16, 22, 12);
         ctx.fillStyle = '#fff1f2';
-        ctx.fillRect(x + 10, y + 14, 28, 6);
+        ctx.fillRect(x + 11, y + 13, 26, 5);
         ctx.fillStyle = '#facc15';
-        ctx.fillRect(x + 16, y + 7, 3, 8);
-        ctx.fillRect(x + 23, y + 5, 3, 10);
-        ctx.fillRect(x + 30, y + 7, 3, 8);
+        ctx.fillRect(x + 16, y + 6, 3, 8);
+        ctx.fillRect(x + 23, y + 4, 3, 10);
+        ctx.fillRect(x + 30, y + 6, 3, 8);
         ctx.fillStyle = '#fb7185';
-        ctx.fillRect(x + 16, y + 5, 3, 3);
-        ctx.fillRect(x + 23, y + 3, 3, 3);
-        ctx.fillRect(x + 30, y + 5, 3, 3);
+        ctx.fillRect(x + 16, y + 4, 3, 3);
+        ctx.fillRect(x + 23, y + 2, 3, 3);
+        ctx.fillRect(x + 30, y + 4, 3, 3);
         break;
       }
       case 'house_front': {
@@ -512,6 +545,32 @@ export class Renderer {
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
       }
     }
+  }
+
+  private drawOfficeDesk(x: number, y: number, timeMs: number): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(x + 3, y + 5, TILE_SIZE - 6, 28);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillRect(x + 3, y + 30, TILE_SIZE - 6, 4);
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(x + 7, y + 34, 4, 10);
+    ctx.fillRect(x + 37, y + 34, 4, 10);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 12, y + 8, 24, 15);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(x + 14, y + 10, 20, 11);
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(x + 16, y + 12, 16, 2);
+    ctx.fillStyle = `rgba(125, 211, 252, ${0.72 + 0.12 * Math.sin(timeMs / 300)})`;
+    ctx.fillRect(x + 16, y + 16, 12, 2);
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(x + 22, y + 23, 4, 3);
+    ctx.fillRect(x + 17, y + 26, 14, 2);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x + 13, y + 28, 22, 3);
   }
 
   private drawCharacter(
