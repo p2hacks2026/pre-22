@@ -21,6 +21,7 @@ export interface HighlightTarget {
  */
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
+  private fishFall: { startedAt: number; onComplete: () => void } | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
@@ -36,6 +37,10 @@ export class Renderer {
     this.canvas.height = Math.floor(height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
+  }
+
+  public startFishFall(onComplete: () => void): void {
+    this.fishFall = { startedAt: performance.now(), onComplete };
   }
 
   public render(
@@ -72,8 +77,19 @@ export class Renderer {
       camY = Math.max(-48, Math.min(camY, mapPixelH - viewH + 48));
     }
 
+    const fishFallElapsed = this.fishFall
+      ? timeMs - this.fishFall.startedAt
+      : null;
+    const shake =
+      fishFallElapsed !== null
+        ? this.getFishFallShake(fishFallElapsed)
+        : { x: 0, y: 0 };
+
     ctx.save();
-    ctx.translate(-Math.round(camX), -Math.round(camY));
+    ctx.translate(
+      -Math.round(camX) + shake.x,
+      -Math.round(camY) + shake.y
+    );
 
     // 1. タイルマップ描画
     for (let ty = 0; ty < map.layout.length; ty++) {
@@ -137,6 +153,211 @@ export class Renderer {
 
     ctx.restore();
 
+    this.renderFishFall(viewW, viewH, timeMs);
+  }
+
+  private getFishFallShake(elapsed: number): { x: number; y: number } {
+    const impactElapsed = elapsed - 1200;
+    if (impactElapsed < 0 || impactElapsed > 240) return { x: 0, y: 0 };
+
+    const strength = (1 - impactElapsed / 240) * 5;
+    return {
+      x: Math.sin(impactElapsed / 13) * strength,
+      y: Math.cos(impactElapsed / 11) * strength * 0.55,
+    };
+  }
+
+  private renderFishFall(viewW: number, viewH: number, timeMs: number): void {
+    const animation = this.fishFall;
+    if (!animation) return;
+
+    const elapsed = timeMs - animation.startedAt;
+    const fallDuration = 1200;
+    const impactDuration = 650;
+    if (elapsed >= fallDuration + impactDuration) {
+      this.fishFall = null;
+      animation.onComplete();
+      return;
+    }
+
+    const ctx = this.ctx;
+    const impactElapsed = elapsed - fallDuration;
+    const landingY = viewH * 0.76;
+    const fishWidth = 192;
+    const fishHeight = 96;
+    const centerX = viewW / 2;
+    const progress = Math.max(0, Math.min(1, elapsed / fallDuration));
+    const fallEase = progress * progress;
+    const centerY = -fishHeight + (landingY + fishHeight / 2) * fallEase;
+
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `rgba(15, 23, 42, ${0.08 + progress * 0.22})`;
+    ctx.beginPath();
+    ctx.ellipse(
+      centerX,
+      landingY + 10,
+      18 + progress * 80,
+      6 + progress * 15,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    if (elapsed <= fallDuration + 360) {
+      const fade = Math.max(0, 1 - Math.max(0, impactElapsed - 140) / 220);
+      const wobble = Math.sin(elapsed / 105) * (1 - progress) * 0.045;
+      this.drawGiantFish(
+        centerX,
+        Math.min(centerY, landingY - fishHeight / 2),
+        fishWidth,
+        fishHeight,
+        wobble,
+        fade
+      );
+    }
+
+    if (impactElapsed >= 0) {
+      this.drawFishImpact(ctx, centerX, landingY, impactElapsed);
+    }
+    ctx.restore();
+  }
+
+  private drawGiantFish(
+    centerX: number,
+    centerY: number,
+    width: number,
+    height: number,
+    rotation: number,
+    alpha: number
+  ): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(Math.round(centerX), Math.round(centerY));
+    ctx.rotate(rotation);
+    ctx.scale(width / 192, height / 96);
+
+    ctx.fillStyle = '#245b78';
+    ctx.beginPath();
+    ctx.moveTo(-60, 0);
+    ctx.lineTo(-94, -31);
+    ctx.lineTo(-79, 0);
+    ctx.lineTo(-94, 31);
+    ctx.lineTo(-58, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#76c5dc';
+    ctx.beginPath();
+    ctx.moveTo(-67, 0);
+    ctx.lineTo(-89, -23);
+    ctx.lineTo(-80, -1);
+    ctx.lineTo(-88, 23);
+    ctx.lineTo(-62, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#397f9f';
+    ctx.beginPath();
+    ctx.moveTo(-77, 0);
+    ctx.bezierCurveTo(-59, -35, 18, -44, 66, -22);
+    ctx.lineTo(91, -7);
+    ctx.lineTo(96, 0);
+    ctx.lineTo(91, 7);
+    ctx.lineTo(66, 22);
+    ctx.bezierCurveTo(18, 44, -59, 35, -77, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#b7e6ed';
+    ctx.beginPath();
+    ctx.moveTo(-67, -4);
+    ctx.bezierCurveTo(-47, -31, 20, -35, 65, -17);
+    ctx.lineTo(84, -6);
+    ctx.bezierCurveTo(42, -13, -24, -12, -67, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#2c6785';
+    ctx.beginPath();
+    ctx.moveTo(-54, 17);
+    ctx.bezierCurveTo(-12, 31, 36, 27, 68, 13);
+    ctx.lineTo(83, 6);
+    ctx.bezierCurveTo(52, 33, -16, 40, -54, 17);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#245b78';
+    ctx.beginPath();
+    ctx.moveTo(-16, -30);
+    ctx.lineTo(4, -48);
+    ctx.lineTo(15, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6, 21);
+    ctx.lineTo(34, 43);
+    ctx.lineTo(47, 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#74c5d8';
+    ctx.beginPath();
+    ctx.moveTo(13, 20);
+    ctx.lineTo(31, 36);
+    ctx.lineTo(39, 19);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#245b78';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(54, -20);
+    ctx.quadraticCurveTo(44, 0, 54, 20);
+    ctx.stroke();
+    ctx.fillStyle = '#eafcff';
+    ctx.fillRect(68, -16, 17, 5);
+    ctx.fillRect(77, -9, 10, 4);
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(72, -3, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#102a43';
+    ctx.fillRect(73, -5, 3, 5);
+    ctx.strokeStyle = '#173f57';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(82, 9);
+    ctx.lineTo(94, 5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  private drawFishImpact(
+    ctx: CanvasRenderingContext2D,
+    centerX: number,
+    groundY: number,
+    elapsed: number
+  ): void {
+    const progress = Math.min(1, elapsed / 560);
+    const ringWidth = 24 + progress * 112;
+    ctx.strokeStyle = `rgba(191, 235, 244, ${1 - progress})`;
+    ctx.lineWidth = 4 - progress * 2;
+    ctx.beginPath();
+    ctx.ellipse(centerX, groundY + 4, ringWidth, 8 + progress * 13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let i = 0; i < 12; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const step = Math.floor(i / 2);
+      const travel = 12 + progress * (34 + step * 6);
+      const x = centerX + side * travel;
+      const y = groundY - Math.max(0, 1 - progress * 1.5) * (10 + step * 4);
+      ctx.globalAlpha = Math.max(0, 1 - progress);
+      ctx.fillStyle = i % 3 === 0 ? '#8dd8e8' : '#c9b18a';
+      ctx.fillRect(Math.round(x), Math.round(y), 5 + (i % 3), 4 + (i % 2) * 2);
+    }
+    ctx.globalAlpha = 1;
   }
 
   private drawTile(

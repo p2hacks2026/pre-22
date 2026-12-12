@@ -7,7 +7,12 @@ import { GameEngine } from './engine/GameEngine';
 import { Renderer } from './engine/Renderer';
 import { SoundManager } from './engine/SoundManager';
 import './styles.css';
-import type { GameState, MapDefinition, ScreenMode } from './types/game';
+import type {
+  GameState,
+  InteractionResult,
+  MapDefinition,
+  ScreenMode,
+} from './types/game';
 import { DialogueBox } from './ui/DialogueBox';
 import { EndingScreen } from './ui/EndingScreen';
 import { EndingTransition } from './ui/EndingTransition';
@@ -47,6 +52,8 @@ class AppController {
   private firstHomeExitDialogueSeen = false;
   private controlRoomDirectionDialogueSeen = false;
   private surprisePartyGuidanceSeen = false;
+  private fishFallActive = false;
+  private pendingFishDialogue: InteractionResult | null = null;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -90,6 +97,10 @@ class AppController {
         if (this.screenMode === 'intro') {
           this.dialogueBox.root.style.zIndex = '';
           this.introScreen.beginBootSequence();
+          return;
+        }
+        if (result.eventId === 'residential_fish_fall') {
+          this.startResidentialFishFall();
           return;
         }
         this.refreshHud();
@@ -172,7 +183,7 @@ class AppController {
     this.menuModal = new GameMenuModal(() => this.restartToTitle());
 
     this.engine = new GameEngine(this.state, this.renderer, this.sound, {
-      onOpenDialogue: (result) => this.dialogueBox.show(result),
+      onOpenDialogue: (result) => this.showDialogue(result),
       onTogglePC: () => this.openPC(),
       onToggleInventory: () => this.inventoryModal.open(),
       onMapChanged: (map) => {
@@ -205,7 +216,8 @@ class AppController {
         this.diagnosticsModal.openState ||
         this.pcModal.openState ||
         this.inventoryModal.openState ||
-        this.menuModal.openState,
+        this.menuModal.openState ||
+        this.fishFallActive,
     });
 
     this.titleScreen = new TitleScreen((playerName) =>
@@ -235,8 +247,17 @@ class AppController {
     window.addEventListener('keydown', this.handleGlobalKeyDown, {
       capture: true,
     });
+    window.addEventListener('click', this.handleGlobalClick, {
+      capture: true,
+    });
     this.engine.start();
   }
+
+  private handleGlobalClick = (e: MouseEvent): void => {
+    if (!this.fishFallActive) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
 
   private handleGlobalKeyDown = (e: KeyboardEvent): void => {
     const isEnter = e.code === 'Enter' || e.code === 'NumpadEnter';
@@ -257,6 +278,12 @@ class AppController {
     }
 
     if (this.screenMode !== 'playing') return;
+
+    if (this.fishFallActive) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
 
     if (this.diagnosticsModal.openState) {
       this.diagnosticsModal.handleKeyDown(e);
@@ -379,6 +406,47 @@ class AppController {
 
     this.controlRoomDirectionDialogueSeen = true;
     this.dialogueBox.show(DIALOGUES.control_room_direction(this.state));
+  }
+
+  private showDialogue(result: InteractionResult): void {
+    const fishSceneIndex =
+      this.state.currentMapId === 'residential'
+        ? result.lines.findIndex(
+            (line) =>
+              line.speaker === 'シーン' &&
+              line.text === '突然、空から巨大な魚が降ってくる。'
+          )
+        : -1;
+
+    if (fishSceneIndex < 0) {
+      this.dialogueBox.show(result);
+      return;
+    }
+
+    this.pendingFishDialogue = {
+      ...result,
+      lines: result.lines.slice(fishSceneIndex + 1),
+    };
+    this.dialogueBox.show({
+      lines: result.lines.slice(0, fishSceneIndex + 1),
+      eventId: 'residential_fish_fall',
+    });
+  }
+
+  private startResidentialFishFall(): void {
+    const nextDialogue = this.pendingFishDialogue;
+    if (!nextDialogue) {
+      throw new Error('Residential fish-fall dialogue continuation is missing.');
+    }
+
+    this.pendingFishDialogue = null;
+    this.fishFallActive = true;
+    this.engine.clearMovementKeys();
+    this.sound.play('impact');
+    this.renderer.startFishFall(() => {
+      this.fishFallActive = false;
+      this.dialogueBox.show(nextDialogue);
+    });
   }
 
   /** イントロから本編へ切り替え、最初のマップと操作案内を表示する。 */
