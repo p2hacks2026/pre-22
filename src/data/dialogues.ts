@@ -28,6 +28,16 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     ],
   }),
 
+  first_home_exit: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '「よし、まずはあそこの家から確認してみるか。」',
+      },
+    ],
+  }),
+
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [

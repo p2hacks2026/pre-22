@@ -103,7 +103,7 @@ export const ROOM_MAP: MapDefinition = {
         lines: [
           {
             speaker: '本棚のメモ',
-            text: '『論理演算子メモ：! は真偽を反転させ、!= は「等しくない」を表す。』',
+            text: '特になにもない。',
           },
         ],
       }),

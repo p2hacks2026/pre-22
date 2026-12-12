@@ -26,8 +26,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
     name: '開発メモの切れ端',
     icon: '📝',
     category: 'memo',
-    description:
-      '開発中ゲームのデバッグメモ。まずはじまりの広場の東にある家に行って、サプライズパーティーのイベントを確認しよう。',
+    description: '町の南東にある家から確認する。',
   },
   code_glossary: {
     id: 'code_glossary',

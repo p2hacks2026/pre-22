@@ -45,6 +45,7 @@ class AppController {
   private diagnosticsModal: SystemDiagnosticsModal;
   private menuModal: GameMenuModal;
   private pendingConfessionReaction = false;
+  private firstHomeExitDialogueSeen = false;
 
   constructor() {
     this.appEl = document.getElementById('app')!;
@@ -211,6 +212,10 @@ class AppController {
       onToggleInventory: () => this.inventoryModal.open(),
       onMapChanged: (map) => {
         this.updateAreaHud(map);
+        if (map.id === 'town' && !this.firstHomeExitDialogueSeen) {
+          this.firstHomeExitDialogueSeen = true;
+          this.dialogueBox.show(DIALOGUES.first_home_exit(this.state));
+        }
         if (map.id === 'jewelry_shop') {
           this.state.kindGuard.started = true;
         }
@@ -431,6 +436,7 @@ class AppController {
     this.pcModal.resetAllBuffers();
     this.menuModal.close();
     this.pendingConfessionReaction = false;
+    this.firstHomeExitDialogueSeen = false;
     this.endingTransition.cancel();
     this.endingScreen.hide();
     this.hudEl.classList.add('hidden');
