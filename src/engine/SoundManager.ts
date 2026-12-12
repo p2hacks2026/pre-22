@@ -48,7 +48,15 @@ export class SoundManager {
   }
 
   public play(
-    kind: 'talk' | 'pickup' | 'unlock' | 'alert' | 'glitch' | 'step' | 'open_pc'
+    kind:
+      | 'talk'
+      | 'pickup'
+      | 'unlock'
+      | 'alert'
+      | 'glitch'
+      | 'step'
+      | 'open_pc'
+      | 'impact'
   ): void {
     switch (kind) {
       case 'talk':
@@ -79,6 +87,10 @@ export class SoundManager {
         this.playTone(130, 0.07, 'sawtooth', 0.07, 0);
         this.playTone(740, 0.05, 'square', 0.05, 0.05);
         this.playTone(95, 0.18, 'sawtooth', 0.07, 0.1);
+        break;
+      case 'impact':
+        this.playTone(92, 0.28, 'triangle', 0.1);
+        this.playTone(58, 0.34, 'sawtooth', 0.035, 0.01);
         break;
     }
   }

@@ -10,6 +10,10 @@ export interface CharacterPalette {
   pants: string;
   accent: string;
   eyes?: string;
+  headwear?: string;
+  faceCover?: string;
+  detail?: string;
+  accessory?: string;
 }
 
 export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
@@ -21,25 +25,33 @@ export const CHARACTER_PALETTES: Record<string, CharacterPalette> = {
     accent: '#30427f',
   },
   jewelry_guard: {
-    skin: '#d9a875',
-    hair: '#334155',
-    shirt: '#1d4ed8',
-    pants: '#1e293b',
-    accent: '#facc15',
+    skin: '#E6D5C6',
+    hair: '#221713',
+    shirt: '#B2D6E6',
+    pants: '#353B53',
+    accent: '#1D3956',
+    eyes: '#5067B5',
+    headwear: '#11132B',
+    detail: '#A2975F',
+    accessory: '#A9B284',
   },
   jewelry_thief: {
-    skin: '#e9b98f',
-    hair: '#1f2937',
-    shirt: '#475569',
-    pants: '#1e293b',
-    accent: '#111827',
+    skin: '#FFCBA2',
+    hair: '#2F3034',
+    shirt: '#20263E',
+    pants: '#0F102D',
+    accent: '#4F4F4F',
+    eyes: '#0F102D',
+    headwear: '#2F3034',
+    faceCover: '#4F4F4F',
   },
   jewelry_customer: {
-    skin: '#f6cfa6',
-    hair: '#7c2d12',
-    shirt: '#be123c',
-    pants: '#44403c',
-    accent: '#fbbf24',
+    skin: '#FAF2EF',
+    hair: '#6D7C93',
+    shirt: '#405396',
+    pants: '#6F5B51',
+    accent: '#4F2531',
+    eyes: '#E8DB4A',
   },
   villager: {
     skin: '#f6cfa6',

@@ -1,12 +1,12 @@
 import type { GameState, MapDefinition } from '../../types/game';
 
 /**
- * 仮本編マップ1：はじまりの広場
+ * 仮本編マップ1：ラルハイ町
  * ここからはチュートリアルの目印なしで、プレイヤー自身がコードを読んで分岐を操作します。
  */
 export const TOWN_MAP: MapDefinition = {
   id: 'town',
-  name: 'はじまりの広場（仮）',
+  name: 'ラルハイ町',
   subtitle: 'MAIN AREA // NO HINTS',
   layout: [
     '########GG########',
@@ -19,7 +19,7 @@ export const TOWN_MAP: MapDefinition = {
     'T..p....pp....p..K',
     'T..ppppppp....p..T',
     'T.hhhhh.pp..fhhh.T',
-    'T.whjhw.pp..fhjh.T',
+    'T.hhjhhVpp..fhjh.T',
     'T.......pp.......T',
     'T..ff...pp...ff..T',
     'TTTTTTTTRRTTTBBBTT',
@@ -35,7 +35,7 @@ export const TOWN_MAP: MapDefinition = {
     'G': { kind: 'gate_north', solid: true },
     h: { kind: 'house_front', solid: true },
     j: { kind: 'house_door', solid: true },
-    w: { kind: 'jewelry_showcase', solid: true },
+    V: { kind: 'table', solid: true },
     s: { kind: 'sand', solid: false },
     R: { kind: 'residential_gate', solid: true },
     B: { kind: 'beach_gate', solid: true },
