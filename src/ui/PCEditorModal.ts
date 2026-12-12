@@ -9,14 +9,7 @@ import type {
 import { CodeEditorWidget } from './CodeEditorWidget';
 
 export interface PCEditorCallbacks {
-  onClose: (
-    girlBecameSurprised: boolean,
-    confessionBecameSurprised: boolean,
-    residentsReactionsChanged: boolean,
-    kindGuardBecameFixed: boolean,
-    diagnosticsRan: boolean,
-    executedScriptIds: string[]
-  ) => void;
+  onClose: (diagnosticsRan: boolean) => void;
   onWorldChanged: (notices: string[]) => void;
   onSystemDiagnostics?: (report: SystemDiagnosticsReport) => void;
 }
@@ -36,12 +29,7 @@ export class PCEditorModal {
   private codeBuffers = new Map<string, string>();
   private activeScriptId: string | null = null;
   private isOpen = false;
-  private girlSurprisedWhenOpened = false;
-  private confessionSurprisedWhenOpened = false;
-  private residentsReactionsWhenOpened!: GameState['overreactResidents']['reactions'];
-  private kindGuardFixedWhenOpened = false;
   private diagnosticsRunCountWhenOpened = 0;
-  private executedScriptIds = new Set<string>();
   private activeMonologue: InteractionResult | null = null;
   private monologueLineIndex = 0;
 
@@ -155,13 +143,6 @@ export class PCEditorModal {
     initialMonologue?: InteractionResult,
     preferredScriptId?: string
   ): void {
-    this.executedScriptIds.clear();
-    this.girlSurprisedWhenOpened = this.state.surpriseParty.girlSurprised;
-    this.confessionSurprisedWhenOpened = this.state.confession.surprised;
-    this.residentsReactionsWhenOpened = {
-      ...this.state.overreactResidents.reactions,
-    };
-    this.kindGuardFixedWhenOpened = this.state.kindGuard.fixed;
     this.diagnosticsRunCountWhenOpened =
       this.state.controlRoom.diagnosticsRunCount;
     if (preferredScriptId) this.activeScriptId = preferredScriptId;
@@ -205,22 +186,10 @@ export class PCEditorModal {
     this.editor.blur();
     this.root.classList.add('hidden');
     this.activeMonologue = null;
-    // 未実行の編集内容は状態へ適用せず、閉じた時点のイベント結果だけをコールバックへ渡す。
+    // 修正後の反応イベントは、対象NPCとの次の会話で発火させる。
     this.callbacks.onClose(
-      !this.girlSurprisedWhenOpened && this.state.surpriseParty.girlSurprised,
-      !this.confessionSurprisedWhenOpened && this.state.confession.surprised,
-      this.state.overreactResidents.reactions.skyBlue !==
-        this.residentsReactionsWhenOpened.skyBlue ||
-        this.state.overreactResidents.reactions.waterTransparent !==
-          this.residentsReactionsWhenOpened.waterTransparent ||
-        this.state.overreactResidents.reactions.groundExists !==
-          this.residentsReactionsWhenOpened.groundExists ||
-        this.state.overreactResidents.reactions.fishRaining !==
-          this.residentsReactionsWhenOpened.fishRaining,
-      !this.kindGuardFixedWhenOpened && this.state.kindGuard.fixed,
       this.state.controlRoom.diagnosticsRunCount >
-        this.diagnosticsRunCountWhenOpened,
-      [...this.executedScriptIds]
+        this.diagnosticsRunCountWhenOpened
     );
   }
 
@@ -334,8 +303,6 @@ export class PCEditorModal {
       );
       return;
     }
-
-    this.executedScriptIds.add(script.id);
 
     if (result.systemDiagnostics) {
       this.callbacks.onSystemDiagnostics?.(result.systemDiagnostics);

@@ -337,6 +337,16 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
 
 /** 管理ログを確認した後に行う先輩との会話。最後の行を閉じると専用コードを開く。 */
 function controlRoomSeniorDialogue(state: GameState): InteractionResult {
+  if (
+    state.controlRoom.seniorScriptOpened &&
+    !state.controlRoom.seniorDecisionMade
+  ) {
+    state.controlRoom.seniorDecisionMade = true;
+    return state.controlRoom.isSeniorFixed
+      ? seniorReactionDialogue(state)
+      : seniorUnfixedReactionDialogue(state);
+  }
+
   if (state.controlRoom.seniorSurprised) {
     return {
       sfx: 'talk',
@@ -576,6 +586,17 @@ function seniorUnfixedReactionDialogue(state: GameState): InteractionResult {
 
 function overreactResidentsDialogue(state: GameState): InteractionResult {
   if (state.overreactResidents.fixed) {
+    if (state.overreactResidents.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '住民1', text: '今日も空が青いですね！' },
+          { speaker: '住民2', text: '水が透き通っていて綺麗ですね' },
+          { speaker: '綾人', text: '（住民たちは落ち着いているようだ）' },
+        ],
+      };
+    }
+
     return {
       sfx: 'talk',
       lines: [
@@ -621,7 +642,6 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
       ],
       effect: (s) => {
         s.overreactResidents.started = true;
-        s.overreactResidents.reactionSeen = true;
       },
     };
   }
@@ -666,7 +686,6 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
     ],
     effect: (s) => {
       s.overreactResidents.started = true;
-      s.overreactResidents.reactionSeen = true;
     },
   };
 }
@@ -754,6 +773,16 @@ function kindGuardDialogue(state: GameState): InteractionResult {
 
 function confessionDialogue(state: GameState): InteractionResult {
   if (state.confession.surprised) {
+    if (state.confession.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '告白する男性', text: 'あの時は話を聞いてくれてありがとうございました。' },
+          { speaker: '告白される女性', text: '二人でゆっくり話してみることにしました。' },
+        ],
+      };
+    }
+
     return {
       sfx: 'talk',
       lines: [

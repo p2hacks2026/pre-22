@@ -44,7 +44,6 @@ class AppController {
   private endingTransition: EndingTransition;
   private diagnosticsModal: SystemDiagnosticsModal;
   private menuModal: GameMenuModal;
-  private pendingConfessionReaction = false;
   private firstHomeExitDialogueSeen = false;
   private controlRoomDirectionDialogueSeen = false;
 
@@ -113,14 +112,6 @@ class AppController {
           );
           return;
         }
-        if (
-          this.pendingConfessionReaction &&
-          this.state.currentMapId === 'beach'
-        ) {
-          this.pendingConfessionReaction = false;
-          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
-          return;
-        }
         this.maybeShowControlRoomDirection();
       },
       onTriggerEnding: (endingId) => {
@@ -130,44 +121,8 @@ class AppController {
 
     this.diagnosticsModal = new SystemDiagnosticsModal();
     this.pcModal = new PCEditorModal(this.state, this.sound, {
-      onClose: (
-        girlBecameSurprised,
-        confessionBecameSurprised,
-        residentsReactionsChanged,
-        kindGuardBecameFixed,
-        diagnosticsRan,
-        executedScriptIds
-      ) => {
+      onClose: (diagnosticsRan) => {
         this.refreshHud();
-        // 先輩エディタを閉じた時点で修正の有無を確定し、街の修正状況と合わせて分岐する。
-        if (
-          this.state.controlRoom.seniorScriptOpened &&
-          !this.state.controlRoom.seniorDecisionMade
-        ) {
-          this.state.controlRoom.seniorDecisionMade = true;
-          this.dialogueBox.show(
-            this.state.controlRoom.isSeniorFixed
-              ? DIALOGUES.senior_reaction(this.state)
-              : DIALOGUES.senior_unfixed_reaction(this.state)
-          );
-          return;
-        }
-        if (
-          kindGuardBecameFixed &&
-          this.state.currentMapId === 'jewelry_shop' &&
-          !this.state.kindGuard.reactionSeen
-        ) {
-          this.dialogueBox.show(DIALOGUES.kind_guard_event(this.state));
-          return;
-        }
-        if (
-          (residentsReactionsChanged ||
-            executedScriptIds.includes('resident_reactions')) &&
-          this.state.currentMapId === 'residential'
-        ) {
-          this.dialogueBox.show(DIALOGUES.overreact_residents(this.state));
-          return;
-        }
         if (
           diagnosticsRan &&
           this.state.currentMapId === 'control_room' &&
@@ -176,25 +131,6 @@ class AppController {
           this.dialogueBox.show(DIALOGUES.diagnostics_result(this.state));
           return;
         }
-        if (
-          girlBecameSurprised &&
-          this.state.currentMapId === 'party_house' &&
-          !this.state.surpriseParty.celebrationSeen
-        ) {
-          const reaction = DIALOGUES.surprise_party_reaction(this.state);
-          this.state.surpriseParty.celebrationSeen = true;
-          this.pendingConfessionReaction = confessionBecameSurprised;
-          this.dialogueBox.show(reaction);
-          return;
-        }
-        if (
-          confessionBecameSurprised &&
-          this.state.currentMapId === 'beach'
-        ) {
-          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
-          return;
-        }
-        this.maybeShowControlRoomDirection();
       },
       onWorldChanged: (notices) => {
         for (const msg of notices) {
@@ -232,14 +168,6 @@ class AppController {
           !this.state.controlRoom.diagnosticsStarted
         ) {
           this.dialogueBox.show(DIALOGUES.control_room_intro(this.state));
-        }
-        if (
-          map.id === 'beach' &&
-          this.pendingConfessionReaction &&
-          !this.dialogueBox.openState
-        ) {
-          this.pendingConfessionReaction = false;
-          this.dialogueBox.show(DIALOGUES.confession_event(this.state));
         }
       },
       onToast: (msg) => this.showToast(msg),
@@ -401,9 +329,13 @@ class AppController {
       this.controlRoomDirectionDialogueSeen ||
       this.state.currentMapId === 'control_room' ||
       !this.state.surpriseParty.girlSurprised ||
+      !this.state.surpriseParty.celebrationSeen ||
       !this.state.confession.surprised ||
+      !this.state.confession.reactionSeen ||
       !this.state.overreactResidents.fixed ||
-      !this.state.kindGuard.fixed
+      !this.state.overreactResidents.reactionSeen ||
+      !this.state.kindGuard.fixed ||
+      !this.state.kindGuard.reactionSeen
     ) {
       return;
     }
@@ -455,7 +387,6 @@ class AppController {
     Object.assign(this.state, fresh);
     this.pcModal.resetAllBuffers();
     this.menuModal.close();
-    this.pendingConfessionReaction = false;
     this.firstHomeExitDialogueSeen = false;
     this.controlRoomDirectionDialogueSeen = false;
     this.endingTransition.cancel();
