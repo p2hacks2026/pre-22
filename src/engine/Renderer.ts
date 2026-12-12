@@ -450,6 +450,37 @@ export class Renderer {
         ctx.fillRect(x + 35, y + 9, 2, 2);
         break;
       }
+      case 'server_rack': {
+        ctx.fillStyle = checker
+          ? TILE_COLORS.control_floor_a
+          : TILE_COLORS.control_floor_b;
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 3, y + 2, TILE_SIZE - 6, TILE_SIZE - 4);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 4, y + 3, TILE_SIZE - 8, TILE_SIZE - 6);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(x + 8, y + 5, TILE_SIZE - 16, TILE_SIZE - 10);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 11, y + 9, TILE_SIZE - 22, TILE_SIZE - 18);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x + 12, y + 10, TILE_SIZE - 24, 2);
+        ctx.fillRect(x + 12, y + 21, TILE_SIZE - 24, 2);
+        ctx.fillRect(x + 12, y + 32, TILE_SIZE - 24, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 15, y + 14, 11, 2);
+        ctx.fillRect(x + 15, y + 25, 11, 2);
+        ctx.fillRect(x + 15, y + 36, 11, 2);
+        ctx.fillStyle =
+          Math.sin(timeMs / 260 + tx * 1.7 + ty) > 0
+            ? '#4ade80'
+            : '#22d3ee';
+        ctx.fillRect(x + 30, y + 14, 3, 3);
+        ctx.fillRect(x + 30, y + 25, 3, 3);
+        ctx.fillRect(x + 30, y + 36, 3, 3);
+        break;
+      }
       case 'control_floor': {
         ctx.fillStyle = checker
           ? TILE_COLORS.control_floor_a
