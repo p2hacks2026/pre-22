@@ -84,6 +84,11 @@ export interface GameState {
     initialDialogueSeen: boolean;
     reactionSeen: boolean;
   };
+  convenienceStore: {
+    initialDialogueSeen: boolean;
+    fixed: boolean;
+    reactionSeen: boolean;
+  };
   controlRoom: {
     hasHint: boolean;
     diagnosticsStarted: boolean;

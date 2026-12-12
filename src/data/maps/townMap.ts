@@ -18,8 +18,8 @@ export const TOWN_MAP: MapDefinition = {
     'T.#D##..ppppppp..J',
     'T..p....pp....p..K',
     'T..ppppppp....p..T',
-    'T.......pp..fhhh.T',
-    'T..ff...pp..fhjh.T',
+    'T.hhhhh.pp..fhhh.T',
+    'T.whjhw.pp..fhjh.T',
     'T.......pp.......T',
     'T..ff...pp...ff..T',
     'TTTTTTTTRRTTTBBBTT',
@@ -35,6 +35,7 @@ export const TOWN_MAP: MapDefinition = {
     'G': { kind: 'gate_north', solid: true },
     h: { kind: 'house_front', solid: true },
     j: { kind: 'house_door', solid: true },
+    w: { kind: 'jewelry_showcase', solid: true },
     s: { kind: 'sand', solid: false },
     R: { kind: 'residential_gate', solid: true },
     B: { kind: 'beach_gate', solid: true },
@@ -80,6 +81,19 @@ export const TOWN_MAP: MapDefinition = {
     },
   ],
   warps: [
+    {
+      id: 'town_to_convenience_store',
+      tx: 4,
+      ty: 10,
+      targetMapId: 'convenience_store',
+      targetTx: 8,
+      targetTy: 10,
+      targetDir: 'up',
+      requireEnter: true,
+      canWarp: (state) => state.surpriseParty.celebrationSeen,
+      blockedMessage:
+        'サプライズパーティーを終えてから、コンビニへ向かおう。',
+    },
     {
       id: 'town_to_room',
       tx: 3,

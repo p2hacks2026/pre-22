@@ -41,7 +41,7 @@ export const BEACH_MAP: MapDefinition = {
       ty: 5,
       dir: 'left',
       spriteId: 'confession_woman',
-      dialogueId: 'confession_event',
+      dialogueId: 'confession_event_woman',
     },
   ],
   interactables: [],

@@ -14,6 +14,13 @@ export class GameMenuModal {
       <section class="game-menu-window" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
         <div class="game-menu-panel">
           <h2 id="game-menu-title">メニュー</h2>
+          <div class="game-menu-controls" aria-label="操作方法">
+            <p><kbd>WASD</kbd> 移動</p>
+            <p><kbd>Enter</kbd> 調べる・話しかける</p>
+            <p><kbd>E</kbd> 所持品を開く</p>
+            <p><kbd>Space</kbd> PCを開く</p>
+            <p><kbd>Esc</kbd> メニューを開く・閉じる</p>
+          </div>
           <button type="button" class="btn btn-primary menu-continue-btn">ゲームに戻る</button>
           <button type="button" class="btn btn-secondary menu-return-btn">タイトルに戻る</button>
         </div>

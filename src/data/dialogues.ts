@@ -28,6 +28,16 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
     ],
   }),
 
+  first_home_exit: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '「よし、まずはあそこの家から確認してみるか。」',
+      },
+    ],
+  }),
+
   surprise_party_start: () => ({
     sfx: 'talk',
     lines: [
@@ -88,18 +98,58 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
 
   confession_event: (state) => confessionDialogue(state),
 
+  confession_event_woman: (state) => confessionDialogue(state, true),
+
   overreact_residents: (state) => overreactResidentsDialogue(state),
 
   kind_guard_event: (state) => kindGuardDialogue(state),
 
-  kind_guard_thief: () => ({
+  convenience_store_clerk: (state) => convenienceStoreClerkDialogue(state),
+
+  convenience_store_customer: (state) => ({
     sfx: 'talk',
-    lines: [{ speaker: '泥棒', text: 'こんにちはー' }],
+    lines: [
+      {
+        speaker: '客',
+        text: state.convenienceStore.fixed
+          ? 'ありがとうございました。'
+          : 'すみません、レジお願いします。',
+      },
+    ],
   }),
 
-  kind_guard_customer: () => ({
+  kind_guard_thief: (state) => ({
     sfx: 'talk',
-    lines: [{ speaker: '一般客', text: 'こんにちはー' }],
+    lines: [
+      {
+        speaker: '泥棒',
+        text: state.kindGuard.fixed
+          ? 'もうこのお店では盗みません…！'
+          : 'こんにちはー',
+      },
+    ],
+  }),
+
+  kind_guard_customer: (state) => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '一般客',
+        text: state.kindGuard.fixed
+          ? 'このお店、安心して買い物できるようになったんですね！'
+          : 'こんにちはー',
+      },
+    ],
+  }),
+
+  control_room_direction: () => ({
+    sfx: 'talk',
+    lines: [
+      {
+        speaker: '綾人',
+        text: '「一通りの不具合は直せたな。次は北側にある管制室へ行ってみよう。」',
+      },
+    ],
   }),
 
   control_room_intro: () => ({
@@ -131,6 +181,9 @@ export const DIALOGUES: Record<string, (state: GameState) => InteractionResult> 
           },
         ],
         eventId: 'open_system_diagnostics',
+        effect: (currentState) => {
+          currentState.controlRoom.managementLogSeen = true;
+        },
       };
     }
 
@@ -314,6 +367,16 @@ function diagnosticsResultDialogue(state: GameState): InteractionResult {
 
 /** 管理ログを確認した後に行う先輩との会話。最後の行を閉じると専用コードを開く。 */
 function controlRoomSeniorDialogue(state: GameState): InteractionResult {
+  if (
+    state.controlRoom.seniorScriptOpened &&
+    !state.controlRoom.seniorDecisionMade
+  ) {
+    state.controlRoom.seniorDecisionMade = true;
+    return state.controlRoom.isSeniorFixed
+      ? seniorReactionDialogue(state)
+      : seniorUnfixedReactionDialogue(state);
+  }
+
   if (state.controlRoom.seniorSurprised) {
     return {
       sfx: 'talk',
@@ -553,6 +616,17 @@ function seniorUnfixedReactionDialogue(state: GameState): InteractionResult {
 
 function overreactResidentsDialogue(state: GameState): InteractionResult {
   if (state.overreactResidents.fixed) {
+    if (state.overreactResidents.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '住民1', text: '今日も空が青いですね！' },
+          { speaker: '住民2', text: '水が透き通っていて綺麗ですね' },
+          { speaker: '綾人', text: '（住民たちは落ち着いているようだ）' },
+        ],
+      };
+    }
+
     return {
       sfx: 'talk',
       lines: [
@@ -598,7 +672,6 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
       ],
       effect: (s) => {
         s.overreactResidents.started = true;
-        s.overreactResidents.reactionSeen = true;
       },
     };
   }
@@ -643,7 +716,6 @@ function overreactResidentsDialogue(state: GameState): InteractionResult {
     ],
     effect: (s) => {
       s.overreactResidents.started = true;
-      s.overreactResidents.reactionSeen = true;
     },
   };
 }
@@ -729,8 +801,105 @@ function kindGuardDialogue(state: GameState): InteractionResult {
   };
 }
 
-function confessionDialogue(state: GameState): InteractionResult {
+function convenienceStoreClerkDialogue(state: GameState): InteractionResult {
+  if (state.convenienceStore.fixed) {
+    if (state.convenienceStore.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '店員', text: 'いらっしゃいませー。' },
+          { speaker: '綾人', text: '（商品の受け渡しは正常になったようだ）' },
+        ],
+      };
+    }
+
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '客', text: 'すみません、レジお願いします。' },
+        { speaker: '店員', text: 'はい、150円になります。' },
+        { speaker: '客', text: '150円、現金で。あ、レシート大丈夫です。' },
+        { speaker: '店員', text: 'ありがとうございましたー' },
+        { speaker: 'シーン', text: '客が店を出ていく。' },
+        { speaker: '店員', text: '……。' },
+        { speaker: '店員', text: '…………。' },
+        { speaker: '綾人', text: 'どうしました？' },
+        { speaker: '店員', text: '売上が……' },
+        { speaker: '店員', text: '売上が150円もあります！' },
+        { speaker: '綾人', text: 'そんなに嬉しいですか！？' },
+        { speaker: '店員', text: '開店以来、初めての売上です！' },
+        { speaker: '綾人', text: '今までどうやって経営してたんですか！？' },
+        { speaker: '店員', text: '気合いです！' },
+        { speaker: '綾人', text: '……。' },
+      ],
+      effect: (currentState) => {
+        currentState.convenienceStore.reactionSeen = true;
+      },
+    };
+  }
+
+  if (state.convenienceStore.initialDialogueSeen) {
+    return {
+      sfx: 'talk',
+      lines: [
+        { speaker: '店員', text: '商品の受け渡しを終了する条件、分かりましたか？' },
+        { speaker: '綾人', text: '（コンビニのスクリプトを確認しよう）' },
+      ],
+    };
+  }
+
+  return {
+    sfx: 'talk',
+    lines: [
+      { speaker: '店員', text: 'あの、すみません！ 少し相談に乗っていただけませんか？' },
+      { speaker: '綾人', text: 'どうしました？' },
+      { speaker: '店員', text: '開店以来、商品の売上が全く伸びないんです' },
+      { speaker: '店員', text: 'それなのに、商品の在庫はどんどん減っていって……' },
+      { speaker: '綾人', text: 'それはおかしいですね' },
+      { speaker: '店員', text: '接客には自信があるんですけどねぇ……' },
+      { speaker: '店員', text: 'よかったら、何が悪いのか見ていただけませんか？' },
+      { speaker: '綾人', text: '分かりました' },
+      { speaker: 'シーン', text: '主人公は店員の接客を観察する。' },
+      { speaker: '客', text: 'すみません、レジお願いします' },
+      { speaker: '店員', text: 'はい、150円になります' },
+      { speaker: '客', text: '150円ね。支払いFUN payで' },
+      { speaker: '店員', text: 'ありがとうございます。こちらどうぞー' },
+      { speaker: '店員', text: 'こちらもどうぞ' },
+      { speaker: '客', text: 'え？' },
+      { speaker: '店員', text: 'これもどうぞ' },
+      { speaker: '店員', text: 'あちらの商品もどうぞー' },
+      { speaker: '客', text: 'いや、一つしか買ってないんですけど……' },
+      { speaker: '店員', text: 'こちらも持って行ってください' },
+      { speaker: '客', text: 'もう持てないです！！！' },
+      { speaker: 'シーン', text: '大量の商品を抱えた客が店を立ち去る。' },
+      { speaker: '綾人', text: '……今のお客さん、いくら払いました？' },
+      { speaker: '店員', text: '150円です' },
+      { speaker: '綾人', text: '何個渡しました？' },
+      { speaker: '店員', text: '在庫にあった分、全部です' },
+      { speaker: '綾人', text: 'そりゃ赤字になりますよ！！' },
+      { speaker: '綾人', text: '（商品の受け渡しを終了する条件がおかしくなっているのか？）' },
+    ],
+    effect: (currentState) => {
+      currentState.convenienceStore.initialDialogueSeen = true;
+    },
+  };
+}
+
+function confessionDialogue(
+  state: GameState,
+  startedByWoman = false
+): InteractionResult {
   if (state.confession.surprised) {
+    if (state.confession.reactionSeen) {
+      return {
+        sfx: 'talk',
+        lines: [
+          { speaker: '告白する男性', text: 'あの時は話を聞いてくれてありがとうございました。' },
+          { speaker: '告白される女性', text: '二人でゆっくり話してみることにしました。' },
+        ],
+      };
+    }
+
     return {
       sfx: 'talk',
       lines: [
@@ -761,9 +930,20 @@ function confessionDialogue(state: GameState): InteractionResult {
   return {
     sfx: 'talk',
     lines: [
-      { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
-      { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
-      { speaker: '綾人', text: 'もちろんいいですよ！' },
+      ...(startedByWoman
+        ? [
+            {
+              speaker: '告白される女性',
+              text: 'あの人、さっきから落ち着かない様子だけど…何かあったのかな？',
+              portraitId: 'kokuhakugirl_normal',
+              portraitPos: 'right' as const,
+            },
+          ]
+        : [
+            { speaker: '告白する男性', text: 'これから好きな人に告白するんです' },
+            { speaker: '告白する男性', text: '勇気が出なくて…。見守っててもらえませんか？' },
+            { speaker: '綾人', text: 'もちろんいいですよ！' },
+          ]),
       { speaker: '告白する男性', text: 'いきなり呼び出してごめんね。' },
       {
         speaker: '告白される女性',
@@ -858,7 +1038,11 @@ function surprisePartyCelebrationDialogue(): InteractionResult {
   return {
     sfx: 'talk',
     lines: [
-      { speaker: '少女', text: 'ええっ！！私のために準備してくれたの！？ありがとう！！' },
+      {
+        speaker: '少女',
+        text: 'ええっ！！私のために準備してくれたの！？ありがとう！！',
+        portraitId: 'party_girl_reaction',
+      },
       { speaker: '友人', text: 'そうだよ！サプライズ大成功だね！' },
       { speaker: '友人', text: 'お兄さん！パーティーに参加してくれてありがとうございました！' },
       { speaker: '綾人', text: '（よし、これで正常に動作するようになったな）' },

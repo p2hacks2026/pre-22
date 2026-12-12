@@ -12,7 +12,9 @@ export function isTownAllFixed(state: GameState): boolean {
     state.overreactResidents.fixed &&
     state.overreactResidents.reactionSeen &&
     state.kindGuard.fixed &&
-    state.kindGuard.reactionSeen
+    state.kindGuard.reactionSeen &&
+    state.convenienceStore.fixed &&
+    state.convenienceStore.reactionSeen
   );
 }
 

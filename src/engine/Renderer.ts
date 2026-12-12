@@ -114,7 +114,7 @@ export class Renderer {
       ctx.strokeRect(tx + 2, ty + 2, TILE_SIZE - 4, TILE_SIZE - 4);
 
       const badgeText = `[Enter] ${target.label}`;
-      ctx.font = '600 12px "JetBrains Mono", "Noto Sans JP", sans-serif';
+      ctx.font = '600 12px "x12y16pxMaruMonica", "Noto Sans JP", sans-serif';
       const textWidth = ctx.measureText(badgeText).width;
       const boxW = textWidth + 16;
       const boxH = 22;
@@ -730,7 +730,9 @@ export class Renderer {
     // 目・眼鏡（上向き以外）
     if (dir !== 'up') {
       ctx.fillStyle =
-        paletteId === 'confession_man' ? '#2B7DE9' : '#0f172a';
+        paletteId === 'confession_man'
+          ? '#2B7DE9'
+          : p.eyes ?? '#0f172a';
       if (dir === 'down') {
         ctx.fillRect(cx + 7, cy + 8, 3, 3);
         ctx.fillRect(cx + 14, cy + 8, 3, 3);

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'x12y16pxMaruMonica';
+  src: url('/fonts/x12y16pxMaruMonica.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-dark: #090d16;
   --panel-bg: rgba(15, 23, 42, 0.94);
@@ -9,8 +17,8 @@
   --warning: #fbbf24;
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
-  --font-ui: 'Noto Sans JP', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-ui: 'x12y16pxMaruMonica', 'Noto Sans JP', sans-serif;
+  --font-mono: 'x12y16pxMaruMonica', 'JetBrains Mono', monospace;
 }
 
 * {
@@ -1060,6 +1068,19 @@ kbd {
 .game-menu-panel h2 {
   margin: 0 0 8px;
   text-align: center;
+}
+
+.game-menu-controls {
+  padding: 12px 16px;
+  background: rgba(2, 6, 23, 0.6);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+
+.game-menu-controls p {
+  margin: 0;
+  color: var(--text-main);
+  text-align: left;
 }
 
 .game-menu-panel p {

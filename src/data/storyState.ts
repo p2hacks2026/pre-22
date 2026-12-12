@@ -60,6 +60,11 @@ export function createInitialGameState(): GameState {
       initialDialogueSeen: false,
       reactionSeen: false,
     },
+    convenienceStore: {
+      initialDialogueSeen: false,
+      fixed: false,
+      reactionSeen: false,
+    },
     controlRoom: {
       hasHint: false,
       diagnosticsStarted: false,
